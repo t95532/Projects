@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo, WEBKIT_LINK_TAB_REASON } from './helpers.ts';
+
+const PAGES = [
+  { path: '/', h1: 'Build a professional resume, privately', title: 'ApplyMate AI — private resume maker' },
+  { path: '/resumes', h1: 'My resumes', title: 'My resumes · ApplyMate AI' },
+  { path: '/privacy', h1: 'Privacy', title: 'Privacy · ApplyMate AI' },
+  { path: '/no-such-page', h1: 'Page not found', title: 'Page not found · ApplyMate AI' },
+];
+
+for (const p of PAGES) {
+  test.describe(`page ${p.path}`, () => {
+    test('renders, has a title and one h1', async ({ page }) => {
+      await page.goto(p.path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.h1);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await expect(page).toHaveTitle(p.title);
+    });
+
+    test('has no WCAG 2.2 A/AA axe violations (incl. colour contrast)', async ({ page }) => {
+      await page.goto(p.path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectNoAxeViolations(page);
+    });
+
+    test('reflows without horizontal scrolling', async ({ page }) => {
+      await page.goto(p.path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+    });
+  });
+}
+
+test('skip link is first in tab order, becomes visible on focus and moves focus to main', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', WEBKIT_LINK_TAB_REASON);
+  await page.goto('/privacy');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator('#main')).toBeFocused();
+});
+
+test('keyboard navigation: activating a nav link moves focus to the new h1', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', WEBKIT_LINK_TAB_REASON);
+  await page.goto('/');
+  const privacy = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Privacy' });
+  await tabTo(page, privacy);
+  await page.keyboard.press('Enter');
+  const h1 = page.getByRole('heading', { level: 1, name: 'Privacy' });
+  await expect(h1).toBeFocused();
+  await expect(privacy).toHaveAttribute('aria-current', 'page');
+});
+
+test('pointer navigation announces the new page in the live region', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My resumes' }).click();
+  await expect(page.getByTestId('route-announcer')).toHaveText('My resumes · ApplyMate AI');
+});
+
+test('keyboard focus shows a visible indicator of at least 2px (WCAG 2.4.7 / 2.4.13)', async ({ page }) => {
+  await page.goto('/design-system');
+  const button = page.getByRole('button', { name: 'Primary', exact: true });
+  await tabTo(page, button);
+  const style = await button.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { width: s.outlineWidth, style: s.outlineStyle };
+  });
+  expect(style.style).toBe('solid');
+  expect(parseFloat(style.width)).toBeGreaterThanOrEqual(2);
+});
+
+test('production bundle respects reduced motion preference', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/design-system');
+  const duration = await page
+    .locator('.animate-pulse')
+    .first()
+    .evaluate((el) => getComputedStyle(el).animationDuration);
+  expect(parseFloat(duration)).toBeLessThan(0.05);
+});
