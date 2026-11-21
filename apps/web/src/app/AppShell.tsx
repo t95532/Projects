@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useHref, useLocation, useNavigate } from 'react-router';
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { APP_NAME } from '../components/Page.tsx';
+import { ToastRegion } from '../components/ui/Toast.tsx';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
@@ -99,6 +100,7 @@ export function AppShell() {
         <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="route-announcer">
           {announcement}
         </div>
+        <ToastRegion />
       </div>
     </AriaRouterProvider>
   );
