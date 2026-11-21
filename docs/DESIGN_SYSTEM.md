@@ -1,0 +1,92 @@
+# ApplyMate AI — Design System
+
+| | |
+|---|---|
+| Status | Foundation (Phase 2, milestone 1) |
+| Last updated | 2026-11-21 |
+| Source of truth | `apps/web/src/styles/tokens.css` (tokens) · `apps/web/src/components/ui/` (components) |
+
+## 1. Principles
+
+- **Calm and professional.** The user's resume is the hero, so the UI stays quiet.
+- **Accessible by construction.** Interactive primitives come from React Aria. The contrast of every token pair is unit-tested.
+- **Status is never colour alone.** Every status shows an icon and text, plus a visually hidden label.
+- **Private.** System fonts only, and no third-party assets or requests.
+
+## 2. Tokens
+
+All tokens are CSS custom properties in Tailwind v4's `@theme`. Each one generates utilities, for example `bg-primary` and `text-ink-muted`.
+
+### Colour
+
+| Token | Value | Use | Verified contrast |
+|---|---|---|---|
+| `canvas` | #ffffff | Page background | — |
+| `surface` | #f8fafc | Cards, panels | — |
+| `surface-sunken` | #f1f5f9 | Wells, hover backgrounds | — |
+| `ink` | #0f172a | Primary text | ≥ 4.5:1 on all surfaces |
+| `ink-muted` | #475569 | Secondary text | ≥ 4.5:1 on all surfaces |
+| `line-subtle` | #e2e8f0 | **Decorative** dividers only | n/a |
+| `line-strong` | #64748b | Form control borders | ≥ 3:1 (WCAG 1.4.11) |
+| `primary` | #1d4ed8 | Links, primary actions | ≥ 4.5:1 on canvas |
+| `primary-hover` | #1e40af | Hover/pressed | White text ≥ 4.5:1 |
+| `primary-subtle` | #eff6ff | Selected nav, info notices | Primary text ≥ 4.5:1 |
+| `on-primary` | #ffffff | Text on primary | ≥ 4.5:1 |
+| `focus` | #1d4ed8 | Focus ring | ≥ 3:1 |
+| `success` / `warning` / `danger` | #15803d / #a16207 / #b91c1c | Status text and icons | ≥ 4.5:1 on canvas and on their `-subtle` backgrounds |
+
+Pairs are enforced by `apps/web/src/styles/tokens.test.ts`, which parses `tokens.css`. Adding a colour pair to the UI means adding it to that test.
+
+### Typography
+
+- **Family:** system UI stack ("Segoe UI", system-ui, -apple-system, Roboto, …).
+- **Scale:** Tailwind defaults.
+
+| Element | Size and weight |
+|---|---|
+| Page h1 | `text-3xl`, `sm:text-4xl`, bold |
+| Section h2 | `text-xl`, semibold |
+| Body | `text-base` |
+| Supporting text | `text-sm`, using `ink-muted` |
+
+Line length is limited with `max-w-prose` for paragraphs.
+
+### Spacing, shape and layout
+
+- **Spacing:** Tailwind's 4 px scale.
+- **Page container:** `max-w-5xl`, padding `px-4` / `sm:px-6`.
+- **Corner radius:** `--radius-control` (0.5 rem) for inputs and buttons; `--radius-card` (0.75 rem) for cards and notices.
+
+### Focus
+
+- `:focus-visible` shows a 3 px solid outline in `focus` colour with a 2 px offset (WCAG 2.4.7 and 2.4.13).
+- Elements with `tabindex="-1"` (route headings, `<main>`) receive focus only programmatically. They are not interactive and show no ring.
+
+### Motion
+
+- `prefers-reduced-motion: reduce` reduces all animations and transitions to effectively zero.
+
+## 3. Components (implemented)
+
+| Component | File | Notes |
+|---|---|---|
+| `Button` | `components/ui/Button.tsx` | React Aria `Button`; variants `primary`, `secondary`, `ghost`; minimum height 44 px (exceeds WCAG 2.5.8) |
+| `ButtonLink` | `components/ui/Button.tsx` | React Aria `Link` styled as a button; client-side routing |
+| `Notice` | `components/ui/Notice.tsx` | Static inline message: tone icon, visually hidden tone label, title and body |
+| `EmptyState` | `components/ui/EmptyState.tsx` | Explains an empty area and offers next actions; configurable heading level |
+| `Page` | `components/Page.tsx` | One h1 per route; sets `document.title`; focus target after navigation |
+| `AppShell` | `app/AppShell.tsx` | Skip link, banner, main navigation (`aria-current`), main, footer, route announcer |
+
+## 4. Components (planned for the next milestone)
+
+TextField, TextArea, Select, Combobox, Checkbox, Switch, Dialog, ConfirmDialog, Toast (live region), Tooltip, Tabs, Menu, Skeleton/loading.
+
+## 5. Patterns
+
+- **Route change:**
+  - Focus moves to the new page's h1.
+  - The page title is announced through a polite live region.
+  - The page scrolls to the top.
+  - The initial load keeps the browser's default focus.
+- **Empty states:** say what will appear and what to do. Never fake content.
+- **Honest previews:** features that don't exist yet are described as not available. They are never simulated.

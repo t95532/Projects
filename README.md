@@ -2,7 +2,13 @@
 
 A local-first, privacy-respecting resume maker. It creates professional **PDF** and editable **DOCX** resumes, provides an honest ATS readability analysis, and offers optional AI assistance through free, locally run open-weight models.
 
-> **Status:** The export engine is proven: PDF and DOCX are generated from one data model and pass 97 automated checks on real files. There is no web UI yet; that comes in Phase 2. See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+> **Status:** Early preview.
+>
+> - The export engine is proven: PDF and DOCX come from one data model and pass 97 checks on real files.
+> - The web app shell runs at `http://localhost:5173`.
+> - Resume editing comes next (Phase 3).
+>
+> See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Principles
 
@@ -21,6 +27,7 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 | [RESUME_DATA_MODEL.md](docs/RESUME_DATA_MODEL.md) | The resume schema |
 | [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Decision log (TD-xxx) |
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Phases, status, Definition of Done |
+| [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, components, UI patterns |
 
 ## Development prerequisites
 
@@ -34,7 +41,10 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 | Command | What it does |
 |---|---|
 | `pnpm install` | Install dependencies |
-| `pnpm typecheck` | Strict TypeScript check |
+| `pnpm dev` | Start the app at http://localhost:5173 (with live reload) |
+| `pnpm build` | Production build into `apps/web/dist` |
+| `pnpm preview` | Serve the production build at http://localhost:4173 |
+| `pnpm typecheck` | Strict TypeScript check (packages and app) |
 | `pnpm test` | All tests, including the document matrix; writes real files to `tests/documents/__output__/` |
 | `node scripts/pdf-to-png.mjs` | Render the generated PDFs to PNG for visual review |
 | `pnpm verify:word` | Open every generated DOCX in Microsoft Word, compare page counts, and export Word's PDF |

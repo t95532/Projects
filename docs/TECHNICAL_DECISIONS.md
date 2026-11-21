@@ -14,7 +14,8 @@ Architecture decision log. Each entry records the context, decision, alternative
 | TD-008 | Repository interfaces as the seam for future auth/cloud/sync | Approved |
 | TD-009 | AI priority: rules → local open-weight LLMs → open-source tools → optional external | Approved |
 | TD-010 | AI provider abstraction; Ollama primary, OpenAI-compatible adapter for the rest | Approved |
-| TD-011 | Embeddings in the browser (Transformers.js) instead of Python Sentence Transformers/FAISS/Chroma; no vector DB | **Proposed** |
+| TD-011 | Keyword-first matching; browser embeddings (Transformers.js) only if needed; no vector DB unless justified | Approved (2026-11-21) |
+| TD-018 | Web app stack: Vite 8, React 19, React Router 8, Tailwind v4, React Aria Components | Approved |
 | TD-012 | ATS engine: four honest dimensions, rules + profiles as data | Approved |
 | TD-013 | Node.js 24 LTS | Approved (2026-11-21) |
 | TD-014 | Profile → resume copy semantics | Approved |
@@ -147,16 +148,37 @@ Architecture decision log. Each entry records the context, decision, alternative
   - The approved model list and its licences will be recorded in an `AI_MODELS.md` in Phase 7.
 - **Development machine note.** The current machine has an i3-1215U, 7.7 GB RAM and integrated graphics, so AI testing there uses small CPU models. This is representative of many target users.
 
-### TD-011 Embeddings in the browser — **Proposed**
+### TD-011 Keyword-first matching; browser embeddings only if needed — Approved
 
-- **Context.** The approved priority list names Sentence Transformers and FAISS/Chroma. These are Python libraries, and the app has no Python backend (TD-002).
-- **Proposal.**
-  - Only if semantic matching proves necessary (for example, matching "built dashboards in Power BI" to the JD requirement "data visualization"), run a Sentence-Transformers model in the browser with **Transformers.js** (Hugging Face, Apache 2.0), using ONNX/WASM.
-    - The candidate model is all-MiniLM-L6-v2 (Apache 2.0).
-    - An alternative is an Ollama embedding model when Ollama is configured.
-  - **No vector database.** A resume plus a JD amounts to a few hundred vectors, and brute-force cosine similarity takes well under 10 ms.
-  - Deterministic synonym/taxonomy matching comes first. Embeddings are added only if evaluation shows a measurable gain.
-- **Why this needs approval.** It changes *which* open-source tools implement the approved priority 3. A Python sidecar would add an install step for every user.
+- **Decision** (owner, 2026-11-21):
+  1. Start with deterministic keyword matching and rule-based resume-to-JD comparison: normalization, a synonym/skills taxonomy and section-aware weighting.
+  2. Introduce embeddings only if evaluation shows keyword matching is insufficient. Evaluate this on a labelled set of resume and JD pairs.
+  3. If needed, evaluate **Transformers.js** with open-weight embedding models (e.g. all-MiniLM-L6-v2, Apache 2.0), running in the browser via ONNX/WASM. The evaluation covers:
+     - CPU and memory use on an 8 GB machine;
+     - model download size and caching;
+     - browser compatibility;
+     - latency.
+  4. Prefer browser-side inference: no Python backend and no external API.
+  5. Embeddings stay **optional**. Every feature works without them.
+  6. No vector database unless real requirements justify one. A resume plus a JD is a few hundred vectors; brute-force cosine similarity is enough.
+  7. No paid embedding APIs.
+- **Modularity.** An `EmbeddingProvider` interface (`embed(texts) → Float32Array[]`, `dimensions`, `modelId`, `locality`) sits alongside `AIProvider`. This lets a local Ollama embedding model or another open-source provider be added later without changing the callers.
+
+### TD-018 Web app stack
+
+- **Decision.**
+  - Vite 8: dev server on `localhost:5173` with a strict port, bound to localhost only.
+  - React 19.
+  - React Router 8 (data router), with one route table shared by the browser and the tests.
+  - Tailwind CSS v4: design tokens declared in `@theme`.
+  - React Aria Components, with React Aria's `RouterProvider` wired to React Router so accessible links use client-side navigation.
+- **UI fonts.** System font stack: no web-font downloads, for privacy and first-paint speed.
+- **Testing.** Vitest projects:
+  - `documents`, running in Node;
+  - `web`, running in jsdom with axe-core.
+- **Deferred to the next milestone.**
+  - ESLint with jsx-a11y: TypeScript 7 compatibility of typescript-eslint must be verified first.
+  - Playwright with axe, real-browser E2E and true mobile emulation.
 
 ### TD-012 ATS engine design
 

@@ -1,0 +1,39 @@
+/*
+ * ApplyMate design tokens — single source of truth (docs/DESIGN_SYSTEM.md).
+ * Tailwind v4 turns every --color-* / --font-* / --radius-* here into utilities
+ * (e.g. --color-primary → bg-primary, text-primary).
+ * Contrast of the documented pairs is verified by src/styles/tokens.test.ts (WCAG 2.2 AA).
+ */
+@theme {
+  /* ── Neutrals ─────────────────────────────── */
+  --color-canvas: #ffffff;          /* page background */
+  --color-surface: #f8fafc;         /* cards, panels */
+  --color-surface-sunken: #f1f5f9;  /* wells, code, empty states */
+  --color-ink: #0f172a;             /* primary text */
+  --color-ink-muted: #475569;       /* secondary text (≥ 4.5:1 on all surfaces) */
+  --color-line-subtle: #e2e8f0;     /* decorative dividers only — NOT for control borders */
+  --color-line-strong: #64748b;     /* form control borders (≥ 3:1, WCAG 1.4.11) */
+
+  /* ── Brand / interactive ──────────────────── */
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-subtle: #eff6ff;
+  --color-on-primary: #ffffff;
+  --color-focus: #1d4ed8;
+
+  /* ── Status (always paired with icon + text, never colour alone) ── */
+  --color-success: #15803d;
+  --color-success-subtle: #f0fdf4;
+  --color-warning: #a16207;
+  --color-warning-subtle: #fefce8;
+  --color-danger: #b91c1c;
+  --color-danger-subtle: #fef2f2;
+
+  /* ── Typography ───────────────────────────── */
+  /* System fonts: zero network requests (privacy) and fast first paint. */
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, "Noto Sans", sans-serif;
+
+  /* ── Shape ────────────────────────────────── */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}

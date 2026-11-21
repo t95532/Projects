@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-21 |
-| Current phase | **1.6 — Export feasibility spike** (complete except the Word check, which needs the owner) |
-| Next phase | 2 — Project foundation (approved: spike, then app foundation) |
+| Current phase | **2 — Project foundation**, milestone 1 complete (app running at `http://localhost:5173`) |
+| Next milestone | Phase 2, milestone 2: ESLint, Playwright E2E with axe, remaining UI primitives, CI |
 
 **Working rules for every phase:**
 
@@ -34,7 +34,7 @@
 | 1 | Discovery and architecture | — | ✅ Approved |
 | 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
 | 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
-| 2 | Project foundation | M | ⏳ |
+| 2 | Project foundation | M | 🔄 Milestone 1 done |
 | 3 | Resume engine | L | ⏳ |
 | 4 | Template engine | L | ⏳ |
 | 5 | Document generation (production) | XL | ⏳ |
@@ -98,6 +98,32 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 - [ ] Open in real Microsoft Word: blocked by a hidden Word dialog (R10). Run `pnpm verify:word` after Word has been opened once interactively.
 
 ### Phase 2 — Foundation
+
+**Milestone 1 (done, 2026-11-21): a working app at `http://localhost:5173`**
+
+- [x] `apps/web`: Vite 8, React 19, React Router 8, Tailwind v4, React Aria Components, strict TypeScript
+- [x] Design tokens (`tokens.css`) with WCAG contrast tests (20 pairs), plus DESIGN_SYSTEM.md
+- [x] Accessible shell:
+  - skip link and landmarks;
+  - `aria-current` on the active nav link;
+  - one h1 per route and per-route document titles;
+  - focus moves to the h1 after navigation, with a live-region announcement;
+  - reduced motion.
+- [x] Screens: landing, My resumes (honest empty state), privacy, 404
+- [x] Primitives: Button, ButtonLink, Notice, EmptyState, Page
+- [x] 21 app tests (jsdom + axe-core): zero axe violations on every route
+- [x] Production build: 113 KB gzipped JS (budget 200 KB)
+- [x] Verified in real Edge (headless screenshots) at 1280 px and 500 px. One focus bug found and fixed, with a regression test.
+
+**Milestone 2 (next):**
+
+- ESLint with typescript-eslint, react-hooks and jsx-a11y (check TS 7 compatibility first), plus Prettier
+- Playwright: Chromium, Firefox and WebKit; true mobile emulation (390 px); keyboard journeys; axe in a real browser
+- Remaining primitives: TextField, TextArea, Select, Combobox, Checkbox, Switch, Dialog, ConfirmDialog, Toast, Tooltip, Tabs, Menu, Skeleton
+- GitHub Actions CI: typecheck, lint, unit, document matrix, E2E
+- Docs: ACCESSIBILITY_GUIDELINES, SECURITY, TESTING_STRATEGY, CHANGELOG, THIRD_PARTY_NOTICES
+
+**Phase 2 scope overall:**
 
 - Final workspace layout, and strict `tsconfig` presets
 - ESLint (with import-boundary rules) and Prettier
@@ -190,3 +216,5 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 | 2026-11-21 | AI strategy changed to local and open-weight first; paid APIs optional | Yes |
 | 2026-11-21 | Phase 1.5 redefined as environment and docs; export spike moved to 1.6 | Yes ("spike, then app") |
 | 2026-11-21 | Node 24 LTS instead of 22 | Yes |
+| 2026-11-21 | Word check (R10) does not block Phase 2; DOCX must be fully tested in real Word before release | Yes |
+| 2026-11-21 | Embeddings: keyword-first; Transformers.js evaluated only if needed (TD-011) | Yes |

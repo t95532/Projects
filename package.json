@@ -7,7 +7,10 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "dev": "pnpm --filter @applymate/web dev",
+    "build": "pnpm --filter @applymate/web build",
+    "preview": "pnpm --filter @applymate/web preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
     "test": "vitest run",
     "test:docs": "vitest run tests/documents",
     "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
