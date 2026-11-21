@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Last updated | 2026-11-21 |
-| Current phase | **1.5 — Environment, repository and documentation** |
+| Current phase | **1.5 — Environment, repository and documentation** (complete) |
 | Next phase | 1.6 — Export feasibility spike (awaiting approval) |
 
 **Working rules for every phase:**
@@ -32,7 +32,7 @@
 | Phase | Name | Size | Status |
 |---|---|---|---|
 | 1 | Discovery and architecture | — | ✅ Approved |
-| 1.5 | Environment, repository, documentation | S | 🔄 In progress |
+| 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
 | 1.6 | Export feasibility spike | M | ⏳ Awaiting approval |
 | 2 | Project foundation | M | ⏳ |
 | 3 | Resume engine | L | ⏳ |
@@ -48,8 +48,9 @@ Sizes are relative effort: S < M < L < XL.
 ### Phase 1.5 — Environment, repository, documentation
 
 - [x] Inspect the project folder (empty) and parent repository
-- [x] Install Node.js 22 LTS
-- [x] Install pnpm
+- [x] Install Node.js 22 LTS — v22.23.5 (winget, `C:\Program Files\nodejs`), npm 10.9.9
+- [x] Install pnpm — v10.34.9 (global npm install, user scope)
+- [ ] Application build and test run — not applicable until Phase 1.6 creates the first package
 - [x] Initialize a separate git repository with `.gitignore`, `.gitattributes`, `.editorconfig` and `.nvmrc`
 - [x] Write PRODUCT_REQUIREMENTS, SYSTEM_ARCHITECTURE, RESUME_DATA_MODEL, DEVELOPMENT_ROADMAP and TECHNICAL_DECISIONS
 - [x] Baseline commit
