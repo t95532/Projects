@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-21 |
-| Current phase | **1.5 — Environment, repository and documentation** (complete) |
-| Next phase | 1.6 — Export feasibility spike (awaiting approval) |
+| Current phase | **1.6 — Export feasibility spike** (complete except the Word check, which needs the owner) |
+| Next phase | 2 — Project foundation (approved: spike, then app foundation) |
 
 **Working rules for every phase:**
 
@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 1 | Discovery and architecture | — | ✅ Approved |
 | 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
-| 1.6 | Export feasibility spike | M | ⏳ Awaiting approval |
+| 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
 | 2 | Project foundation | M | ⏳ |
 | 3 | Resume engine | L | ⏳ |
 | 4 | Template engine | L | ⏳ |
@@ -76,6 +76,26 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 - **Exit decision**:
   - confirm pdfmake, or switch to @react-pdf/renderer;
   - decide the two-column strategy (risk R2).
+
+**Results (2026-11-21):**
+
+- [x] Workspace with `resume-schema` (types and synthetic fixtures), `layout-engine` (IR, partials, 2 templates), `render-pdf` and `render-docx`
+- [x] 97 automated checks on real files (2 templates × 3 fixtures × PDF and DOCX), all passing:
+  - A4 size;
+  - page counts, with no blank pages;
+  - all text present and selectable;
+  - nothing outside the margins;
+  - no overlapping text;
+  - no bullet split across pages;
+  - link annotations;
+  - embedded fonts and metadata;
+  - DOCX package parts, page size and margins, real numbered bullets, keep-with-next, hyperlinks, heading styles based on Word headings, and no tables in the ATS layout;
+  - hidden and empty sections absent;
+  - reading order.
+- [x] Visual inspection of rendered pages (`scripts/pdf-to-png.mjs`). Two defects found and fixed, with regression tests added: a long unbroken token overflowed the margin, and a bullet split across pages.
+- [x] Performance: PDF 53–125 ms, DOCX 9–35 ms (targets: 2 s and 1 s).
+- [x] Exit decision: **pdfmake confirmed**. Two-column flows correctly; the minor sidebar-shading difference in DOCX is accepted (R2).
+- [ ] Open in real Microsoft Word: blocked by a hidden Word dialog (R10). Run `pnpm verify:word` after Word has been opened once interactively.
 
 ### Phase 2 — Foundation
 
@@ -168,4 +188,5 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 |---|---|---|
 | 2026-11-21 | Authentication screen deferred, because v1 is local-first | Yes |
 | 2026-11-21 | AI strategy changed to local and open-weight first; paid APIs optional | Yes |
-| 2026-11-21 | Phase 1.5 redefined as environment and docs; export spike moved to 1.6 | Pending confirmation |
+| 2026-11-21 | Phase 1.5 redefined as environment and docs; export spike moved to 1.6 | Yes ("spike, then app") |
+| 2026-11-21 | Node 24 LTS instead of 22 | Yes |

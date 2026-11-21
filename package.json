@@ -1,0 +1,28 @@
+{
+  "name": "applymate-ai",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:docs": "vitest run tests/documents",
+    "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
+  },
+  "devDependencies": {
+    "@applymate/layout-engine": "workspace:*",
+    "@applymate/render-docx": "workspace:*",
+    "@applymate/render-pdf": "workspace:*",
+    "@applymate/resume-schema": "workspace:*",
+    "@napi-rs/canvas": "^1.2.0",
+    "@types/node": "^26.6.6",
+    "fflate": "^0.8.3",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

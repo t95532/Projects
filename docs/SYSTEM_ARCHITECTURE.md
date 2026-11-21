@@ -240,7 +240,7 @@ Rules and profiles are data + pure functions, unit-testable in isolation. Every 
 
 ## 7. Import pipeline
 
-`File` → validation (size ≤ 10 MB, extension, MIME, magic bytes; DOCX zip entry count and uncompressed size caps) → `import.worker` with timeout → pdf.js (positional text, `isEvalSupported: false`) or mammoth (HTML → DOMPurify → parsed, never injected) → heuristic section mapper → `ResumeDraft` with per-field confidence → **review screen** → user saves.
+`File` → validation (size ≤ 10 MB, extension, MIME, magic bytes; DOCX zip entry count and uncompressed size caps) → `import.worker` with timeout → pdf.js (positional text, `enableXfa: false`; pdf.js 6 removed the `eval` font path behind CVE-2024-4367, so the old `isEvalSupported` flag no longer exists) or mammoth (HTML → DOMPurify → parsed, never injected) → heuristic section mapper → `ResumeDraft` with per-field confidence → **review screen** → user saves.
 
 ## 8. Security architecture
 
@@ -302,11 +302,12 @@ resume-maker/
 | ID | Risk | Mitigation | Status |
 |---|---|---|---|
 | R1 | Preview/PDF/DOCX drift | Preview *is* the PDF; shared IR; metric-compatible fonts; golden tests; Word-based verification | Open — validated in export spike |
-| R2 | Two-column flow across pages in pdfmake | Export spike decides between flowing sidebar, fixed first-page sidebar, or @react-pdf/renderer fallback | Open — spike |
+| R2 | Two-column flow across pages in pdfmake | Spike: both columns flow across pages correctly. The sidebar band is drawn on every PDF page; in DOCX the shading ends with the content (a borderless table) | Resolved — minor PDF/DOCX visual difference accepted |
 | R3 | ATS platform profiles thin on public evidence | Cite sources, date-stamp, label general guidance honestly | Accepted |
 | R4 | Local data loss (cleared browser, eviction) | persist() request, backup reminders, JSON export | Mitigated by design |
 | R5 | Bundle weight of render/import libraries | Lazy workers, size budgets in CI | Mitigated by design |
 | R6 | Browser → localhost AI connectivity (CORS, Chromium local network access prompt, Safari restrictions) | Connection diagnostics with step-by-step fixes; documented runtime config; optional local dev server mode | Open — Phase 7 investigation |
 | R7 | Local LLM quality on CPU-only, 8 GB machines (small models, slow generation) | Keep AI tasks small and structured; deterministic features first; streaming; clear speed expectations | Open — Phase 7 benchmarking |
 | R8 | pdfmake cannot produce tagged PDF (PDF/UA) | Text remains fully extractable; Outline view; revisit if a library gains support | Accepted |
-| R9 | Node 22 reaches end-of-life April 2027 | Plan move to Node 24 LTS (see TD-013) | Open — needs decision |
+| R9 | Node 22 reaches end-of-life April 2027 | Moved to Node 24 LTS (TD-013) | Resolved |
+| R10 | Automated Word verification blocked by a hidden Word dialog on the dev machine (likely first-run, sign-in or activation) | Owner opens Word once and dismisses the dialog; the script then runs unattended. CI will use LibreOffice | Open — needs owner action |

@@ -1,0 +1,12 @@
+{
+  "name": "@applymate/layout-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@applymate/resume-schema": "workspace:*"
+  }
+}

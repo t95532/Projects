@@ -2,7 +2,7 @@
 
 A local-first, privacy-respecting resume maker. It creates professional **PDF** and editable **DOCX** resumes, provides an honest ATS readability analysis, and offers optional AI assistance through free, locally run open-weight models.
 
-> **Status:** Pre-development. Architecture is approved and environment setup is complete. No application code yet. See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+> **Status:** The export engine is proven: PDF and DOCX are generated from one data model and pass 97 automated checks on real files. There is no web UI yet; that comes in Phase 2. See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Principles
 
@@ -24,11 +24,24 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 
 ## Development prerequisites
 
-- Node.js 22 (see `.nvmrc`; a move to 24 LTS is proposed in TD-013)
+- Node.js 24 LTS (see `.nvmrc`)
 - pnpm 10+
 - Git
+- Optional: Microsoft Word (Windows), for `pnpm verify:word`
 
-Setup commands will be added in Phase 2, when the workspace is created.
+## Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install dependencies |
+| `pnpm typecheck` | Strict TypeScript check |
+| `pnpm test` | All tests, including the document matrix; writes real files to `tests/documents/__output__/` |
+| `node scripts/pdf-to-png.mjs` | Render the generated PDFs to PNG for visual review |
+| `pnpm verify:word` | Open every generated DOCX in Microsoft Word, compare page counts, and export Word's PDF |
+
+## Third-party fonts
+
+`packages/render-pdf/fonts/` contains Carlito and Caladea under the SIL Open Font License 1.1. The licence texts are stored alongside the fonts.
 
 ## Repository rules
 

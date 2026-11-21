@@ -8,7 +8,7 @@ Architecture decision log. Each entry records the context, decision, alternative
 | TD-002 | Local-first v1, no accounts, IndexedDB | Approved |
 | TD-003 | Preview renders the actual generated PDF | Approved |
 | TD-004 | Shared Layout IR for all renderers | Approved |
-| TD-005 | pdfmake for PDF generation (subject to export spike) | Approved, spike pending |
+| TD-005 | pdfmake for PDF generation | Approved; confirmed by spike (2026-11-21) |
 | TD-006 | `docx` library for genuine DOCX generation | Approved |
 | TD-007 | Metric-compatible open font pairs for PDF/DOCX parity | Approved |
 | TD-008 | Repository interfaces as the seam for future auth/cloud/sync | Approved |
@@ -16,7 +16,7 @@ Architecture decision log. Each entry records the context, decision, alternative
 | TD-010 | AI provider abstraction; Ollama primary, OpenAI-compatible adapter for the rest | Approved |
 | TD-011 | Embeddings in the browser (Transformers.js) instead of Python Sentence Transformers/FAISS/Chroma; no vector DB | **Proposed** |
 | TD-012 | ATS engine: four honest dimensions, rules + profiles as data | Approved |
-| TD-013 | Node.js runtime version (22 installed; 24 LTS recommended) | **Proposed** |
+| TD-013 | Node.js 24 LTS | Approved (2026-11-21) |
 | TD-014 | Profile → resume copy semantics | Approved |
 | TD-015 | Zustand for application state, snapshot-based undo/redo | Approved |
 | TD-016 | React Aria Components as accessible primitive layer | Approved |
@@ -82,13 +82,16 @@ Architecture decision log. Each entry records the context, decision, alternative
   - @react-pdf/renderer: the fallback if the spike shows two-column flow problems.
   - jsPDF + html2canvas: rejected, because it outputs raster images.
   - Headless Chrome on a server: rejected because of server cost and the privacy surface.
-- **Validation.** The export spike must show the following before adoption is final:
-  - multi-page flow;
-  - keep-together rules;
-  - two-column behaviour;
+- **Spike result (Phase 1.6, pdfmake 0.3.15).** All of the following were verified on real files by automated tests and visual inspection:
+  - multi-page flow, including the two-column sidebar flowing to pages 2 and 3;
+  - keep-together groups and bullets that never split across pages;
   - link annotations;
-  - text extraction;
-  - render time under 2 s.
+  - embedded, subsetted fonts;
+  - selectable text;
+  - render time of 53–125 ms.
+- **Long-token handling.** pdfmake only wraps at Unicode line-break opportunities, so long URLs and IDs overflowed the margin. The renderer now splits long tokens at URL punctuation and falls back to `wordBreak: 'break-all'`.
+- **Not supported in pdfmake 0.3:** widow/orphan control inside a paragraph. Bullets are kept whole instead.
+- **Fallback.** @react-pdf/renderer is no longer needed.
 
 ### TD-006 `docx` library for DOCX
 
@@ -164,11 +167,11 @@ Architecture decision log. Each entry records the context, decision, alternative
   4. platform guidance (profiles with cited sources and "last verified" dates).
 - The engine never shows a single number presented as a vendor score. The 20 platforms are profile records, not separate engines or templates.
 
-### TD-013 Node.js version — **Proposed**
+### TD-013 Node.js 24 LTS — Approved
 
-- **Context.** Node 22 was approved and installed (22.23.5). It is in maintenance LTS and reaches **end-of-life on 30 April 2027**. Node 24 is in active LTS with a longer support window.
-- **Proposal.** Move to Node 24 LTS before Phase 2 starts. The cost is near zero today (no dependencies are installed yet) and higher later.
-- **Until decided.** `.nvmrc` = 22.
+- **Context.** Node 22 reaches end-of-life on 30 April 2027. Node 24 is in active LTS with a longer support window.
+- **Decision.** The owner approved Node 24 on 2026-11-21. Node 24.22.3 is installed and replaced 22.23.5.
+- **Enforcement.** `.nvmrc` = 24; root `package.json` `engines.node` = `>=24 <25`.
 
 ### TD-014 Profile → resume copy semantics
 
