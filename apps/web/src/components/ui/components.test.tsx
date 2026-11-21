@@ -160,7 +160,8 @@ describe('ConfirmDialog', () => {
     await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Cancel' })));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
-    expect(document.activeElement).toBe(trigger);
+    // React Aria restores focus asynchronously after the overlay unmounts.
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   it('keeps focus trapped inside the dialog', async () => {
