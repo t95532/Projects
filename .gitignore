@@ -1,0 +1,63 @@
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+
+# ── Build output ──────────────────────────────────────────────
+dist/
+build/
+*.tsbuildinfo
+.vite/
+.turbo/
+
+# ── Test output ───────────────────────────────────────────────
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.vitest/
+# Generated documents from test runs (golden references live in tests/golden and ARE committed)
+tests/**/__output__/
+tests/**/__diff__/
+*.actual.png
+*.diff.png
+
+# ── Environment & secrets (never commit) ──────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.dev.vars
+.wrangler/
+
+# ── Personal / user resume data (never commit) ────────────────
+# Real resumes must never enter the repo. Test fixtures are synthetic and live in tests/fixtures.
+/private/
+/my-resumes/
+*.applymate-backup.json
+/exports/
+
+# ── Temporary & generated files ───────────────────────────────
+tmp/
+temp/
+*.tmp
+*.log
+npm-debug.log*
+pnpm-debug.log*
+~$*.docx
+~$*.doc
+
+# ── Editors & OS ──────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Local tool state ──────────────────────────────────────────
+.claude/settings.local.json

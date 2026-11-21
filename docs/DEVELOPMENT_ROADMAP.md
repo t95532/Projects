@@ -1,0 +1,170 @@
+# ApplyMate AI — Development Roadmap
+
+| | |
+|---|---|
+| Last updated | 2026-11-21 |
+| Current phase | **1.5 — Environment, repository and documentation** |
+| Next phase | 1.6 — Export feasibility spike (awaiting approval) |
+
+**Working rules for every phase:**
+
+- Before a phase starts, state its objective, the affected files and the approach.
+- Implement in small increments, and test each one.
+- Inspect real outputs.
+- Update the docs.
+- Report what was completed, what is outstanding and what is blocked.
+- A phase is not *done* until it meets the Definition of Done below.
+
+## Definition of Done (per feature)
+
+- [ ] Implementation complete, with no placeholder behaviour
+- [ ] `tsc --noEmit` passes in strict mode
+- [ ] Relevant unit, integration and E2E tests written and **executed**, and they pass
+- [ ] No serious or critical axe violations; keyboard path checked manually
+- [ ] No known critical security issues
+- [ ] Error, empty and loading states handled
+- [ ] Responsive behaviour verified at 360, 768 and 1280 px
+- [ ] Documentation updated
+- [ ] For exports: the real PDF and DOCX files pass content, structure and visual checks, and DOCX opens in Microsoft Word without repair prompts
+
+## Phases
+
+| Phase | Name | Size | Status |
+|---|---|---|---|
+| 1 | Discovery and architecture | — | ✅ Approved |
+| 1.5 | Environment, repository, documentation | S | 🔄 In progress |
+| 1.6 | Export feasibility spike | M | ⏳ Awaiting approval |
+| 2 | Project foundation | M | ⏳ |
+| 3 | Resume engine | L | ⏳ |
+| 4 | Template engine | L | ⏳ |
+| 5 | Document generation (production) | XL | ⏳ |
+| 6 | ATS engine | L | ⏳ |
+| 7 | AI integration (local-first) | L | ⏳ |
+| 8 | Quality assurance hardening | M | ⏳ |
+| 9 | Production readiness | S–M | ⏳ |
+
+Sizes are relative effort: S < M < L < XL.
+
+### Phase 1.5 — Environment, repository, documentation
+
+- [x] Inspect the project folder (empty) and parent repository
+- [x] Install Node.js 22 LTS
+- [x] Install pnpm
+- [x] Initialize a separate git repository with `.gitignore`, `.gitattributes`, `.editorconfig` and `.nvmrc`
+- [x] Write PRODUCT_REQUIREMENTS, SYSTEM_ARCHITECTURE, RESUME_DATA_MODEL, DEVELOPMENT_ROADMAP and TECHNICAL_DECISIONS
+- [x] Baseline commit
+- [ ] Owner decisions on TD-011 (browser embeddings) and TD-013 (Node 24)
+
+### Phase 1.6 — Export feasibility spike (de-risk before building the editor)
+
+Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and** DOCX from one IR.
+
+- Minimal workspace containing `resume-schema` (fixture types only), `layout-engine`, `render-pdf` and `render-docx`
+- Two templates: one single-column (ATS-style), one two-column
+- Three fixtures: short (1 page), long (3 pages), edge cases (long URLs, Unicode and Indian names, very long bullets)
+- Automated checks:
+  - text extraction from both formats;
+  - section presence and order;
+  - page counts;
+  - no content outside the margins;
+  - no blank trailing pages.
+- Real-viewer verification:
+  - DOCX opened in Microsoft Word (COM automation), saved as PDF, page count compared;
+  - visual inspection of rendered pages.
+- Measurements: render time and bundle size.
+- **Exit decision**:
+  - confirm pdfmake, or switch to @react-pdf/renderer;
+  - decide the two-column strategy (risk R2).
+
+### Phase 2 — Foundation
+
+- Final workspace layout, and strict `tsconfig` presets
+- ESLint (with import-boundary rules) and Prettier
+- Vitest, React Testing Library and Playwright with axe
+- GitHub Actions CI
+- Design tokens covering colour, type scale, spacing, radius, shadow and motion, with contrast tests
+- About 15 accessible UI primitives on React Aria:
+  - Button, IconButton, TextField, TextArea, Select, Combobox, Checkbox, Switch, Dialog, ConfirmDialog, Toast, Tooltip, Tabs, Menu, EmptyState and Skeleton
+- App shell: routing, layout, skip link and focus management
+- New docs: README, DESIGN_SYSTEM, ACCESSIBILITY_GUIDELINES, SECURITY, TESTING_STRATEGY, CHANGELOG and THIRD_PARTY_NOTICES
+
+### Phase 3 — Resume engine
+
+- Zod schemas, migrations and fixtures (RESUME_DATA_MODEL.md)
+- Dexie database, repositories, autosave, multi-tab detection and persistent storage request
+- Resume library: create, duplicate, rename and delete
+- Editor forms for all 13 section types, with validation messages
+- Section and entry reordering by mouse and keyboard
+- Undo and redo
+- Backup export and import (add as copies, or replace)
+- Delete all data
+- Master profile (P1)
+
+### Phase 4 — Template engine
+
+- Full Layout IR, themes and section partials
+- Ten professional templates
+- Two or three ATS-safe layouts
+- Live PDF preview: page navigation, zoom and Outline view
+- Template gallery that previews with the user's own data
+- Template switching
+- Per-template settings: font, scale, accent and margins
+
+### Phase 5 — Document generation (production)
+
+- Both renderers made production-ready, in workers, cancellable
+- Full document test matrix: every template × every fixture × every font scale × both formats
+- Golden-image visual regression for the PDF, and for the DOCX through LibreOffice in CI
+- Microsoft Word verification script for local release checks
+- Export screen, file naming and performance benchmarks
+- DOCUMENT_GENERATION.md
+
+### Phase 6 — ATS engine
+
+- Formatting rules on the IR, each with why and how-to-fix
+- Extraction round-trip on real exported files, measuring extraction quality
+- 20 platform profiles with cited sources and "last verified" dates
+- ATS platform selection and analysis screens, with disclaimers
+- PDF/DOCX import pipeline and review screen (it shares the extraction code)
+- Job description analyzer, deterministic: section detection, skill taxonomy, synonyms and gap report
+- ATS_COMPATIBILITY.md
+
+### Phase 7 — AI integration (local-first)
+
+- `AIProvider` abstraction, plus the Ollama and OpenAI-compatible adapters
+- AI settings:
+  - provider and model selection;
+  - connection test;
+  - model availability;
+  - generation parameters;
+  - hardware-based model recommendations;
+  - install guides.
+- Diagnostics for localhost connectivity: CORS, the browser's local network access permission, and Safari (risk R6)
+- Model evaluation on CPU-only 8 GB hardware, covering quality, speed and **licence review** → AI_MODELS.md
+- Tasks: summary, bullet improvement, grammar, skills extraction, JD analysis enrichment, match explanation, keyword recommendations, cover letter
+- Guardrails: structured outputs, repair retry, fabrication detection, the suggestion diff UI and the consent gate for external providers
+- TD-011 embeddings evaluation, only if approved and only if it measurably helps
+- API_DOCUMENTATION.md, covering the internal provider and task interfaces
+
+### Phase 8 — QA hardening
+
+- Complete the E2E journeys on desktop, tablet and mobile
+- Manual accessibility audit: keyboard, NVDA with Chrome, VoiceOver with Safari
+- Security review: uploads, CSP, secrets and the AI data flows
+- Performance verification against the NFR targets
+- Fix everything found, and add regression tests
+
+### Phase 9 — Production readiness
+
+- Cloudflare Pages deployment, security headers, PWA and offline support
+- Optional, consent-based error reporting with user values scrubbed
+- Release documentation, a backup and recovery guide for users, and the CHANGELOG
+- Pre-launch items for the owner: domain, privacy policy, terms of service, monetization model
+
+## Decision log for scope changes
+
+| Date | Change | Approved |
+|---|---|---|
+| 2026-11-21 | Authentication screen deferred, because v1 is local-first | Yes |
+| 2026-11-21 | AI strategy changed to local and open-weight first; paid APIs optional | Yes |
+| 2026-11-21 | Phase 1.5 redefined as environment and docs; export spike moved to 1.6 | Pending confirmation |
