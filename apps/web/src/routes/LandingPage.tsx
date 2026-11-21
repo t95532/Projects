@@ -37,8 +37,8 @@ export function LandingPage() {
 
       <div className="mt-8 max-w-3xl">
         <Notice title="Early preview">
-          ApplyMate AI is in active development. Creating and editing resumes is not available yet; this preview shows the
-          application shell.
+          ApplyMate AI is in active development. Creating and editing resumes is not available yet; this preview shows
+          the application shell.
         </Notice>
       </div>
 

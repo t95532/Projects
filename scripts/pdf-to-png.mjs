@@ -11,7 +11,9 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 const [target = 'tests/documents/__output__', scaleArg = '1.5'] = process.argv.slice(2);
 const scale = Number(scaleArg);
 const files = statSync(target).isDirectory()
-  ? readdirSync(target).filter((f) => f.endsWith('.pdf')).map((f) => join(target, f))
+  ? readdirSync(target)
+      .filter((f) => f.endsWith('.pdf'))
+      .map((f) => join(target, f))
   : [target];
 
 for (const file of files) {

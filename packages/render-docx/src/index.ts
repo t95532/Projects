@@ -75,32 +75,51 @@ function blockToParagraphs(block: Block, ctx: Ctx, keepNext: boolean): Paragraph
 
     case 'heading': {
       const border = block.rule
-        ? { bottom: { style: BorderStyle.SINGLE, size: Math.max(2, Math.round(block.rule.thicknessPt * 8)), color: hex(block.rule.color), space: Math.round(block.rule.gapPt) } }
+        ? {
+            bottom: {
+              style: BorderStyle.SINGLE,
+              size: Math.max(2, Math.round(block.rule.thicknessPt * 8)),
+              color: hex(block.rule.color),
+              space: Math.round(block.rule.gapPt),
+            },
+          }
         : undefined;
-      return [new Paragraph({ ...base(block.style), ...(border ? { border } : {}), children: runsToChildren(block.runs) })];
+      return [
+        new Paragraph({ ...base(block.style), ...(border ? { border } : {}), children: runsToChildren(block.runs) }),
+      ];
     }
 
     case 'splitLine': {
       const children = runsToChildren(block.left);
       if (block.right.length) children.push(new TextRun({ children: [new Tab()] }), ...runsToChildren(block.right));
-      return [new Paragraph({
-        ...base(block.style),
-        tabStops: [{ type: TabStopType.RIGHT, position: tw(ctx.widthPt) }],
-        children,
-      })];
+      return [
+        new Paragraph({
+          ...base(block.style),
+          tabStops: [{ type: TabStopType.RIGHT, position: tw(ctx.widthPt) }],
+          children,
+        }),
+      ];
     }
 
     case 'bulletList': {
       const s = styleOf(layout, block.style);
-      return block.items.map((runs, i) => new Paragraph({
-        ...base(block.style),
-        // A single bullet never splits across pages (PDF: unbreakable).
-        keepLines: true,
-        numbering: { reference: BULLET_REF, level: 0 },
-        // Lists keep spaceBefore only on the first item (matches render-pdf).
-        spacing: { before: i === 0 ? tw(s.spaceBeforePt) : 0, after: tw(s.spaceAfterPt), line: Math.round(s.lineHeight * 240), lineRule: LineRuleType.AUTO },
-        children: runsToChildren(runs),
-      }));
+      return block.items.map(
+        (runs, i) =>
+          new Paragraph({
+            ...base(block.style),
+            // A single bullet never splits across pages (PDF: unbreakable).
+            keepLines: true,
+            numbering: { reference: BULLET_REF, level: 0 },
+            // Lists keep spaceBefore only on the first item (matches render-pdf).
+            spacing: {
+              before: i === 0 ? tw(s.spaceBeforePt) : 0,
+              after: tw(s.spaceAfterPt),
+              line: Math.round(s.lineHeight * 240),
+              lineRule: LineRuleType.AUTO,
+            },
+            children: runsToChildren(runs),
+          }),
+      );
     }
 
     case 'group':
@@ -132,7 +151,12 @@ function buildStyles(layout: LayoutDocument, headingLevels: Map<string, 1 | 2 | 
           color: s.color ? hex(s.color) : '000000',
         },
         paragraph: {
-          spacing: { before: tw(s.spaceBeforePt), after: tw(s.spaceAfterPt), line: Math.round(s.lineHeight * 240), lineRule: LineRuleType.AUTO },
+          spacing: {
+            before: tw(s.spaceBeforePt),
+            after: tw(s.spaceAfterPt),
+            line: Math.round(s.lineHeight * 240),
+            lineRule: LineRuleType.AUTO,
+          },
           ...(s.align ? { alignment: ALIGN[s.align] } : {}),
           ...(level ? { outlineLevel: level - 1 } : {}),
         },
@@ -149,7 +173,14 @@ function collectHeadingLevels(blocks: Block[], into: Map<string, 1 | 2 | 3>): vo
 }
 
 const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' } as const;
-const NO_BORDERS = { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER, insideHorizontal: NO_BORDER, insideVertical: NO_BORDER };
+const NO_BORDERS = {
+  top: NO_BORDER,
+  bottom: NO_BORDER,
+  left: NO_BORDER,
+  right: NO_BORDER,
+  insideHorizontal: NO_BORDER,
+  insideVertical: NO_BORDER,
+};
 
 export function toDocxDocument(layout: LayoutDocument): Document {
   const { page } = layout;
@@ -159,7 +190,8 @@ export function toDocxDocument(layout: LayoutDocument): Document {
   collectHeadingLevels(layout.body, levels);
   if (layout.sidebar) collectHeadingLevels(layout.sidebar.blocks, levels);
 
-  const paras = (widthPt: number, blocks: Block[]) => blocks.flatMap((b) => blockToParagraphs(b, { layout, widthPt }, false));
+  const paras = (widthPt: number, blocks: Block[]) =>
+    blocks.flatMap((b) => blockToParagraphs(b, { layout, widthPt }, false));
 
   let children: (Paragraph | Table)[];
   if (layout.sidebar) {
@@ -194,7 +226,10 @@ export function toDocxDocument(layout: LayoutDocument): Document {
         rows: [new TableRow({ children: cells })],
       }),
       // Word requires a paragraph after a final table; make it 1pt so it cannot create a blank page.
-      new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT }, children: [new TextRun({ text: '', size: 2 })] }),
+      new Paragraph({
+        spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT },
+        children: [new TextRun({ text: '', size: 2 })],
+      }),
     ];
   } else {
     children = paras(contentWidth, layout.body);
@@ -208,33 +243,52 @@ export function toDocxDocument(layout: LayoutDocument): Document {
     description: 'Created with ApplyMate AI',
     styles: buildStyles(layout, levels),
     numbering: {
-      config: [{
-        reference: BULLET_REF,
-        levels: [{
-          level: 0,
-          format: LevelFormat.BULLET,
-          text: '•',
-          alignment: AlignmentType.LEFT,
-          style: {
-            paragraph: { indent: { left: tw(BULLET_INDENT_PT.textLeft), hanging: tw(BULLET_INDENT_PT.textLeft - BULLET_INDENT_PT.markerLeft) } },
-            run: {
-              font: layout.fonts.body.docx,
-              ...(layout.bulletColor ? { color: hex(layout.bulletColor) } : {}),
-              ...(bulletStyle ? { size: halfPt(bulletStyle.sizePt) } : {}),
+      config: [
+        {
+          reference: BULLET_REF,
+          levels: [
+            {
+              level: 0,
+              format: LevelFormat.BULLET,
+              text: '•',
+              alignment: AlignmentType.LEFT,
+              style: {
+                paragraph: {
+                  indent: {
+                    left: tw(BULLET_INDENT_PT.textLeft),
+                    hanging: tw(BULLET_INDENT_PT.textLeft - BULLET_INDENT_PT.markerLeft),
+                  },
+                },
+                run: {
+                  font: layout.fonts.body.docx,
+                  ...(layout.bulletColor ? { color: hex(layout.bulletColor) } : {}),
+                  ...(bulletStyle ? { size: halfPt(bulletStyle.sizePt) } : {}),
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    sections: [
+      {
+        properties: {
+          page: {
+            size: { width: tw(page.widthPt), height: tw(page.heightPt) },
+            margin: {
+              top: tw(m.top),
+              right: tw(m.right),
+              bottom: tw(m.bottom),
+              left: tw(m.left),
+              header: 0,
+              footer: 0,
+              gutter: 0,
             },
           },
-        }],
-      }],
-    },
-    sections: [{
-      properties: {
-        page: {
-          size: { width: tw(page.widthPt), height: tw(page.heightPt) },
-          margin: { top: tw(m.top), right: tw(m.right), bottom: tw(m.bottom), left: tw(m.left), header: 0, footer: 0, gutter: 0 },
         },
+        children,
       },
-      children,
-    }],
+    ],
   });
 }
 

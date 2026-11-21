@@ -25,7 +25,10 @@ const FACTS = [
 
 export function PrivacyPage() {
   return (
-    <Page title="Privacy" intro={<p>Resumes contain personal information. ApplyMate AI is designed to keep it with you.</p>}>
+    <Page
+      title="Privacy"
+      intro={<p>Resumes contain personal information. ApplyMate AI is designed to keep it with you.</p>}
+    >
       <dl className="max-w-3xl divide-y divide-line-subtle rounded-card border border-line-subtle">
         {FACTS.map((f) => (
           <div key={f.q} className="p-5">

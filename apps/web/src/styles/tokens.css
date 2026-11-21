@@ -6,13 +6,13 @@
  */
 @theme {
   /* ── Neutrals ─────────────────────────────── */
-  --color-canvas: #ffffff;          /* page background */
-  --color-surface: #f8fafc;         /* cards, panels */
-  --color-surface-sunken: #f1f5f9;  /* wells, code, empty states */
-  --color-ink: #0f172a;             /* primary text */
-  --color-ink-muted: #475569;       /* secondary text (≥ 4.5:1 on all surfaces) */
-  --color-line-subtle: #e2e8f0;     /* decorative dividers only — NOT for control borders */
-  --color-line-strong: #64748b;     /* form control borders (≥ 3:1, WCAG 1.4.11) */
+  --color-canvas: #ffffff; /* page background */
+  --color-surface: #f8fafc; /* cards, panels */
+  --color-surface-sunken: #f1f5f9; /* wells, code, empty states */
+  --color-ink: #0f172a; /* primary text */
+  --color-ink-muted: #475569; /* secondary text (≥ 4.5:1 on all surfaces) */
+  --color-line-subtle: #e2e8f0; /* decorative dividers only — NOT for control borders */
+  --color-line-strong: #64748b; /* form control borders (≥ 3:1, WCAG 1.4.11) */
 
   /* ── Brand / interactive ──────────────────── */
   --color-primary: #1d4ed8;
@@ -31,7 +31,7 @@
 
   /* ── Typography ───────────────────────────── */
   /* System fonts: zero network requests (privacy) and fast first paint. */
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, "Noto Sans", sans-serif;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, 'Noto Sans', sans-serif;
 
   /* ── Shape ────────────────────────────────── */
   --radius-control: 0.5rem;

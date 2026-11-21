@@ -6,7 +6,14 @@ import type { Block, LayoutDocument, Run, TextStyle } from '@applymate/layout-en
 import { BULLET_INDENT_PT } from '@applymate/layout-engine';
 
 // Minimal structural types for the subset of pdfmake we use (pdfmake 0.3 ships no typings).
-type PdfInline = { text: string; bold?: boolean; italics?: boolean; color?: string; link?: string; wordBreak?: 'break-all' };
+type PdfInline = {
+  text: string;
+  bold?: boolean;
+  italics?: boolean;
+  color?: string;
+  link?: string;
+  wordBreak?: 'break-all';
+};
 export type PdfNode = Record<string, unknown>;
 export type PdfDocDefinition = Record<string, unknown> & { content: PdfNode[] };
 
@@ -66,7 +73,11 @@ function inlines(runs: Run[]): PdfInline[] {
       .filter((part) => part.length > 0)
       .flatMap((part): PdfInline[] =>
         LONG_TOKEN.test(part)
-          ? splitLongToken(part).map((p) => ({ text: p.text, ...props, ...(p.breakAll ? { wordBreak: 'break-all' as const } : {}) }))
+          ? splitLongToken(part).map((p) => ({
+              text: p.text,
+              ...props,
+              ...(p.breakAll ? { wordBreak: 'break-all' as const } : {}),
+            }))
           : [{ text: part, ...props }],
       );
   });
@@ -88,7 +99,9 @@ function blockToNode(block: Block, ctx: Ctx): PdfNode {
       return {
         stack: [
           text,
-          { canvas: [{ type: 'line', x1: 0, y1: y, x2: ctx.widthPt, y2: y, lineWidth: thicknessPt, lineColor: color }] },
+          {
+            canvas: [{ type: 'line', x1: 0, y1: y, x2: ctx.widthPt, y2: y, lineWidth: thicknessPt, lineColor: color }],
+          },
         ],
         margin: [0, s.spaceBeforePt, 0, s.spaceAfterPt],
       };
@@ -147,14 +160,16 @@ export function toDocDefinition(layout: LayoutDocument): PdfDocDefinition {
       const x = sb.side === 'left' ? m.left - sb.paddingPt : page.widthPt - m.right - sb.widthPt - sb.paddingPt;
       const fill = sb.background;
       background = () => ({
-        canvas: [{
-          type: 'rect',
-          x,
-          y: m.top - sb.paddingPt,
-          w: sb.widthPt + 2 * sb.paddingPt,
-          h: page.heightPt - m.top - m.bottom + 2 * sb.paddingPt,
-          color: fill,
-        }],
+        canvas: [
+          {
+            type: 'rect',
+            x,
+            y: m.top - sb.paddingPt,
+            w: sb.widthPt + 2 * sb.paddingPt,
+            h: page.heightPt - m.top - m.bottom + 2 * sb.paddingPt,
+            color: fill,
+          },
+        ],
       });
     }
   } else {

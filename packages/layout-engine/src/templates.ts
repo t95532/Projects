@@ -1,7 +1,7 @@
 import type { ResumeDocument, Section } from '@applymate/resume-schema';
 import { sectionTitle } from '@applymate/resume-schema';
 import type { Block, Color, FontPair, HeadingRule, LayoutDocument, PageSpec, TextStyle } from './ir.ts';
-import { MARGIN_PRESETS_PT, PAGE_SIZES_PT } from './ir.ts';
+import { isColor, MARGIN_PRESETS_PT, PAGE_SIZES_PT } from './ir.ts';
 import type { PartialContext } from './partials.ts';
 import { contactItems, joinInline, sectionBody } from './partials.ts';
 
@@ -27,8 +27,17 @@ function scaleStyles(styles: Record<string, TextStyle>, scale: number): Record<s
   const k = Math.min(1.1, Math.max(0.9, scale));
   const r = (n: number) => Math.round(n * k * 10) / 10;
   return Object.fromEntries(
-    Object.entries(styles).map(([id, s]) => [id, { ...s, sizePt: r(s.sizePt), spaceBeforePt: r(s.spaceBeforePt), spaceAfterPt: r(s.spaceAfterPt) }]),
+    Object.entries(styles).map(([id, s]) => [
+      id,
+      { ...s, sizePt: r(s.sizePt), spaceBeforePt: r(s.spaceBeforePt), spaceAfterPt: r(s.spaceAfterPt) },
+    ]),
   );
+}
+
+/** User accent colour if it is a valid #RRGGBB value, otherwise the template default. */
+function accentOr(resume: ResumeDocument, fallback: Color): Color {
+  const c = resume.settings.accentColor;
+  return c !== undefined && isColor(c) ? c : fallback;
 }
 
 function meta(resume: ResumeDocument): LayoutDocument['meta'] {
@@ -70,14 +79,37 @@ export const atsStandard: TemplateDefinition = {
   category: 'ats',
   columns: 1,
   build(resume) {
-    const accent = (resume.settings.accentColor ?? '#1F3A5F') as Color;
+    const accent = accentOr(resume, '#1F3A5F');
     const styles = scaleStyles(
       {
-        name: { font: 'heading', sizePt: 20, bold: true, color: '#111827', lineHeight: 1.0, spaceBeforePt: 0, spaceAfterPt: 2 },
+        name: {
+          font: 'heading',
+          sizePt: 20,
+          bold: true,
+          color: '#111827',
+          lineHeight: 1.0,
+          spaceBeforePt: 0,
+          spaceAfterPt: 2,
+        },
         headline: { font: 'body', sizePt: 11.5, color: '#374151', lineHeight: 1.1, spaceBeforePt: 0, spaceAfterPt: 2 },
         contact: { font: 'body', sizePt: 9.5, color: '#374151', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 4 },
-        sectionHeading: { font: 'heading', sizePt: 11.5, bold: true, color: accent, lineHeight: 1.1, spaceBeforePt: 10, spaceAfterPt: 4 },
-        entryTitle: { font: 'body', sizePt: 10.5, color: '#111827', lineHeight: 1.15, spaceBeforePt: 4, spaceAfterPt: 0 },
+        sectionHeading: {
+          font: 'heading',
+          sizePt: 11.5,
+          bold: true,
+          color: accent,
+          lineHeight: 1.1,
+          spaceBeforePt: 10,
+          spaceAfterPt: 4,
+        },
+        entryTitle: {
+          font: 'body',
+          sizePt: 10.5,
+          color: '#111827',
+          lineHeight: 1.15,
+          spaceBeforePt: 4,
+          spaceAfterPt: 0,
+        },
         entryMeta: { font: 'body', sizePt: 10, color: '#374151', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 2 },
         body: { font: 'body', sizePt: 10.5, color: '#111827', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 2 },
         bullet: { font: 'body', sizePt: 10.5, color: '#111827', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 1.5 },
@@ -118,18 +150,56 @@ export const professionalTwoColumn: TemplateDefinition = {
   category: 'professional',
   columns: 2,
   build(resume) {
-    const accent = (resume.settings.accentColor ?? '#1D4E5F') as Color;
+    const accent = accentOr(resume, '#1D4E5F');
     const styles = scaleStyles(
       {
-        name: { font: 'heading', sizePt: 22, bold: true, color: accent, lineHeight: 1.0, spaceBeforePt: 0, spaceAfterPt: 2 },
+        name: {
+          font: 'heading',
+          sizePt: 22,
+          bold: true,
+          color: accent,
+          lineHeight: 1.0,
+          spaceBeforePt: 0,
+          spaceAfterPt: 2,
+        },
         headline: { font: 'body', sizePt: 12, color: '#374151', lineHeight: 1.1, spaceBeforePt: 0, spaceAfterPt: 6 },
-        sectionHeading: { font: 'heading', sizePt: 12.5, bold: true, color: accent, lineHeight: 1.1, spaceBeforePt: 10, spaceAfterPt: 4 },
-        entryTitle: { font: 'body', sizePt: 10.5, color: '#111827', lineHeight: 1.15, spaceBeforePt: 4, spaceAfterPt: 0 },
+        sectionHeading: {
+          font: 'heading',
+          sizePt: 12.5,
+          bold: true,
+          color: accent,
+          lineHeight: 1.1,
+          spaceBeforePt: 10,
+          spaceAfterPt: 4,
+        },
+        entryTitle: {
+          font: 'body',
+          sizePt: 10.5,
+          color: '#111827',
+          lineHeight: 1.15,
+          spaceBeforePt: 4,
+          spaceAfterPt: 0,
+        },
         entryMeta: { font: 'body', sizePt: 10, color: '#4B5563', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 2 },
         body: { font: 'body', sizePt: 10.5, color: '#111827', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 2 },
         bullet: { font: 'body', sizePt: 10.5, color: '#111827', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 1.5 },
-        sidebarHeading: { font: 'heading', sizePt: 11, bold: true, color: accent, lineHeight: 1.1, spaceBeforePt: 10, spaceAfterPt: 3 },
-        sidebarBody: { font: 'body', sizePt: 9.5, color: '#1F2937', lineHeight: 1.15, spaceBeforePt: 0, spaceAfterPt: 3 },
+        sidebarHeading: {
+          font: 'heading',
+          sizePt: 11,
+          bold: true,
+          color: accent,
+          lineHeight: 1.1,
+          spaceBeforePt: 10,
+          spaceAfterPt: 3,
+        },
+        sidebarBody: {
+          font: 'body',
+          sizePt: 9.5,
+          color: '#1F2937',
+          lineHeight: 1.15,
+          spaceBeforePt: 0,
+          spaceAfterPt: 3,
+        },
       },
       resume.settings.fontScale,
     );

@@ -11,8 +11,13 @@
     "build": "pnpm --filter @applymate/web build",
     "preview": "pnpm --filter @applymate/web preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:docs": "vitest run tests/documents",
+    "test:docs": "vitest run --project documents",
+    "test:e2e": "playwright test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
   },
   "devDependencies": {
@@ -20,11 +25,16 @@
     "@applymate/render-docx": "workspace:*",
     "@applymate/render-pdf": "workspace:*",
     "@applymate/resume-schema": "workspace:*",
+    "@axe-core/playwright": "^4.14.0",
     "@napi-rs/canvas": "^1.2.0",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "fflate": "^0.8.3",
     "mammoth": "^1.13.0",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "^7.0.2008",
     "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }

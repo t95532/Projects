@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "./tokens.css";
+@import 'tailwindcss';
+@import './tokens.css';
 
 @layer base {
   html {
@@ -21,7 +21,7 @@
    * no focus indicator (WCAG 2.4.7 covers operable components). Focus is moved there only so screen
    * readers and the next Tab press start from the new page content.
    */
-  [tabindex="-1"]:focus {
+  [tabindex='-1']:focus {
     outline: none;
   }
 

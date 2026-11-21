@@ -1,4 +1,4 @@
-import type { DateFormat, DateRange, PartialDate, RichText, Section, SectionKind } from './types.ts';
+import type { DateFormat, DateRange, PartialDate, RichText, Section } from './types.ts';
 import { DEFAULT_SECTION_TITLES } from './types.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -19,7 +19,7 @@ export function formatDateRange(r: DateRange | undefined, fmt: DateFormat): stri
 }
 
 export function sectionTitle(section: Section): string {
-  return section.title?.trim() || DEFAULT_SECTION_TITLES[section.kind as SectionKind];
+  return section.title?.trim() || DEFAULT_SECTION_TITLES[section.kind];
 }
 
 export function richTextToPlain(rt: RichText): string {

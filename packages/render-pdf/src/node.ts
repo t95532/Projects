@@ -21,10 +21,22 @@ const FONT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'fonts');
 
 let engine: PdfMakeNode | undefined;
 
+/** pdfmake 0.3 ships no typings: verify the runtime shape we rely on instead of asserting it. */
+function isPdfMake(value: unknown): value is PdfMakeNode {
+  if (typeof value !== 'object' || value === null) return false;
+  const methods = ['createPdf', 'addFonts', 'setUrlAccessPolicy', 'setLocalAccessPolicy'];
+  return (
+    methods.every((k) => typeof Reflect.get(value, k) === 'function') &&
+    typeof Reflect.get(value, 'sharedVirtualfs') === 'object'
+  );
+}
+
 export function createNodePdfEngine(): PdfEngine {
   if (engine) return engine;
   const require = createRequire(import.meta.url);
-  const pdfmake = require('pdfmake') as PdfMakeNode;
+  const pdfmake: unknown = require('pdfmake');
+  if (!isPdfMake(pdfmake))
+    throw new Error('Unexpected pdfmake module shape — check the pdfmake version (expected 0.3.x).');
   for (const file of ALL_FONT_FILES) pdfmake.sharedVirtualfs.writeFileSync(file, readFileSync(join(FONT_DIR, file)));
   pdfmake.addFonts(PDF_FONT_FILES);
   pdfmake.setUrlAccessPolicy(() => false);

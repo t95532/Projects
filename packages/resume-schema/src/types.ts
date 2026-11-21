@@ -9,8 +9,7 @@ export type ISODateTime = string;
 
 // ── Rich text ───────────────────────────────────────────────────
 export type Inline =
-  | { type: 'text'; text: string; bold?: boolean; italic?: boolean }
-  | { type: 'link'; text: string; href: string };
+  { type: 'text'; text: string; bold?: boolean; italic?: boolean } | { type: 'link'; text: string; href: string };
 export type RichText = Inline[];
 
 export type Provenance = 'user' | 'imported' | 'ai-accepted';

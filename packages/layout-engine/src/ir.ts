@@ -92,10 +92,16 @@ export const PAGE_SIZES_PT = {
 
 export const MARGIN_PRESETS_PT = { narrow: 36, normal: 50, wide: 72 } as const;
 
+const runsText = (r: Run[]) => r.map((x) => x.text).join('');
+
+/** Narrowing guard for colour values coming from user settings. */
+export function isColor(value: string): value is Color {
+  return /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
 /** Plain text of a block tree, in reading order (used by tests and the ATS engine). */
 export function blocksToPlainText(blocks: Block[]): string[] {
   const out: string[] = [];
-  const runsText = (r: Run[]) => r.map((x) => x.text).join('');
   for (const bl of blocks) {
     switch (bl.type) {
       case 'heading':

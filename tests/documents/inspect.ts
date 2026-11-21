@@ -30,8 +30,8 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInspection> {
     const items: PdfTextItem[] = [];
     for (const it of tc.items) {
       if (!('str' in it) || it.str.trim() === '') continue;
-      const [a, b, , , e, f] = it.transform as number[];
-      items.push({ str: it.str, x: e!, y: f!, width: it.width, fontSize: Math.hypot(a!, b!), page: p });
+      const [a, b, , , e, f] = it.transform.map(Number);
+      items.push({ str: it.str, x: e ?? 0, y: f ?? 0, width: it.width, fontSize: Math.hypot(a ?? 0, b ?? 0), page: p });
     }
     pages.push({ items });
     for (const ann of await page.getAnnotations()) {

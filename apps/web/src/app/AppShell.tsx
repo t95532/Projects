@@ -41,6 +41,8 @@ export function AppShell() {
   const announcement = useRouteFocus();
 
   return (
+    // React Aria's documented router integration takes the hook itself; it calls it during render.
+    // oxlint-disable-next-line react/hooks
     <AriaRouterProvider navigate={(to) => void navigate(to)} useHref={useHref}>
       <div className="flex min-h-dvh flex-col bg-canvas">
         <a
@@ -52,7 +54,10 @@ export function AppShell() {
 
         <header className="border-b border-line-subtle bg-canvas">
           <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-            <NavLink to="/" className="flex min-h-11 items-center gap-2 rounded-control font-bold text-ink no-underline">
+            <NavLink
+              to="/"
+              className="flex min-h-11 items-center gap-2 rounded-control font-bold text-ink no-underline"
+            >
               <img src="/favicon.svg" alt="" width={28} height={28} />
               <span>{APP_NAME}</span>
             </NavLink>
@@ -65,7 +70,9 @@ export function AppShell() {
                       end={item.end}
                       className={({ isActive }) =>
                         `flex min-h-11 items-center rounded-control px-3 text-sm font-medium no-underline ${
-                          isActive ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4' : 'text-ink hover:bg-surface-sunken'
+                          isActive
+                            ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4'
+                            : 'text-ink hover:bg-surface-sunken'
                         }`
                       }
                     >

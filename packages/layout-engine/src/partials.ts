@@ -2,14 +2,7 @@
  * Section partials shared by all templates. Templates choose style ids and arrangement;
  * the mapping from resume data to blocks lives here exactly once.
  */
-import type {
-  Basics,
-  Bullet,
-  DateFormat,
-  DateRange,
-  RichText,
-  Section,
-} from '@applymate/resume-schema';
+import type { Basics, Bullet, DateFormat, DateRange, RichText, Section } from '@applymate/resume-schema';
 import { formatDateRange, formatPartialDate, sectionHasContent, sectionTitle } from '@applymate/resume-schema';
 import type { Block, Run } from './ir.ts';
 
@@ -36,7 +29,10 @@ const plain = (text: string, extra: Omit<Run, 'text'> = {}): Run => ({ text, ...
 
 /** "https://www.linkedin.com/in/x" → "linkedin.com/in/x" (readable, still ATS-parseable). */
 export function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+  return url
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/$/, '');
 }
 
 export function locationText(loc: Basics['location']): string {
@@ -82,9 +78,16 @@ function entry(
   extraParagraphs: Run[][] = [],
 ): Block[] {
   const s = ctx.styles;
-  const head: Block[] = [{ type: 'splitLine', style: s.entryTitle, left: titleLeft, right: titleRight ? [plain(titleRight)] : [] }];
+  const head: Block[] = [
+    { type: 'splitLine', style: s.entryTitle, left: titleLeft, right: titleRight ? [plain(titleRight)] : [] },
+  ];
   if (metaLeft || metaRight) {
-    head.push({ type: 'splitLine', style: s.entryMeta, left: metaLeft ? [plain(metaLeft, { italic: true })] : [], right: metaRight ? [plain(metaRight)] : [] });
+    head.push({
+      type: 'splitLine',
+      style: s.entryMeta,
+      left: metaLeft ? [plain(metaLeft, { italic: true })] : [],
+      right: metaRight ? [plain(metaRight)] : [],
+    });
   }
   for (const p of extraParagraphs) head.push({ type: 'paragraph', style: s.body, runs: p });
   const [first, ...rest] = bullets;
@@ -106,35 +109,60 @@ export function sectionBody(section: Section, ctx: PartialContext): Block[] {
 
     case 'experience':
       return section.items.flatMap((x) =>
-        entry(ctx, [plain(x.role, { bold: true })], range(ctx, x.dates), x.organization, x.location ?? '', bulletsToItems(x.bullets),
-          x.technologies?.length ? [[plain('Technologies: ', { bold: true }), plain(x.technologies.join(', '))]] : []),
+        entry(
+          ctx,
+          [plain(x.role, { bold: true })],
+          range(ctx, x.dates),
+          x.organization,
+          x.location ?? '',
+          bulletsToItems(x.bullets),
+          x.technologies?.length ? [[plain('Technologies: ', { bold: true }), plain(x.technologies.join(', '))]] : [],
+        ),
       );
 
     case 'education':
       return section.items.flatMap((e) =>
-        entry(ctx,
+        entry(
+          ctx,
           [plain([e.qualification, e.field].filter(Boolean).join(', '), { bold: true })],
           range(ctx, e.dates),
           e.institution,
           [e.location, e.grade].filter(Boolean).join(' · '),
-          bulletsToItems(e.bullets)),
+          bulletsToItems(e.bullets),
+        ),
       );
 
     case 'projects':
       return section.items.flatMap((p) => {
         const title: Run[] = [plain(p.name, { bold: true })];
         if (p.url) title.push(plain(' — '), plain(displayUrl(p.url), { link: p.url }));
-        return entry(ctx, title, range(ctx, p.dates), p.role ?? '', '', bulletsToItems(p.bullets),
-          p.technologies?.length ? [[plain('Technologies: ', { bold: true }), plain(p.technologies.join(', '))]] : []);
+        return entry(
+          ctx,
+          title,
+          range(ctx, p.dates),
+          p.role ?? '',
+          '',
+          bulletsToItems(p.bullets),
+          p.technologies?.length ? [[plain('Technologies: ', { bold: true }), plain(p.technologies.join(', '))]] : [],
+        );
       });
 
     case 'volunteer':
       return section.items.flatMap((v) =>
-        entry(ctx, [plain(v.role, { bold: true })], range(ctx, v.dates), v.organization, '', bulletsToItems(v.bullets)));
+        entry(ctx, [plain(v.role, { bold: true })], range(ctx, v.dates), v.organization, '', bulletsToItems(v.bullets)),
+      );
 
     case 'custom':
       return section.items.flatMap((c) =>
-        entry(ctx, [plain(c.title ?? '', { bold: true })], range(ctx, c.dates), c.subtitle ?? '', '', bulletsToItems(c.bullets)));
+        entry(
+          ctx,
+          [plain(c.title ?? '', { bold: true })],
+          range(ctx, c.dates),
+          c.subtitle ?? '',
+          '',
+          bulletsToItems(c.bullets),
+        ),
+      );
 
     case 'technicalSkills':
     case 'softSkills':
@@ -143,7 +171,9 @@ export function sectionBody(section: Section, ctx: PartialContext): Block[] {
         .map((g): Block => ({
           type: 'paragraph',
           style: s.body,
-          runs: g.name ? [plain(`${g.name}: `, { bold: true }), plain(g.skills.join(', '))] : [plain(g.skills.join(', '))],
+          runs: g.name
+            ? [plain(`${g.name}: `, { bold: true }), plain(g.skills.join(', '))]
+            : [plain(g.skills.join(', '))],
         }));
 
     case 'certifications':
@@ -165,17 +195,27 @@ export function sectionBody(section: Section, ctx: PartialContext): Block[] {
     case 'publications':
       return section.items.map((p): Block => {
         const runs: Run[] = [plain(p.title, { bold: true, ...(p.url ? { link: p.url } : {}) })];
-        const tail = [p.authors, p.publisher, p.date ? formatPartialDate(p.date, ctx.dateFormat) : ''].filter(Boolean).join(', ');
+        const tail = [p.authors, p.publisher, p.date ? formatPartialDate(p.date, ctx.dateFormat) : '']
+          .filter(Boolean)
+          .join(', ');
         if (tail) runs.push(plain(` — ${tail}`));
         return { type: 'paragraph', style: s.body, runs };
       });
 
     case 'languages':
-      return [{
-        type: 'paragraph',
-        style: s.body,
-        runs: [plain(section.items.map((l) => (l.proficiency ? `${l.language} (${capitalize(l.proficiency)})` : l.language)).join(', '))],
-      }];
+      return [
+        {
+          type: 'paragraph',
+          style: s.body,
+          runs: [
+            plain(
+              section.items
+                .map((l) => (l.proficiency ? `${l.language} (${capitalize(l.proficiency)})` : l.language))
+                .join(', '),
+            ),
+          ],
+        },
+      ];
   }
 }
 

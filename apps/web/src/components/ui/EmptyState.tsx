@@ -13,7 +13,14 @@ export function EmptyState({ title, headingLevel = 2, children, actions }: Empty
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <section className="rounded-card border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
-      <svg aria-hidden="true" viewBox="0 0 48 48" className="mx-auto size-12 text-ink-muted" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 48 48"
+        className="mx-auto size-12 text-ink-muted"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
         <path d="M14 6h14l8 8v26a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
         <path d="M18 22h12M18 28h12M18 34h7" strokeLinecap="round" />
       </svg>
