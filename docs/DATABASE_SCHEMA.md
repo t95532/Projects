@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed for review.** First Phase 3 deliverable; implementation follows approval. |
+| Status | **Approved 2026-11-22**, with the §14 recommendations accepted. Implementation in progress (Phase 3). |
 | Last updated | 2026-11-22 |
 | Engine | IndexedDB in the user's browser, accessed through **Dexie 4.4.x** (Apache-2.0) — TD-002, TD-008 |
 | Related | [RESUME_DATA_MODEL.md](RESUME_DATA_MODEL.md) (document shapes) · [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) §4 · [SECURITY.md](SECURITY.md) |
@@ -358,7 +358,7 @@ v1 uses hard deletes; there is no trash. Tombstones are introduced only when syn
 | `zod` | 4.6.x | MIT | Validation of every record (RESUME_DATA_MODEL.md) | Yes |
 | `fake-indexeddb` | 6.2.x | Apache-2.0 | In-memory IndexedDB for Node tests | No (dev only) |
 
-## 14. Decisions requested
+## 14. Decisions (approved 2026-11-22: recommendations accepted)
 
 1. **Hard delete without a trash** in v1 (§10). The alternative is a 30-day trash, which adds complexity and storage use. *Recommended: hard delete with a confirmation dialog.*
 2. **Temporary (in-memory) mode** when IndexedDB is unavailable (§6). The alternative is refusing to run. *Recommended: temporary mode with a persistent warning and export available.*

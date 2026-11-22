@@ -131,7 +131,7 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 
 | Document | Written in |
 |---|---|
-| DATABASE_SCHEMA.md | Phase 3: **drafted 2026-11-22, awaiting review** |
+| DATABASE_SCHEMA.md | Phase 3: **approved 2026-11-22** |
 | DOCUMENT_GENERATION.md | Phase 5 |
 | ATS_COMPATIBILITY.md | Phase 6 |
 | API_DOCUMENTATION.md | Phase 7, AI provider and task interfaces |
@@ -236,3 +236,4 @@ Each is written alongside the code it documents.
 | 2026-11-22 | Production CSP is mandatory in Phase 9; real-Word DOCX verification is a mandatory release requirement | Yes |
 | 2026-11-22 | oxlint instead of ESLint/typescript-eslint, which is incompatible with TypeScript 7 (TD-019) | Yes (confirmed) |
 | 2026-11-22 | Phase 3 approved; DATABASE_SCHEMA.md is the first deliverable | Yes |
+| 2026-11-22 | DATABASE_SCHEMA.md approved: hard delete with confirmation, temporary mode when storage is unavailable, 30-day backup reminder, no app-level encryption in v1 | Yes |
