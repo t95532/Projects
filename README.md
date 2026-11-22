@@ -25,6 +25,7 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 | [PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) | What we are building and why |
 | [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) | How it is structured, and known risks |
 | [RESUME_DATA_MODEL.md](docs/RESUME_DATA_MODEL.md) | The resume schema |
+| [DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Local storage: tables, migrations, concurrency, backup, deletion |
 | [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Decision log (TD-xxx) |
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Phases, status, Definition of Done |
 | [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, components, UI patterns |

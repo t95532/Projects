@@ -142,7 +142,7 @@ Fonts load lazily in the render worker only.
 
 ### 4.1 Local storage
 
-- **Dexie (IndexedDB)** database `applymate`, versioned with migrations. Tables: `resumes`, `profiles`, `settings`, `assets` (photos), `meta`.
+- **Dexie (IndexedDB)** database `applymate`, versioned with migrations. Tables: `resumes`, `profiles`, `settings`, `assets` (photos), `meta`, `quarantine` (records that fail validation are kept, not deleted). **Full specification: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).**
 - `navigator.storage.persist()` requested on first save, to reduce browser eviction risk; the UI explains the remaining risk and encourages backups.
 - **Autosave**: debounced (~800 ms after the last change) + flush on `visibilitychange`/`pagehide`. Writes are per-resume and atomic.
 - Multi-tab safety: a `BroadcastChannel` notifies other tabs of changes; the editor detects a newer revision and offers to reload instead of overwriting.
@@ -150,8 +150,9 @@ Fonts load lazily in the render worker only.
 ### 4.2 Repository interfaces (the cloud seam)
 
 ```ts
+// Abridged — full interfaces in DATABASE_SCHEMA.md §8
 interface ResumeRepository {
-  list(): Promise<ResumeSummary[]>;
+  list(): Promise<{ items: ResumeSummary[]; quarantined: number }>;
   get(id: ResumeId): Promise<ResumeDocument | undefined>;
   save(doc: ResumeDocument, expectedRevision?: number): Promise<SaveResult>; // optimistic concurrency
   delete(id: ResumeId): Promise<void>;
