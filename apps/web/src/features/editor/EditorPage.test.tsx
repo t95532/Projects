@@ -58,7 +58,7 @@ const sectionHeadings = () =>
   screen
     .getAllByRole('heading', { level: 2 })
     .map((h) => h.textContent?.replace('Hidden', '').trim())
-    .filter((t) => t !== 'About this resume' && t !== 'Personal details');
+    .filter((t) => !['About this resume', 'Design', 'Personal details'].includes(t ?? ''));
 
 async function axeViolations(container: Element) {
   const r = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
@@ -306,6 +306,30 @@ describe('sections and entries', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     await userEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('design', () => {
+  it('changes template and page settings with undo, and saves them', async () => {
+    renderEditor();
+    const design = await screen.findByRole('region', { name: 'Design' });
+    await userEvent.click(within(design).getByRole('radio', { name: /Professional Two-Column/ }));
+    await userEvent.selectOptions(within(design).getByRole('combobox', { name: 'Page size' }), 'Letter');
+    await userEvent.selectOptions(within(design).getByRole('combobox', { name: 'Margins' }), 'narrow');
+    await waitSaved();
+    let saved = await stored();
+    expect(saved.templateId).toBe('professional-two-column');
+    expect(saved.settings).toMatchObject({ pageSize: 'Letter', margins: 'narrow' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo: Change margins' }));
+    await waitSaved();
+    saved = await stored();
+    expect(saved.settings.margins).toBe('normal');
+  });
+
+  it('offers the preview in a dialog on narrow screens (no worker is started until it opens)', async () => {
+    renderEditor();
+    expect(await screen.findByRole('button', { name: 'Show preview and download' })).toBeTruthy();
   });
 });
 

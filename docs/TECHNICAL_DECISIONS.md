@@ -267,3 +267,14 @@ Architecture decision log. Each entry records the context, decision, alternative
   - Each temporary tab uses its own in-memory database and its own change channel.
 - **Why it is necessary.** The alternative, hand-written in-memory repositories, would duplicate validation, quarantine, revision checks and asset de-duplication. That would be a second, less-tested code path for exactly the users whose data is most at risk.
 - **Verified.** In Node (`dataAdmin.test.ts`) and in a real browser with IndexedDB blocked (`e2e/data.spec.ts`).
+
+### TD-022 Live preview: pdfmake in a Web Worker, pages drawn with pdf.js
+
+- **Context.** Approved: "Preview = the actual generated PDF" (Phase 1.5). The owner asked for no new dependencies unless genuinely necessary.
+- **Decision (Phase 4 M1, 2026-11-22).**
+  - The PDF is generated in a module Web Worker (`features/preview/renderWorker.ts`): resume → layout IR → pdfmake, using the same templates and renderers as the 99-check document test matrix. Word files come from the same worker (`docx`).
+  - Pages are drawn on canvases with **pdf.js** (`pdfjs-dist`, Apache-2.0). It was already in the repository as a test dependency and is now a runtime dependency of the web app.
+  - Everything heavy loads only when a preview is shown: pdfmake and docx (worker chunk, about 1.2 MB), pdf.js (about 130 KB gzip plus its worker) and the fonts (only the families the template uses). Initial JS is unchanged.
+- **Why pdf.js is necessary.** Browsers' built-in PDF viewers in an `<iframe>` are not consistent. iOS Safari shows only the first page inline, and page navigation, zoom and focus behaviour vary by browser. pdf.js gives the same faithful rendering of the real file everywhere.
+- **Accessibility.** Canvases are images, and pdfmake cannot tag PDFs (R8). The preview therefore has an **Outline (text)** view built from the same layout IR: real headings, paragraphs and lists.
+- **Security.** pdfmake runs with URL access denied (fonts are supplied by the app). Both workers are same-origin bundled files (`worker-src 'self'`). Fonts are fetched from the same origin (`connect-src 'self'`). pdf.js's compatibility with the production CSP is to be verified in Phase 9.

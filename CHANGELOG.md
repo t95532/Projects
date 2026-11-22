@@ -4,6 +4,24 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 4, milestone 1 — live preview and downloads (2026-11-22)
+
+**Added**
+
+- **Live preview of the real PDF** while you edit: beside the editor on wide screens, and in a full-screen dialog ("Show preview and download") on smaller screens. It updates about half a second after you stop typing. Zoom from 75% to 200%.
+- **Outline (text)** view of the preview: the same content as headings and lists, readable by screen readers.
+- **Download PDF** and **Download Word (.docx)**, named after you ("Asha Rao – Resume.pdf"). Downloads wait until the problems listed under Checks are fixed.
+- **Design** panel: choose the template (ATS Standard or Professional Two-Column), page size (A4 or US Letter), margins, text size, accent colour and date format. Changes can be undone.
+
+**Changed**
+
+- Editor panels are named regions, so screen-reader users can jump to "Design", "Personal details" and so on.
+- Font licences (SIL OFL) are now served with the app at `/licenses/`.
+
+**Notes**
+
+- PDF and Word files are created on your device in a background worker; nothing is uploaded. The PDF engine, pdf.js and the fonts load only when a preview is first shown.
+
 ### Phase 3, milestone 4b — master profile (2026-11-22)
 
 **Added**

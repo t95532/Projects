@@ -70,6 +70,7 @@ Content-Security-Policy:
 | Directive | Exception | Reason | Status |
 |---|---|---|---|
 | `img-src data: blob:` | Data and blob URLs | Resume photos (re-encoded locally), PDF preview canvas exports | Required |
+| `worker-src 'self'` (render and pdf.js workers) | Same-origin workers | Phase 4: documents are generated in `renderWorker.ts` and pdf.js draws the preview with its own bundled worker. Fonts and the pdf.js worker are same-origin files (`connect-src 'self'`). pdfmake runs with URL access denied. pdf.js under the production CSP to be verified in Phase 9. | Required |
 | `worker-src 'self'` | Same-origin module worker | Used since Phase 3 M4: backup files are parsed and validated in `backupWorker.ts` (bundled, same origin). If a policy blocks it, the app parses on the main thread instead. | Required |
 | `worker-src blob:` | Blob workers | Only if a bundled library spawns workers from blobs (pdf.js, pdfmake); remove if unneeded | Verify in Phase 4 |
 | `connect-src http://localhost:11434` and `:1234` | Plain HTTP to localhost | Ollama and LM Studio run locally over HTTP (TD-010). Browsers treat localhost as potentially trustworthy. | Required for local AI |

@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./node": "./src/node.ts"
+    "./node": "./src/node.ts",
+    "./browser": "./src/browser.ts",
+    "./fonts/*": "./fonts/*"
   },
   "dependencies": {
     "@applymate/layout-engine": "workspace:*",

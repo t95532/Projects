@@ -9,6 +9,8 @@ type PageProps = {
   /** Optional different document title (e.g. landing page). */
   documentTitle?: string;
   intro?: ReactNode;
+  /** 'wide' for work areas with a side panel (the editor with its preview). */
+  width?: 'normal' | 'wide';
   children: ReactNode;
 };
 
@@ -17,7 +19,7 @@ type PageProps = {
  * The h1 is the focus target after client-side navigation (see AppShell); if a loading-state heading
  * that had focus is replaced by this one, this heading takes focus (routeFocus.ts).
  */
-export function Page({ title, documentTitle, intro, children }: PageProps) {
+export function Page({ title, documentTitle, intro, width = 'normal', children }: PageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function Page({ title, documentTitle, intro, children }: PageProps) {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className={`mx-auto w-full ${width === 'wide' ? 'max-w-7xl' : 'max-w-5xl'} px-4 py-8 sm:px-6 sm:py-12`}>
       <h1
         ref={heading}
         data-route-heading

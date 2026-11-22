@@ -17,7 +17,8 @@ const conflictIn = (p: Page) => p.getByRole('alert').filter({ hasText: 'This res
 const expectSaved = (page: Page) => expect(saveStatus(page)).toHaveText(/^Saved/, { timeout: 5000 });
 const section = (page: Page, name: string) => page.getByRole('region', { name });
 const sectionHeadings = (page: Page) =>
-  page.locator('[data-sticky-toolbar-scope] > section h2 button > span:not(.rounded-control)');
+  // Resume sections only: their h2 holds the collapse button (fixed panels such as Design do not).
+  page.locator('main section h2 > button > span:not(.rounded-control)');
 
 /** Creates a resume from the library and returns its editor URL. */
 async function newResume(page: Page, title = 'Data Analyst') {

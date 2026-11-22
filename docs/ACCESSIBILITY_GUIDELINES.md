@@ -76,7 +76,9 @@
 
 **Documents (later phases)**
 
-- The PDF preview is paired with a semantic Outline view.
+- The PDF preview is paired with a semantic **Outline (text)** view (implemented in Phase 4 M1): headings, paragraphs and lists from the same layout IR. Each preview canvas is `role="img"` with "Page N of M".
+- On narrow screens the preview opens in a full-screen modal dialog (focus trapped, Escape closes, focus returns to the button).
+- Downloads are disabled, not hidden, while problems exist, with a visible reason next to them.
 - Generated DOCX files use real heading styles and list numbering.
 
 ## 2. Testing

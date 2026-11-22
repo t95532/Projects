@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **3 — Resume engine: complete** (milestones 1–4) |
-| Next | Phase 4 — Template engine and live PDF preview |
+| Current phase | **4 — Template engine**: milestone 1 (live preview and downloads) complete |
+| Next | Phase 4, milestone 2: more templates and the template gallery |
 
 **Working rules for every phase:**
 
@@ -219,6 +219,18 @@ Each is written alongside the code it documents.
 - Master profile (P1)
 
 ### Phase 4 — Template engine
+
+**Milestone 1, live preview and downloads (done 2026-11-22):**
+
+- [x] Live preview of the actual PDF beside the editor (wide screens) or in a full-screen dialog; regenerated 600 ms after changes in a Web Worker; pages drawn with pdf.js; zoom; page count (TD-022)
+- [x] Outline (text) view: the same content as headings, paragraphs and lists, for screen readers
+- [x] Download PDF and Download Word from the preview; blocked while the checks report problems
+- [x] Design panel: template, page size, margins, text size, accent colour, date format (undoable, autosaved)
+- [x] 2 editor component tests and 5 browser tests (× 6 projects)
+
+**Milestone 2 (next):** more templates (ten professional, two or three ATS-safe) and a template gallery that previews with the user's own data.
+
+**Phase 4 scope overall:**
 
 - Full Layout IR, themes and section partials
 - Ten professional templates

@@ -7,7 +7,7 @@ import {
   type CheckIssue,
   type ResumeDocument,
 } from '@applymate/resume-schema';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Loading, StorageNotice } from '../../app/StorageNotice.tsx';
 import { useStoreState } from '../../app/StoreProvider.tsx';
@@ -29,6 +29,11 @@ import { createIssueTracker, describeLocation, displayKey, fieldDomId, NO_CONTAC
 import { SectionPanel, sectionToggleId, type SectionCommands } from './SectionPanel.tsx';
 import { useResumeEditor, type EditorRepository, type SaveStatus } from './useResumeEditor.ts';
 import { docToProfile, PROFILE_TITLE } from '../profile/profileDocument.ts';
+import { PreviewDialog } from '../preview/PreviewDialog.tsx';
+import { PreviewPanel } from '../preview/PreviewPanel.tsx';
+import { createWorkerRenderer } from '../preview/renderClient.ts';
+import { useMediaQuery } from '../../lib/useMediaQuery.ts';
+import { DesignPanel } from './DesignPanel.tsx';
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SECTIONS_MAX = 30;
@@ -130,6 +135,10 @@ export function Editor({
   const isProfile = variant === 'profile';
   const subject = isProfile ? 'Your profile' : 'This resume';
   const ed = useResumeEditor(repo, initial);
+  // Preview: side by side on large screens, in a dialog otherwise. One render worker per editor.
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const [renderer] = useState(createWorkerRenderer);
+  useEffect(() => () => renderer.dispose(), [renderer]);
   const { doc, change } = ed;
   const docRef = useRef(doc);
   useLayoutEffect(() => {
@@ -139,6 +148,7 @@ export function Editor({
   // Content checks. Returning resumes show existing problems straight away; new ones only after a field is left.
   const [trackIssues] = useState(createIssueTracker);
   const checks = trackIssues(doc);
+  const blockingProblems = checks.issues.filter((i) => i.severity === 'error').length;
   const [touched, setTouched] = useState<ReadonlySet<string>>(() =>
     initial.revision > 1 ? new Set(checkResume(initial).map(displayKey)) : new Set(),
   );
@@ -283,6 +293,7 @@ export function Editor({
   return (
     <EditorContext.Provider value={services}>
       <Page
+        width={isProfile ? 'normal' : 'wide'}
         title={title}
         documentTitle={isProfile ? `My profile · ${APP_NAME}` : `Editing ${title} · ${APP_NAME}`}
         intro={
@@ -334,64 +345,93 @@ export function Editor({
             </div>
           ) : null}
 
-          <ChecksSummary doc={doc} issues={checks.issues} onGo={goToIssue} />
+          <div
+            className={
+              isProfile
+                ? 'flex flex-col gap-6'
+                : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
+            }
+          >
+            <div className="flex min-w-0 flex-col gap-6">
+              {!isProfile && !wide ? (
+                <PreviewDialog doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
+              ) : null}
+              <ChecksSummary doc={doc} issues={checks.issues} onGo={goToIssue} />
 
-          {isProfile ? null : (
-            <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <EditorTextField
-                  path={['title']}
-                  label="Resume name"
-                  value={doc.title}
-                  max={120}
-                  onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
-                />
-                <EditorTextField
-                  path={['targetRole']}
-                  label="Target role (optional)"
-                  value={doc.targetRole}
-                  max={120}
-                  onChange={(v, m) =>
-                    change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
-                  }
-                />
-              </div>
-            </Panel>
-          )}
+              {isProfile ? null : (
+                <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <EditorTextField
+                      path={['title']}
+                      label="Resume name"
+                      value={doc.title}
+                      max={120}
+                      onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
+                    />
+                    <EditorTextField
+                      path={['targetRole']}
+                      label="Target role (optional)"
+                      value={doc.targetRole}
+                      max={120}
+                      onChange={(v, m) =>
+                        change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
+                      }
+                    />
+                  </div>
+                </Panel>
+              )}
 
-          <Panel title="Personal details">
-            <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} />
-          </Panel>
-
-          {doc.sections.map((s, i) => (
-            <SectionPanel
-              key={s.id}
-              section={s}
-              index={i}
-              count={doc.sections.length}
-              collapsed={collapsed.has(s.id)}
-              commands={commands}
-            />
-          ))}
-
-          <div className="flex flex-wrap items-center gap-3">
-            {doc.sections.length < SECTIONS_MAX ? (
-              <div id={ADD_SECTION_ID} className="contents">
-                <MenuButton
-                  label="Add section"
-                  actions={addable.map((k) => ({
-                    id: k,
-                    label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
-                    onAction: () => addSection(k),
-                  }))}
+              {isProfile ? null : (
+                <Panel
+                  title="Design"
+                  description="Template, page size and style. The preview updates as you change them."
                 >
-                  {icons.plus}
-                  Add section
-                </MenuButton>
+                  <DesignPanel doc={doc} change={(m, fn) => change(m.label, fn, m.key)} />
+                </Panel>
+              )}
+
+              <Panel title="Personal details">
+                <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} />
+              </Panel>
+
+              {doc.sections.map((s, i) => (
+                <SectionPanel
+                  key={s.id}
+                  section={s}
+                  index={i}
+                  count={doc.sections.length}
+                  collapsed={collapsed.has(s.id)}
+                  commands={commands}
+                />
+              ))}
+
+              <div className="flex flex-wrap items-center gap-3">
+                {doc.sections.length < SECTIONS_MAX ? (
+                  <div id={ADD_SECTION_ID} className="contents">
+                    <MenuButton
+                      label="Add section"
+                      actions={addable.map((k) => ({
+                        id: k,
+                        label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
+                        onAction: () => addSection(k),
+                      }))}
+                    >
+                      {icons.plus}
+                      Add section
+                    </MenuButton>
+                  </div>
+                ) : (
+                  <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
+                )}
               </div>
-            ) : (
-              <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
-            )}
+            </div>
+            {!isProfile && wide ? (
+              <aside aria-label="Preview and download" className="min-w-0">
+                <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto pr-1">
+                  <PreviewPanel doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
+                </div>
+              </aside>
+            ) : null}
           </div>
         </div>
       </Page>
@@ -402,11 +442,18 @@ export function Editor({
   );
 }
 
+/** A titled panel. Named by its heading, so it is a region landmark screen-reader users can jump to. */
 function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  const headingId = useId();
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-line-strong bg-surface p-3 sm:p-4">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-4 rounded-card border border-line-strong bg-surface p-3 sm:p-4"
+    >
       <div>
-        <h2 className="text-xl font-semibold text-ink">{title}</h2>
+        <h2 id={headingId} className="text-xl font-semibold text-ink">
+          {title}
+        </h2>
         {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
       </div>
       {children}
