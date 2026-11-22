@@ -1,3 +1,5 @@
+// The app opens IndexedDB on start; jsdom has none, so install an in-memory implementation.
+import 'fake-indexeddb/auto';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';

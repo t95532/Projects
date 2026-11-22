@@ -35,7 +35,7 @@
     "typescript/no-non-null-assertion": "off",
     "typescript/consistent-return": "off",
 
-    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "fake-indexeddb/auto"] }],
 
     "eslint/no-console": ["error", { "allow": ["warn", "error"] }],
     "eslint/eqeqeq": "error",

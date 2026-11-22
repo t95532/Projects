@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **2 — Project foundation**: milestones 1 and 2 complete |
-| Next | Phase 3: resume engine (awaiting approval) |
+| Current phase | **3 — Resume engine**: milestones 1 (data layer) and 2 (library) complete |
+| Next | Phase 3, milestone 3: the editor |
 
 **Working rules for every phase:**
 
@@ -35,7 +35,7 @@
 | 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
 | 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
 | 2 | Project foundation | M | ✅ Done. Open items: R10 Word check, R11 Firefox/axe, R14 CI has not run (no remote) |
-| 3 | Resume engine | L | ⏳ |
+| 3 | Resume engine | L | 🔄 Milestones 1–2 of 4 done |
 | 4 | Template engine | L | ⏳ |
 | 5 | Document generation (production) | XL | ⏳ |
 | 6 | ATS engine | L | ⏳ |
@@ -151,6 +151,51 @@ Each is written alongside the code it documents.
 - New docs: README, DESIGN_SYSTEM, ACCESSIBILITY_GUIDELINES, SECURITY, TESTING_STRATEGY, CHANGELOG and THIRD_PARTY_NOTICES
 
 ### Phase 3 — Resume engine
+
+**Milestone 1, data layer (done 2026-11-22):**
+
+- [x] Zod schemas as the single source of truth
+- [x] Migration pipeline, with newer-version detection
+- [x] Content checks
+- [x] `isSafeHref`, enforced in the renderers
+- [x] Dexie database and repositories: resumes, profile, assets, settings, meta, quarantine
+- [x] Optimistic concurrency
+- [x] Cross-tab change bus
+
+**Milestone 2, resume library (done 2026-11-22):**
+
+- [x] Storage opened on demand: the landing and privacy pages never load it (verified)
+- [x] Library page:
+  - [x] list and sort (remembered);
+  - [x] create, with a name and an optional target role;
+  - [x] rename, duplicate, and delete with confirmation;
+  - [x] empty, loading, error, unavailable and newer-version states;
+  - [x] damaged-record notice with download and delete.
+- [x] Persistent-storage request after the first create
+- [x] 12 component tests and 10 browser tests (× 6 projects). Real-browser runs found and fixed:
+  - [x] a 320 px overflow;
+  - [x] missing initial focus in the name dialog;
+  - [x] a load-order bug that hid damaged records.
+- [x] Bundle budget: storage and library code-split. Initial JS 120.8 KB gzip.
+
+**Milestone 3 (next), the editor:**
+
+- Section forms for all 13 types
+- Autosave with status
+- Undo and redo
+- Reordering by mouse and keyboard
+- Content checks shown inline
+
+**Milestone 4:**
+
+- Backup export and import
+- Delete everything
+- Temporary mode
+- Backup reminder
+- Storage report on the Privacy page
+- Master profile
+
+**Phase 3 scope overall:**
 
 - Zod schemas, migrations and fixtures (RESUME_DATA_MODEL.md)
 - Dexie database, repositories, autosave, multi-tab detection and persistent storage request

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useHref, useLocation, useNavigate } from 'react-router
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { APP_NAME } from '../components/Page.tsx';
 import { ToastRegion } from '../components/ui/Toast.tsx';
+import { StoreProvider } from './StoreProvider.tsx';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
@@ -87,7 +88,9 @@ export function AppShell() {
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          <Outlet />
+          <StoreProvider>
+            <Outlet />
+          </StoreProvider>
         </main>
 
         <footer className="border-t border-line-subtle bg-surface">

@@ -22,8 +22,11 @@
 |---|---|---|---|---|
 | Document matrix | Vitest (Node) + pdf.js + mammoth + fflate | `tests/documents/` | 2 templates × 3 fixtures × PDF + DOCX: text completeness, page size and count, blank pages, margins/clipping, overlap, split bullets, links, embedded fonts, metadata, DOCX structure (styles, numbering, keep-with-next, hyperlinks, no tables in ATS), hidden and empty sections, reading order, render time | 99 (+4 conditional skips) |
 | Design tokens | Vitest | `apps/web/src/styles/tokens.test.ts` | WCAG contrast of 22 colour pairs, read from `tokens.css` | 23 |
-| App and components | Vitest + Testing Library + axe-core (jsdom) | `apps/web/src/**/*.test.tsx` | Routes, titles, landmarks, focus management, skip link, forms and validation, pending states, dialogs (focus trap and restore, async errors), notifications; axe in default, error and open-dialog states | 35 (21 app + 14 component) |
-| Browser E2E | Playwright + @axe-core/playwright | `e2e/` | §3 | 175 passed / 11 skipped across 6 projects |
+| Data model | Vitest | `packages/resume-schema/src/schema.test.ts` | Strict schema acceptance and rejection, migrations and newer-version detection, content checks, `isSafeHref`, privacy (no values in errors) | 57 |
+| Renderer link safety | Vitest | `packages/layout-engine/src/partials.test.ts` | Unsafe link targets are never emitted as links in any template | 2 |
+| Storage | Vitest + fake-indexeddb | `apps/web/src/repositories/local/store.test.ts` | CRUD, optimistic concurrency and races, quarantine, newer-version DB/records, asset de-dup and GC, cross-tab notifications, settings defaults, quota error mapping | 25 |
+| App and components | Vitest + Testing Library + axe-core (jsdom) | `apps/web/src/**/*.test.tsx` | Routes, titles, landmarks, focus management, skip link, forms and validation, pending states, dialogs (focus trap and restore, async errors), notifications; library page (create, rename, duplicate, delete, sort, cross-tab, quarantine, storage states); axe in default, error and open-dialog states | 47 (21 app + 14 component + 12 library) |
+| Browser E2E | Playwright + @axe-core/playwright | `e2e/` | §3 | 234 passed / 12 skipped across 6 projects |
 | Real Word | PowerShell + Word COM | `scripts/verify-docx-in-word.ps1` | Opens every DOCX in Microsoft Word, compares page counts with the PDF, exports Word's own PDF | **Blocked (R10)** |
 | Production bundle | Node script | `scripts/check-prod-bundle.mjs` | No dev-only code; initial JS ≤ 200 KB gzip | 1 check |
 
@@ -56,6 +59,16 @@ Tests run against `vite build --mode e2e`, served by `vite preview`. This is the
   - tabs with arrow keys;
   - tooltip shown on focus and dismissed with Escape.
 - Reduced motion, and a visible focus indicator of at least 2 px.
+- Resume library:
+  - keyboard-only create;
+  - data survives a page reload;
+  - rename, duplicate and delete with confirmation;
+  - remembered sort order;
+  - **two tabs stay in sync**;
+  - a record corrupted directly in IndexedDB is set aside and can be removed;
+  - landing and privacy pages create no database;
+  - 320 px reflow.
+- axe scans exclude React Aria's internal live announcer (`[data-live-announcer]`, known issue R15).
 
 ## 4. Manual testing (required before each release)
 
@@ -77,7 +90,7 @@ Automated checks cannot establish these:
 |---|---|---|---|
 | Skip link; keyboard nav to links | All WebKit (3) | WebKit skips links on Tab by default (Safari setting); Playwright's WebKit on Windows/Linux has no Option+Tab | Covered in Chromium/Firefox + manual Safari |
 | Tooltip on focus | Mobile and tablet (3) | Tooltips are hover/focus affordances; touch relies on visible labels | By design |
-| axe scan of `/design-system`; axe scan of form error state | Firefox (2) | **R11**: Firefox content process crashes in axe-core's accessible-name computation on the React Aria Select trigger | Manual NVDA + Firefox check required; re-test on axe-core, Firefox or React Aria updates |
+| axe scan of `/design-system`; axe scan of form error state; axe scan of populated library (Sort control) | Firefox (3) | **R11**: Firefox content process crashes in axe-core's accessible-name computation on the React Aria Select trigger | Manual NVDA + Firefox check required; re-test on axe-core, Firefox or React Aria updates |
 | "Empty sections produce no heading" | Non-edge fixtures (4, Vitest) | Applies only to the edge-case fixture | By design (`it.runIf`) |
 
 ## 6. Commands

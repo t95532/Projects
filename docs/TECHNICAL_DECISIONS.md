@@ -190,7 +190,10 @@ Architecture decision log. Each entry records the context, decision, alternative
 - **Enforced boundaries.** Domain packages (`packages/*`) may not import `react`, `react-dom` or `react-aria-components`.
 - **Exceptions.** Line-level and justified:
   - React Aria's `useHref` hook passed as a value (its documented router API);
-  - `autoFocus` on Cancel in ConfirmDialog (WAI-ARIA APG).
+  - `autoFocus` on Cancel in ConfirmDialog (WAI-ARIA APG);
+  - `autoFocus` on the name field of the single-field "Create/Rename resume" dialog (WAI-ARIA APG);
+  - the control-character regex in the schema, whose purpose is to reject control characters;
+  - one type cast in `settingsRepository.get()`: the value is validated by the key's own schema, but TypeScript cannot correlate a generic key with its map entry.
 - **CI.** `--deny-warnings`.
 
 ### TD-020 Browser testing

@@ -95,7 +95,8 @@
 
 | ID | Limitation | Mitigation |
 |---|---|---|
-| R11 | **Firefox crashes when axe-core computes the accessible name of the React Aria Select trigger.** It reproduces in the form error state and happened once without errors. Isolated to axe's `button-name` rule on that element. | Those two axe scans are marked `fixme` in Firefox only. They pass in Chromium and WebKit, and Firefox functional tests pass. **Manual NVDA + Firefox check of the Select is required** to rule out user impact. Re-test when axe-core, Firefox or React Aria update. |
+| R11 | **Firefox crashes when axe-core computes the accessible name of the React Aria Select trigger.** It reproduces in the form error state and happened once without errors. Isolated to axe's `button-name` rule on that element. | Axe scans of pages with a Select (the showcase, the form error state, the populated library with its Sort control) are marked `fixme` in Firefox only. They pass in Chromium and WebKit, and Firefox functional tests pass. **Manual NVDA + Firefox check of the Select is required** to rule out user impact. Re-test when axe-core, Firefox or React Aria update. |
 | — | Playwright's WebKit (Windows/Linux) does not Tab to links, mirroring Safari's default. Safari users use Option+Tab on macOS. | Link keyboard paths are verified in Chromium and Firefox. Safari is covered in the manual checklist. |
+| R15 | React Aria's live announcer leaves transient `role="img"` nodes that point at already-announced notifications, for about 7 s. axe reports them as `role-img-alt`. | Excluded from axe scans (`[data-live-announcer]`), with the reason documented. The nodes are visually hidden and removed automatically. Re-check on React Aria updates. |
 | — | React Aria toasts are `UNSTABLE_` in v1.22. | Wrapped in one file (`Toast.tsx`). Behaviour is covered by tests. |
 | R8 | pdfmake cannot produce tagged PDF (PDF/UA). | Text remains extractable. Outline view in the preview (Phase 4). |

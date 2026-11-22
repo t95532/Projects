@@ -1,0 +1,171 @@
+/**
+ * Resume library in real browsers: persistence in IndexedDB, keyboard journeys, multiple tabs,
+ * damaged-data handling, accessibility and reflow.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo } from './helpers.ts';
+
+const FIREFOX_AXE_SELECT_CRASH = 'R11: Firefox crashes in axe-core accessible-name computation on the Select trigger';
+
+const list = (page: Page) => page.getByRole('list', { name: 'Resumes' });
+const titles = (page: Page) => list(page).getByRole('heading', { level: 2 });
+
+async function createResume(page: Page, title: string) {
+  await page.getByRole('button', { name: 'Create resume' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+  await dialog.getByRole('textbox', { name: /Resume name/ }).fill(title);
+  await dialog.getByRole('button', { name: 'Create resume' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(titles(page).filter({ hasText: title })).toHaveCount(1);
+}
+
+test('pages that do not need storage never open IndexedDB; the library does', async ({ browser }) => {
+  // Fresh context: IndexedDB starts empty.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const databases = () => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+  for (const path of ['/', '/privacy']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await databases()).not.toContain('applymate');
+  }
+  await page.goto('/resumes');
+  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+  expect(await databases()).toContain('applymate');
+  await context.close();
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/resumes');
+  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+});
+
+test('empty library has no axe violations', async ({ page }) => {
+  await expectNoAxeViolations(page);
+});
+
+test('keyboard only: create a resume, and it survives a page reload', async ({ page }) => {
+  await tabTo(page, page.getByRole('button', { name: 'Create resume' }));
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+  const nameField = dialog.getByRole('textbox', { name: /Resume name/ });
+  await expect(nameField).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('Data Analyst – Flipkart');
+  await page.keyboard.press('Enter');
+
+  await expect(dialog).toHaveCount(0);
+  await expect(titles(page)).toHaveText(['Data Analyst – Flipkart']);
+  await expect(
+    page.getByRole('region', { name: /Notifications/ }).getByText('Created “Data Analyst – Flipkart”'),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(titles(page)).toHaveText(['Data Analyst – Flipkart']);
+});
+
+test('empty name is rejected with a message and focus on the field', async ({ page }) => {
+  await page.getByRole('button', { name: 'Create resume' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+  await dialog.getByRole('textbox', { name: /Resume name/ }).fill('   ');
+  await dialog.getByRole('button', { name: 'Create resume' }).click();
+  await expect(dialog.getByText('Enter a name for this resume.')).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: /Resume name/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+});
+
+test('rename, duplicate and delete (with confirmation) persist', async ({ page }) => {
+  await createResume(page, 'Backend Engineer');
+
+  await page.getByRole('button', { name: 'Actions for Backend Engineer' }).click();
+  await page.getByRole('menuitem', { name: 'Rename…' }).click();
+  const rename = page.getByRole('dialog', { name: 'Rename resume' });
+  await rename.getByRole('textbox', { name: /Resume name/ }).fill('Senior Backend Engineer');
+  await rename.getByRole('button', { name: 'Save name' }).click();
+  await expect(titles(page)).toHaveText(['Senior Backend Engineer']);
+
+  await page.getByRole('button', { name: 'Actions for Senior Backend Engineer' }).click();
+  await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+  await expect(titles(page)).toHaveCount(2);
+  await expect(titles(page).filter({ hasText: 'Copy of Senior Backend Engineer' })).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Actions for Senior Backend Engineer' }).click();
+  await page.getByRole('menuitem', { name: 'Delete…' }).click();
+  const confirm = page.getByRole('alertdialog', { name: 'Delete this resume?' });
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await confirm.getByRole('button', { name: 'Delete resume' }).click();
+  await expect(titles(page)).toHaveText(['Copy of Senior Backend Engineer']);
+
+  await page.reload();
+  await expect(titles(page)).toHaveText(['Copy of Senior Backend Engineer']);
+});
+
+test('changes in one tab appear in another open tab without reloading', async ({ page, context }) => {
+  const other = await context.newPage();
+  await other.goto('/resumes');
+  await expect(other.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+
+  await createResume(page, 'Made in tab A');
+  await expect(titles(other)).toHaveText(['Made in tab A']);
+
+  await other.getByRole('button', { name: 'Actions for Made in tab A' }).click();
+  await other.getByRole('menuitem', { name: 'Delete…' }).click();
+  await other.getByRole('alertdialog').getByRole('button', { name: 'Delete resume' }).click();
+  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+});
+
+test('damaged data is set aside (not deleted) and can be removed', async ({ page }) => {
+  await createResume(page, 'Healthy resume');
+  // Corrupt a record directly in IndexedDB, as a bug, extension or manual edit might.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('applymate');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('resumes', 'readwrite');
+          tx.objectStore('resumes').put({ id: 'broken-record', schemaVersion: 1, title: 42 });
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(new Error(String(tx.error)));
+        };
+        req.onerror = () => reject(new Error(String(req.error)));
+      }),
+  );
+  await page.reload();
+  await expect(page.getByText('1 resume could not be opened')).toBeVisible();
+  await expect(titles(page)).toHaveText(['Healthy resume']);
+
+  await page.getByRole('button', { name: 'Delete unreadable resume 1 permanently' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByText('1 resume could not be opened')).toHaveCount(0);
+  await expect(titles(page)).toHaveText(['Healthy resume']);
+});
+
+test.describe('populated library', () => {
+  test.beforeEach(async ({ page }) => {
+    await createResume(page, 'Data Analyst – Flipkart');
+    await createResume(page, 'Backend Engineer – Infosys');
+  });
+
+  test('has no axe violations', async ({ page, browserName }) => {
+    test.fixme(browserName === 'firefox', FIREFOX_AXE_SELECT_CRASH);
+    await expectNoAxeViolations(page);
+  });
+
+  test('sorting by name is remembered after reload', async ({ page }) => {
+    await page.getByRole('button', { name: /Sort by/ }).click();
+    await page.getByRole('option', { name: 'Name (A–Z)' }).click();
+    await expect(titles(page)).toHaveText(['Backend Engineer – Infosys', 'Data Analyst – Flipkart']);
+    await page.reload();
+    await expect(titles(page)).toHaveText(['Backend Engineer – Infosys', 'Data Analyst – Flipkart']);
+  });
+
+  test('reflows at 320 CSS px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expectNoHorizontalOverflow(page);
+  });
+});

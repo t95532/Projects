@@ -1,7 +1,6 @@
 import type { RouteObject } from 'react-router';
 import { AppShell } from './AppShell.tsx';
 import { LandingPage } from '../routes/LandingPage.tsx';
-import { LibraryPage } from '../routes/LibraryPage.tsx';
 import { PrivacyPage } from '../routes/PrivacyPage.tsx';
 import { NotFoundPage } from '../routes/NotFoundPage.tsx';
 
@@ -29,7 +28,14 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     children: [
       { index: true, element: <LandingPage /> },
-      { path: 'resumes', element: <LibraryPage /> },
+      {
+        // Lazy: the library pulls in the data model (Zod); keeps the initial bundle small.
+        path: 'resumes',
+        lazy: async () => {
+          const m = await import('../features/library/LibraryPage.tsx');
+          return { Component: m.LibraryPage };
+        },
+      },
       { path: 'privacy', element: <PrivacyPage /> },
       ...internalRoutes,
       { path: '*', element: <NotFoundPage /> },

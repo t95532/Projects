@@ -1,9 +1,17 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** WCAG 2.0/2.1/2.2 A and AA rules, including colour contrast (computed in a real browser). */
+/**
+ * WCAG 2.0/2.1/2.2 A and AA rules, including colour contrast (computed in a real browser).
+ *
+ * Excludes React Aria's internal live announcer (`[data-live-announcer]`): it keeps transient
+ * `role="img"` nodes pointing at already-announced content for ~7 s, which axe reports as
+ * role-img-alt. Known issue R15 — the nodes are visually hidden, already read, and self-removing.
+ */
 export async function expectNoAxeViolations(page: Page, include?: string) {
-  let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+  let builder = new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .exclude('[data-live-announcer]');
   if (include) builder = builder.include(include);
   const results = await builder.analyze();
   const summary = results.violations.flatMap((v) => v.nodes.map((n) => `${v.id} (${v.impact}): ${n.target.join(' ')}`));

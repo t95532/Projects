@@ -7,6 +7,7 @@ import { ChangeBus, CHANNEL_NAME } from './changeBus.ts';
 import { ApplyMateDB, DB_NAME, DB_SCHEMA_VERSION, type DexieDeps } from './db.ts';
 import { ensureInstallInfo, type InstallInfo } from './metaRepository.ts';
 import { LocalProfileRepository } from './profileRepository.ts';
+import { LocalQuarantineRepository } from './quarantineRepository.ts';
 import { LocalResumeRepository } from './resumeRepository.ts';
 import { LocalSettingsRepository } from './settingsRepository.ts';
 
@@ -16,6 +17,7 @@ export type LocalStore = {
   profiles: LocalProfileRepository;
   assets: LocalAssetRepository;
   settings: LocalSettingsRepository;
+  quarantine: LocalQuarantineRepository;
   install: InstallInfo;
   close(): void;
 };
@@ -58,6 +60,7 @@ export async function openLocalStore(opts: OpenOptions = {}): Promise<OpenResult
         profiles: new LocalProfileRepository(db, bus, now),
         assets: new LocalAssetRepository(db, now),
         settings: new LocalSettingsRepository(db),
+        quarantine: new LocalQuarantineRepository(db, bus),
         install,
         close: () => {
           bus.close();

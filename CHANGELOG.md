@@ -4,6 +4,39 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 3, milestones 1–2 — data layer and resume library (2026-11-22)
+
+**Added**
+
+- Zod schemas as the source of truth for the data model:
+  - a migration pipeline;
+  - content checks for name, email, phone, unsafe links, date order and long bullets.
+- IndexedDB storage (Dexie):
+  - resumes, profile, photos, settings, install metadata;
+  - quarantine for damaged records;
+  - revision-based conflict protection;
+  - cross-tab notifications.
+- **Resume library** (`/resumes`):
+  - create, rename, duplicate, delete with confirmation;
+  - sort (remembered);
+  - notices for damaged records and for data saved by a newer version.
+- The browser is asked to keep ApplyMate's data persistent after the first resume is created.
+
+**Changed**
+
+- PDF and DOCX output only make links clickable for `https:`, `http:` and `mailto:`. Other targets are shown as plain text.
+- Storage and library code load on demand. Initial JS is 120.8 KB gzip (budget 200 KB).
+- Privacy and landing page text updated to describe what is stored now.
+
+**Fixed (found by tests before release)**
+
+- Dexie 4 silently opens databases created by a newer app version. These are now detected, and the app refuses to write.
+- An error-name collision with Dexie (`NotFoundError` → `RecordNotFoundError`).
+- Damaged records were not shown on the first load (query order).
+- Library cards overflowed at 320 px.
+- The name dialog did not focus its field.
+- The initial JS budget was exceeded before code-splitting.
+
 ### Phase 2, milestone 2 — quality tooling, components, browser tests, CI (2026-11-22)
 
 **Added**

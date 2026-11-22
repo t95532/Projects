@@ -38,8 +38,9 @@ export function PrivacyPage() {
         ))}
       </dl>
       <p className="mt-6 max-w-3xl text-sm text-ink-muted">
-        This preview does not store any personal data yet. Storage controls will appear on this page when resume editing
-        becomes available.
+        Resumes you create are stored only in this browser’s local database (IndexedDB) for this site. Backup download,
+        restore and “delete everything” controls will appear on this page in an upcoming update. Until then, you can
+        delete individual resumes from My resumes.
       </p>
     </Page>
   );
