@@ -16,6 +16,8 @@ Architecture decision log. Each entry records the context, decision, alternative
 | TD-010 | AI provider abstraction; Ollama primary, OpenAI-compatible adapter for the rest | Approved |
 | TD-011 | Keyword-first matching; browser embeddings (Transformers.js) only if needed; no vector DB unless justified | Approved (2026-11-21) |
 | TD-018 | Web app stack: Vite 8, React 19, React Router 8, Tailwind v4, React Aria Components | Approved |
+| TD-019 | Lint: oxlint + oxlint-tsgolint (type-aware, TS 7 native); format: Prettier | Approved (owner asked for TS 7 compatibility check) |
+| TD-020 | Browser testing: Playwright, 6 projects, production-style build, retries 0 | Approved |
 | TD-012 | ATS engine: four honest dimensions, rules + profiles as data | Approved |
 | TD-013 | Node.js 24 LTS | Approved (2026-11-21) |
 | TD-014 | Profile → resume copy semantics | Approved |
@@ -176,9 +178,33 @@ Architecture decision log. Each entry records the context, decision, alternative
 - **Testing.** Vitest projects:
   - `documents`, running in Node;
   - `web`, running in jsdom with axe-core.
-- **Deferred to the next milestone.**
-  - ESLint with jsx-a11y: TypeScript 7 compatibility of typescript-eslint must be verified first.
-  - Playwright with axe, real-browser E2E and true mobile emulation.
+- **Delivered in milestone 2:** linting (TD-019) and Playwright (TD-020).
+
+### TD-019 Lint and format toolchain
+
+- **Compatibility check (2026-11-22).** typescript-eslint 8.73 declares `typescript: >=4.8.4 <6.1.0`. The TypeScript 7 npm package ships only the native `tsc` launcher, with no JS compiler API, so typescript-eslint cannot run on it. Pinning a second, older TypeScript only for linting was rejected as fragile.
+- **Decision.**
+  - **oxlint 1.94**, which has no dependency on the TypeScript package. Plugins: typescript, react (including rules-of-hooks and exhaustive-deps), jsx-a11y, import, unicorn, oxc, vitest.
+  - **oxlint-tsgolint 7.0** for type-aware rules, built on TypeScript 7's own Go compiler. Examples: no-floating-promises, no-misused-promises, no-unsafe-type-assertion, switch-exhaustiveness-check.
+  - **Prettier 3.10** for formatting. It bundles its own parser.
+- **Enforced boundaries.** Domain packages (`packages/*`) may not import `react`, `react-dom` or `react-aria-components`.
+- **Exceptions.** Line-level and justified:
+  - React Aria's `useHref` hook passed as a value (its documented router API);
+  - `autoFocus` on Cancel in ConfirmDialog (WAI-ARIA APG).
+- **CI.** `--deny-warnings`.
+
+### TD-020 Browser testing
+
+- **Tool.** Playwright 1.65 with @axe-core/playwright.
+- **Projects:**
+  - desktop Chromium, Firefox and WebKit;
+  - iPad (WebKit);
+  - Pixel 7 (Chromium);
+  - iPhone 14 (WebKit);
+  - plus an explicit 320 px reflow test.
+- **Target build.** `vite build --mode e2e`, served by `vite preview`. This is production code plus the `/design-system` showcase, which is excluded from real production builds and verified by `scripts/check-prod-bundle.mjs`.
+- **Settings.** `retries: 0`, so flakiness is fixed rather than hidden. 2 workers, which fits 8 GB machines.
+- **Limits, acknowledged.** Emulated viewports are not physical devices, and Playwright's WebKit is not Safari. A manual device and assistive-technology checklist is required per release (TESTING_STRATEGY.md §4).
 
 ### TD-012 ATS engine design
 

@@ -31,6 +31,15 @@ for (const p of PAGES) {
   });
 }
 
+test('WCAG 1.4.10 reflow: no horizontal scrolling at 320 CSS px on any page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const p of [...PAGES, { path: '/design-system' }]) {
+    await page.goto(p.path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  }
+});
+
 test('skip link is first in tab order, becomes visible on focus and moves focus to main', async ({
   page,
   browserName,

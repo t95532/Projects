@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-11-21 |
-| Current phase | **2 — Project foundation**, milestone 1 complete (app running at `http://localhost:5173`) |
-| Next milestone | Phase 2, milestone 2: ESLint, Playwright E2E with axe, remaining UI primitives, CI |
+| Last updated | 2026-11-22 |
+| Current phase | **2 — Project foundation**: milestones 1 and 2 complete |
+| Next | Phase 3: resume engine (awaiting approval) |
 
 **Working rules for every phase:**
 
@@ -34,7 +34,7 @@
 | 1 | Discovery and architecture | — | ✅ Approved |
 | 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
 | 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
-| 2 | Project foundation | M | 🔄 Milestone 1 done |
+| 2 | Project foundation | M | ✅ Done. Open items: R10 Word check, R11 Firefox/axe, R14 CI has not run (no remote) |
 | 3 | Resume engine | L | ⏳ |
 | 4 | Template engine | L | ⏳ |
 | 5 | Document generation (production) | XL | ⏳ |
@@ -115,13 +115,28 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 - [x] Production build: 113 KB gzipped JS (budget 200 KB)
 - [x] Verified in real Edge (headless screenshots) at 1280 px and 500 px. One focus bug found and fixed, with a regression test.
 
-**Milestone 2 (next):**
+**Milestone 2 (done, 2026-11-22):**
 
-- ESLint with typescript-eslint, react-hooks and jsx-a11y (check TS 7 compatibility first), plus Prettier
-- Playwright: Chromium, Firefox and WebKit; true mobile emulation (390 px); keyboard journeys; axe in a real browser
-- Remaining primitives: TextField, TextArea, Select, Combobox, Checkbox, Switch, Dialog, ConfirmDialog, Toast, Tooltip, Tabs, Menu, Skeleton
-- GitHub Actions CI: typecheck, lint, unit, document matrix, E2E
-- Docs: ACCESSIBILITY_GUIDELINES, SECURITY, TESTING_STRATEGY, CHANGELOG, THIRD_PARTY_NOTICES
+- [x] Lint and format: oxlint + type-aware oxlint-tsgolint (TS 7 compatible; typescript-eslint is not, see TD-019) + Prettier. 21 initial findings fixed.
+- [x] Components: TextField/TextArea, SelectField, ComboBoxField, Checkbox, Switch, Dialog, ConfirmDialog, MenuButton, Tabs, Tooltip, Toast (`notify`), Spinner, Skeleton; Button pending and danger variants
+- [x] `/design-system` showcase, compiled out of production (bundle check)
+- [x] 14 component tests: validation, focus, dialogs, pending and error states, notifications, axe
+- [x] Playwright: 6 projects (Chromium, Firefox and WebKit; desktop, tablet and mobile) plus 320 px reflow. **175 passed, 0 failed, 11 skipped (each with a reason)**, stable across repeated runs.
+- [x] GitHub Actions workflow: audit, format, lint, types, Vitest, build and bundle check; per-engine E2E jobs; failure artifacts
+- [x] Docs: SECURITY (with planned production CSP), ACCESSIBILITY_GUIDELINES, TESTING_STRATEGY, CHANGELOG, THIRD_PARTY_NOTICES
+- [ ] CI first run: blocked, because there is no GitHub remote (R14)
+- [ ] IconButton: deferred until an icon-only action is needed (Phase 3 editor)
+
+**Documentation timing for later documents:**
+
+| Document | Written in |
+|---|---|
+| DATABASE_SCHEMA.md | Phase 3, with IndexedDB |
+| DOCUMENT_GENERATION.md | Phase 5 |
+| ATS_COMPATIBILITY.md | Phase 6 |
+| API_DOCUMENTATION.md | Phase 7, AI provider and task interfaces |
+
+Each is written alongside the code it documents.
 
 **Phase 2 scope overall:**
 
@@ -218,3 +233,5 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 | 2026-11-21 | Node 24 LTS instead of 22 | Yes |
 | 2026-11-21 | Word check (R10) does not block Phase 2; DOCX must be fully tested in real Word before release | Yes |
 | 2026-11-21 | Embeddings: keyword-first; Transformers.js evaluated only if needed (TD-011) | Yes |
+| 2026-11-22 | Production CSP is mandatory in Phase 9; real-Word DOCX verification is a mandatory release requirement | Yes |
+| 2026-11-22 | oxlint instead of ESLint/typescript-eslint, which is incompatible with TypeScript 7 (TD-019) | Pending owner review |

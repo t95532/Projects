@@ -77,9 +77,28 @@ Line length is limited with `max-w-prose` for paragraphs.
 | `Page` | `components/Page.tsx` | One h1 per route; sets `document.title`; focus target after navigation |
 | `AppShell` | `app/AppShell.tsx` | Skip link, banner, main navigation (`aria-current`), main, footer, route announcer |
 
-## 4. Components (planned for the next milestone)
+## 4. Components added in milestone 2
 
-TextField, TextArea, Select, Combobox, Checkbox, Switch, Dialog, ConfirmDialog, Toast (live region), Tooltip, Tabs, Menu, Skeleton/loading.
+| Component | File | Notes |
+|---|---|---|
+| `TextField` (input / `multiline` textarea) | `components/ui/TextField.tsx` | Label, "(required)" text marker, description and error wired via React Aria; native validation with custom messages (string or function of the validity state) |
+| `SelectField`, `ComboBoxField` | `components/ui/SelectField.tsx` | Listbox pattern (type-ahead) and combobox pattern (filtering, "No matches"); 44 px options |
+| `Checkbox`, `Switch` | `components/ui/Checkbox.tsx` | Whole label clickable; checkbox error shown and described **only while invalid**; switch shows On/Off text |
+| `Dialog` | `components/ui/Dialog.tsx` | Modal: focus trap, Escape, focus restore, inert background |
+| `ConfirmDialog` | `components/ui/Dialog.tsx` | `alertdialog`; Cancel focused first; async confirm with pending state; on failure stays open with `role="alert"` error |
+| `MenuButton`, `Tabs`, `Tooltip` | `components/ui/Overlay.tsx` | Menu with full label in its accessible name; tabs with arrow keys; tooltip on hover **and** focus, Escape to dismiss |
+| `notify()` + `ToastRegion` | `components/ui/Toast.tsx` | Wraps React Aria's UNSTABLE toast API; success/info dismiss after 8 s, errors persist |
+| `Spinner`, `Skeleton` | `components/ui/Spinner.tsx` | Named progressbar; decorative skeleton inside an `aria-busy` container; stops animating under reduced motion |
+| `Button` (`isPending`, `danger`) | `components/ui/Button.tsx` | Pending keeps focus, blocks presses and shows a named spinner |
+
+All components are demonstrated at `/design-system` in development and E2E builds.
+
+### Form pattern
+
+- Use React Aria `<Form>` (native validation).
+- On submit, invalid fields show their error and the first invalid field receives focus.
+- Errors clear as soon as the user fixes the value.
+- Always give a specific `errorMessage`.
 
 ## 5. Patterns
 

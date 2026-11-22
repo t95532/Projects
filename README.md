@@ -2,10 +2,10 @@
 
 A local-first, privacy-respecting resume maker. It creates professional **PDF** and editable **DOCX** resumes, provides an honest ATS readability analysis, and offers optional AI assistance through free, locally run open-weight models.
 
-> **Status:** Early preview.
+> **Status:** Early preview (Phase 2 complete).
 >
-> - The export engine is proven: PDF and DOCX come from one data model and pass 97 checks on real files.
-> - The web app shell runs at `http://localhost:5173`.
+> - The export engine produces PDF and DOCX from one data model.
+> - The accessible app shell and component library run at `http://localhost:5173`; the components are shown at `/design-system` in development builds.
 > - Resume editing comes next (Phase 3).
 >
 > See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
@@ -23,17 +23,23 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 | Document | Purpose |
 |---|---|
 | [PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) | What we are building and why |
-| [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) | How it is structured |
+| [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) | How it is structured, and known risks |
 | [RESUME_DATA_MODEL.md](docs/RESUME_DATA_MODEL.md) | The resume schema |
 | [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Decision log (TD-xxx) |
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Phases, status, Definition of Done |
 | [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, components, UI patterns |
+| [ACCESSIBILITY_GUIDELINES.md](docs/ACCESSIBILITY_GUIDELINES.md) | WCAG 2.2 AA rules, testing, manual checklist |
+| [SECURITY.md](docs/SECURITY.md) | Controls, planned production CSP and headers |
+| [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Test layers, browser matrix, skips, CI |
+| [CHANGELOG.md](CHANGELOG.md) | Changes by milestone |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Licences of shipped dependencies and fonts |
 
 ## Development prerequisites
 
 - Node.js 24 LTS (see `.nvmrc`)
 - pnpm 10+
 - Git
+- For browser tests: `pnpm exec playwright install chromium firefox webkit`
 - Optional: Microsoft Word (Windows), for `pnpm verify:word`
 
 ## Commands
@@ -41,19 +47,20 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 | Command | What it does |
 |---|---|
 | `pnpm install` | Install dependencies |
-| `pnpm dev` | Start the app at http://localhost:5173 (with live reload) |
+| `pnpm dev` | Start the app at http://localhost:5173 (live reload) |
 | `pnpm build` | Production build into `apps/web/dist` |
 | `pnpm preview` | Serve the production build at http://localhost:4173 |
-| `pnpm typecheck` | Strict TypeScript check (packages and app) |
-| `pnpm test` | All tests, including the document matrix; writes real files to `tests/documents/__output__/` |
+| `pnpm check` | Everything CI runs before browser tests: format, lint, types, tests, build |
+| `pnpm lint` / `pnpm format` | oxlint (type-aware) / Prettier |
+| `pnpm typecheck` | Strict TypeScript 7 check (packages, app, e2e) |
+| `pnpm test` | Vitest: document matrix (writes real files to `tests/documents/__output__/`), app and component tests |
+| `pnpm test:e2e` | Playwright on Chromium, Firefox and WebKit (desktop, tablet, mobile) |
+| `pnpm check:bundle` | Confirm the production bundle has no dev-only code and is within the size budget |
 | `node scripts/pdf-to-png.mjs` | Render the generated PDFs to PNG for visual review |
-| `pnpm verify:word` | Open every generated DOCX in Microsoft Word, compare page counts, and export Word's PDF |
-
-## Third-party fonts
-
-`packages/render-pdf/fonts/` contains Carlito and Caladea under the SIL Open Font License 1.1. The licence texts are stored alongside the fonts.
+| `pnpm verify:word` | Open every generated DOCX in Microsoft Word, compare page counts, export Word's PDF |
 
 ## Repository rules
 
 - Never commit real resumes, personal data, `.env` files or API keys. Test fixtures are synthetic.
 - Every architectural change is recorded in `docs/TECHNICAL_DECISIONS.md`.
+- Commit only when `pnpm check` passes. Browser tests must pass, with no unexplained skips.
