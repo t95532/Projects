@@ -47,7 +47,7 @@ This document describes **how** data is stored, versioned, validated, synchronis
 db.version(1).stores({
   resumes:    'id, updatedAt',          // primary key: id (UUID); index: updatedAt (library sort)
   profiles:   'id',                     // master profile(s); v1 uses exactly one
-  assets:     'id, createdAt',          // binary assets (resume photos)
+  assets:     'id, createdAt, sha256',  // binary assets (resume photos); sha256 indexed for de-duplication
   settings:   'key',                    // validated key-value app settings
   meta:       'key',                    // installation metadata
   quarantine: '++qid, table, quarantinedAt', // records that failed migration/validation
@@ -169,8 +169,8 @@ Invalid documents are never written. That would be a programming error: the erro
 - Migrations are append-only. Old migration functions and their fixtures are kept permanently.
 - Every migration has fixture tests: an old-format record goes in, and the expected current-format record comes out.
 - **Downgrades are not supported.** When the stored data is newer than the app, the app opens in **read-only mode** with the message "This data was saved by a newer version of ApplyMate. Reload to update." This covers:
-  - Dexie `VersionError`;
-  - a document `schemaVersion` greater than the app supports.
+  - **a database version greater than the app's.** Dexie 4 does *not* raise `VersionError` in this case: it opens the newer database. So `openLocalStore()` compares the native version (`backendDB().version / 10`) with `DB_SCHEMA_VERSION` after opening. This is verified by a test.
+  - a document `schemaVersion` greater than the app supports. Such records are left untouched, and counted in `list().newerVersion`.
 
   The app never overwrites newer data.
 
@@ -252,7 +252,7 @@ The UI and stores never import Dexie. They use these interfaces (SYSTEM_ARCHITEC
 
 ```ts
 interface ResumeRepository {
-  list(): Promise<{ items: ResumeSummary[]; quarantined: number }>;
+  list(): Promise<{ items: ResumeSummary[]; quarantined: number; newerVersion: number }>;
   get(id: UUID): Promise<ResumeDocument | undefined>;          // migrated + validated
   create(doc: ResumeDocument): Promise<ResumeDocument>;        // revision = 1
   save(doc: ResumeDocument, expectedRevision: number): Promise<ResumeDocument>; // ConflictError
@@ -279,6 +279,9 @@ interface DataAdmin {
   | Error | Meaning |
   |---|---|
   | `ConflictError` | Another tab or an import changed the record |
+  | `RecordNotFoundError` | The record was deleted (e.g. in another tab). It is not named `NotFoundError`, which collides with a Dexie built-in that Dexie re-wraps. |
+  | `RecordQuarantinedError` | The record failed validation and was moved to quarantine |
+  | `DocumentTooLargeError` | The document exceeds the 1 MB limit |
   | `ValidationError` | Field paths and messages only, never values |
   | `StorageFullError` | Storage quota exceeded |
   | `StorageUnavailableError` | IndexedDB cannot be used |

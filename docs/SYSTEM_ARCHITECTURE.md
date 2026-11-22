@@ -152,7 +152,7 @@ Fonts load lazily in the render worker only.
 ```ts
 // Abridged — full interfaces in DATABASE_SCHEMA.md §8
 interface ResumeRepository {
-  list(): Promise<{ items: ResumeSummary[]; quarantined: number }>;
+  list(): Promise<{ items: ResumeSummary[]; quarantined: number; newerVersion: number }>;
   get(id: ResumeId): Promise<ResumeDocument | undefined>;
   save(doc: ResumeDocument, expectedRevision?: number): Promise<SaveResult>; // optimistic concurrency
   delete(id: ResumeId): Promise<void>;
