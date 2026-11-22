@@ -4,6 +4,14 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 3, milestone 4b — master profile (2026-11-22)
+
+**Added**
+
+- **My profile** (`/profile`, in the main navigation): enter your details, experience, education and skills once. It uses the same editor as resumes (autosave, undo, checks) and is saved on first change.
+- **Start a resume from your profile**: when a profile exists, "Copy my details from My profile" is ticked in the Create dialog. The resume gets a copy (TD-014): later profile edits never change existing resumes, and edits to a resume never change the profile.
+- Backups include the profile. "Add as copies" keeps an existing profile instead of overwriting it.
+
 ### Phase 3, milestone 4a — your data: backup, restore, delete everything, temporary mode (2026-11-22)
 
 **Added** (Privacy page, "Your data")

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **3 — Resume engine**: milestones 1 (data layer) and 2 (library) complete; milestone 3 (editor) complete |
-| Next | Phase 3, milestone 4: backup, delete everything, temporary mode, backup reminder, storage report, master profile |
+| Current phase | **3 — Resume engine: complete** (milestones 1–4) |
+| Next | Phase 4 — Template engine and live PDF preview |
 
 **Working rules for every phase:**
 
@@ -195,7 +195,7 @@ Each is written alongside the code it documents.
   - [x] focus lost after navigating to the editor (the loading heading was replaced; seen in WebKit);
   - [x] Firefox axe crash on editor pages: not fixed, root cause not isolated; tracked as R11, manual NVDA + Firefox check required
 
-**Milestone 4 (in progress):**
+**Milestone 4 (done 2026-11-22):**
 
 - [x] Backup download: everything, including photos and records that can't be opened (part 4a)
 - [x] Restore from a backup: validated in a Web Worker first (nothing written until you confirm); **Add as copies** (new ids, "(imported)" titles, photos de-duplicated) or **Replace everything** (confirmation, offer to back up first, one transaction that rolls back on failure)
@@ -204,7 +204,7 @@ Each is written alongside the code it documents.
 - [x] Backup reminder on the library (rule in DATABASE_SCHEMA.md §15)
 - [x] Storage report on the Privacy page (usage, quota, protection from clean-up, warning at 80%)
 - [x] Editor: "Download this resume" when a save fails (e.g. storage full)
-- [ ] Master profile (part 4b, next)
+- [x] Master profile (part 4b): **My profile** page, edited with the resume editor; created on first save. New resumes can copy it ("Copy my details from My profile", on by default when a profile exists). It is a copy with fresh ids (TD-014): editing the profile never changes existing resumes.
 
 **Phase 3 scope overall:**
 

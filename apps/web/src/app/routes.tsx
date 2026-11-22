@@ -44,6 +44,13 @@ export const routes: RouteObject[] = [
           return { Component: m.EditorPage };
         },
       },
+      {
+        path: 'profile',
+        lazy: async () => {
+          const m = await import('../features/profile/ProfilePage.tsx');
+          return { Component: m.ProfilePage };
+        },
+      },
       { path: 'privacy', element: <PrivacyPage /> },
       ...internalRoutes,
       { path: '*', element: <NotFoundPage /> },

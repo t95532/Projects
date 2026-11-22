@@ -1,5 +1,5 @@
-import { createResume } from '@applymate/resume-schema';
-import { useState } from 'react';
+import { createResume, createResumeFromProfile, type Profile } from '@applymate/resume-schema';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { requestPersistenceOnce, useStoreState } from '../../app/StoreProvider.tsx';
 import { Page } from '../../components/Page.tsx';
@@ -48,6 +48,7 @@ type DialogState =
 function Library({ store }: { store: LocalStore }) {
   const { state, setSort } = useResumeList(store);
   const navigate = useNavigate();
+  const profile = useProfile(store);
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const close = () => setDialog({ kind: 'none' });
 
@@ -60,8 +61,16 @@ function Library({ store }: { store: LocalStore }) {
     );
   }
 
-  const create = async ({ title, targetRole }: { title: string; targetRole: string }) => {
-    const doc = createResume({ title });
+  const create = async ({
+    title,
+    targetRole,
+    fromProfile,
+  }: {
+    title: string;
+    targetRole: string;
+    fromProfile: boolean;
+  }) => {
+    const doc = fromProfile && profile ? createResumeFromProfile(profile, { title }) : createResume({ title });
     await store.resumes.create(targetRole ? { ...doc, targetRole } : doc);
     notify({ tone: 'success', title: `Created “${title}”` });
     void requestPersistenceOnce(store);
@@ -168,6 +177,7 @@ function Library({ store }: { store: LocalStore }) {
         submitLabel="Create resume"
         initialTitle="My resume"
         withTargetRole
+        withProfileOption={profile !== undefined}
         onSubmit={create}
       />
       <ResumeTitleDialog
@@ -284,6 +294,33 @@ function QuarantineNotice({
       </ul>
     </Notice>
   );
+}
+
+/** The master profile, if one exists (kept current across tabs). Unreadable profiles count as none. */
+function useProfile(store: LocalStore): Profile | undefined {
+  const [profile, setProfile] = useState<Profile | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      store.profiles.get().then(
+        (p) => {
+          if (!cancelled) setProfile(p);
+        },
+        () => {
+          if (!cancelled) setProfile(undefined);
+        },
+      );
+    };
+    load();
+    const unsubscribe = store.bus.subscribe((e) => {
+      if (e.type === 'cleared' || (e.type !== 'erased' && e.table === 'profiles')) load();
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [store]);
+  return profile;
 }
 
 function plural(n: number, one: string, many: string) {

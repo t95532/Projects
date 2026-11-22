@@ -6,8 +6,6 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers.ts';
 
-test.slow(({ browserName }) => browserName === 'webkit', 'Playwright WebKit on Windows runs long journeys slowly');
-
 const titles = (page: Page) => page.getByRole('list', { name: 'Resumes' }).getByRole('heading', { level: 2 });
 const databases = (page: Page) => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
 

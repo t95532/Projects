@@ -5,6 +5,7 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog as AriaDialog, Form, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import { Button } from '../../components/ui/Button.tsx';
+import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { TextField } from '../../components/ui/TextField.tsx';
 
 export const TITLE_MAX = 120;
@@ -18,8 +19,10 @@ type Props = {
   initialTargetRole?: string;
   /** Show the optional "Target role" field (create only). */
   withTargetRole?: boolean;
+  /** Show "Copy my details from My profile" (create only, when a profile exists). Checked by default. */
+  withProfileOption?: boolean;
   /** Throw to keep the dialog open and show the message. */
-  onSubmit: (values: { title: string; targetRole: string }) => Promise<void>;
+  onSubmit: (values: { title: string; targetRole: string; fromProfile: boolean }) => Promise<void>;
 };
 
 export function ResumeTitleDialog(props: Props) {
@@ -46,11 +49,13 @@ function TitleForm({
   initialTitle,
   initialTargetRole = '',
   withTargetRole,
+  withProfileOption,
   onSubmit,
   onOpenChange,
 }: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [targetRole, setTargetRole] = useState(initialTargetRole);
+  const [fromProfile, setFromProfile] = useState(true);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +64,11 @@ function TitleForm({
     setPending(true);
     setError(null);
     try {
-      await onSubmit({ title: title.trim(), targetRole: targetRole.trim() });
+      await onSubmit({
+        title: title.trim(),
+        targetRole: targetRole.trim(),
+        fromProfile: Boolean(withProfileOption) && fromProfile,
+      });
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -96,6 +105,11 @@ function TitleForm({
             maxLength={TITLE_MAX}
             autoComplete="off"
           />
+        ) : null}
+        {withProfileOption ? (
+          <Checkbox isSelected={fromProfile} onChange={setFromProfile}>
+            Copy my details from My profile
+          </Checkbox>
         ) : null}
         {error ? (
           <p role="alert" className="flex gap-2 rounded-control bg-danger-subtle p-3 text-sm font-medium text-danger">

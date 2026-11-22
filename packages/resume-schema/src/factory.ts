@@ -75,6 +75,19 @@ export function cloneWithNewIds(doc: ResumeDocument, title: string, now = new Da
   return { ...copy, id: newId(), title, revision: 1, createdAt: ts, updatedAt: ts };
 }
 
+/**
+ * A new resume that starts from the master profile (TD-014: a copy, not a link). Entries get fresh IDs,
+ * so later edits to the profile never change this resume, and vice versa.
+ */
+export function createResumeFromProfile(
+  profile: Profile,
+  opts: { title: string; templateId?: string; now?: Date },
+): ResumeDocument {
+  const base = createResume(opts);
+  const copy = cloneProfileWithNewIds(profile, opts.now);
+  return { ...base, basics: copy.basics, sections: copy.sections, sourceProfileId: profile.id };
+}
+
 /** Deep copy of a profile with fresh IDs (import as copy). */
 export function cloneProfileWithNewIds(profile: Profile, now = new Date()): Profile {
   const copy = structuredClone(profile);

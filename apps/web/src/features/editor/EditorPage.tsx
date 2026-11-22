@@ -27,7 +27,8 @@ import { moveById, removeById, replaceById, sectionTitle } from './docOps.ts';
 import { EditorTextField } from './fields.tsx';
 import { createIssueTracker, describeLocation, displayKey, fieldDomId, NO_CONTACT_FIELD } from './issues.ts';
 import { SectionPanel, sectionToggleId, type SectionCommands } from './SectionPanel.tsx';
-import { useResumeEditor, type SaveStatus } from './useResumeEditor.ts';
+import { useResumeEditor, type EditorRepository, type SaveStatus } from './useResumeEditor.ts';
+import { docToProfile, PROFILE_TITLE } from '../profile/profileDocument.ts';
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SECTIONS_MAX = 30;
@@ -78,7 +79,7 @@ function EditorLoader({ store, id }: { store: LocalStore; id: string }) {
     };
   }, [store, id, validId]);
 
-  if (state.status === 'ready') return <Editor store={store} initial={state.doc} />;
+  if (state.status === 'ready') return <Editor store={store} repo={store.resumes} initial={state.doc} />;
   return (
     <Page title="Edit resume">
       {state.status === 'loading' ? <Loading label="Loading your resume" /> : null}
@@ -110,9 +111,25 @@ function focusElement(el: HTMLElement) {
   focusable?.focus();
 }
 
-function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument }) {
+/**
+ * The editor. With variant="profile" it edits the master profile through an adapter (features/profile): same
+ * forms, autosave, undo and checks; no resume name, and profile wording.
+ */
+export function Editor({
+  store,
+  repo,
+  initial,
+  variant = 'resume',
+}: {
+  store: LocalStore;
+  repo: EditorRepository;
+  initial: ResumeDocument;
+  variant?: 'resume' | 'profile';
+}) {
   const navigate = useNavigate();
-  const ed = useResumeEditor(store.resumes, initial);
+  const isProfile = variant === 'profile';
+  const subject = isProfile ? 'Your profile' : 'This resume';
+  const ed = useResumeEditor(repo, initial);
   const { doc, change } = ed;
   const docRef = useRef(doc);
   useLayoutEffect(() => {
@@ -247,7 +264,9 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
       import('../../repositories/backup.ts'),
     ]);
     const now = new Date();
-    const file = buildBackup({ resumes: [doc], now });
+    const file = isProfile
+      ? buildBackup({ resumes: [], profile: docToProfile(doc), now })
+      : buildBackup({ resumes: [doc], now });
     downloadBlob(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), backupFileName(now));
   };
 
@@ -258,15 +277,24 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
     void navigate(`/resumes/${created.id}`);
   };
 
-  const title = doc.title.trim() || 'Untitled resume';
+  const title = isProfile ? PROFILE_TITLE : doc.title.trim() || 'Untitled resume';
   const addable = SECTION_KINDS.filter((k) => k === 'custom' || !doc.sections.some((s) => s.kind === k));
 
   return (
     <EditorContext.Provider value={services}>
       <Page
         title={title}
-        documentTitle={`Editing ${title} · ${APP_NAME}`}
-        intro={<p>Changes are saved automatically in this browser.</p>}
+        documentTitle={isProfile ? `My profile · ${APP_NAME}` : `Editing ${title} · ${APP_NAME}`}
+        intro={
+          isProfile ? (
+            <p>
+              Enter your details once. New resumes can start from them; editing your profile never changes resumes you
+              already made. Saved automatically in this browser.
+            </p>
+          ) : (
+            <p>Changes are saved automatically in this browser.</p>
+          )
+        }
       >
         <div data-sticky-toolbar-scope className="flex flex-col gap-6">
           <Toolbar
@@ -281,7 +309,7 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
 
           {ed.status.kind === 'conflict' ? (
             <div role="alert">
-              <Notice tone="warning" title="This resume was changed in another tab">
+              <Notice tone="warning" title={`${subject} was changed in another tab`}>
                 <p>Autosave is paused so neither version is lost. Choose which version to keep.</p>
                 <div className="mt-3 flex flex-wrap gap-3">
                   <Button onPress={() => void ed.keepMine()}>Keep my version</Button>
@@ -294,10 +322,10 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
           ) : null}
           {ed.status.kind === 'deleted' ? (
             <div role="alert">
-              <Notice tone="danger" title="This resume was deleted in another tab">
+              <Notice tone="danger" title={`${subject} was deleted in another tab`}>
                 <p>Your changes on this page are not saved.</p>
                 <div className="mt-3 flex flex-wrap gap-3">
-                  <Button onPress={() => void saveAsNew()}>Save as a new resume</Button>
+                  {isProfile ? null : <Button onPress={() => void saveAsNew()}>Save as a new resume</Button>}
                   <ButtonLink variant="secondary" href="/resumes">
                     Go to My resumes
                   </ButtonLink>
@@ -308,26 +336,28 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
 
           <ChecksSummary doc={doc} issues={checks.issues} onGo={goToIssue} />
 
-          <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <EditorTextField
-                path={['title']}
-                label="Resume name"
-                value={doc.title}
-                max={120}
-                onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
-              />
-              <EditorTextField
-                path={['targetRole']}
-                label="Target role (optional)"
-                value={doc.targetRole}
-                max={120}
-                onChange={(v, m) =>
-                  change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
-                }
-              />
-            </div>
-          </Panel>
+          {isProfile ? null : (
+            <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <EditorTextField
+                  path={['title']}
+                  label="Resume name"
+                  value={doc.title}
+                  max={120}
+                  onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
+                />
+                <EditorTextField
+                  path={['targetRole']}
+                  label="Target role (optional)"
+                  value={doc.targetRole}
+                  max={120}
+                  onChange={(v, m) =>
+                    change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
+                  }
+                />
+              </div>
+            </Panel>
+          )}
 
           <Panel title="Personal details">
             <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} />

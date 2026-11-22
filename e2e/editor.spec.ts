@@ -5,13 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
 
-// Editor tests are long journeys. Measured on the 8 GB dev machine with 2 workers, they take 5–9 s in
-// Chromium and mobile WebKit but up to 33 s in Playwright's desktop WebKit on Windows (same engine, CPU
-// contention). test.slow() triples the time budget for WebKit only: no retries, no skipped assertions.
-test.slow(
-  ({ browserName }) => browserName === 'webkit',
-  'Playwright WebKit on Windows runs long editor journeys slowly',
-);
+// Long journeys: WebKit projects get a 90 s budget per test in playwright.config.ts (not a retry).
 
 const FIREFOX_AXE_CRASH =
   'R11: Firefox content process crashes while axe-core runs on the editor (cause not isolated; see ACCESSIBILITY_GUIDELINES.md)';

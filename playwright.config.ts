@@ -28,10 +28,12 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'desktop-webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'tablet-webkit', use: { ...devices['iPad (gen 7)'] } },
+    // Playwright's WebKit on Windows runs long journeys up to ~7x slower than Chromium on this hardware:
+    // a 90 s budget per test (not a retry; every assertion still runs). See TESTING_STRATEGY.md §5.
+    { name: 'desktop-webkit', timeout: 90_000, use: { ...devices['Desktop Safari'] } },
+    { name: 'tablet-webkit', timeout: 90_000, use: { ...devices['iPad (gen 7)'] } },
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
-    { name: 'mobile-webkit', use: { ...devices['iPhone 14'] } },
+    { name: 'mobile-webkit', timeout: 90_000, use: { ...devices['iPhone 14'] } },
   ],
   webServer: {
     command:

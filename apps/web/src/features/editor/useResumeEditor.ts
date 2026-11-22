@@ -12,6 +12,9 @@ import type { ResumeDocument } from '@applymate/resume-schema';
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { ConflictError, RecordNotFoundError } from '../../repositories/errors.ts';
 import type { ResumeRepository } from '../../repositories/types.ts';
+
+/** What the editor needs from storage (a resume repository, or the profile adapter). */
+export type EditorRepository = Pick<ResumeRepository, 'get' | 'save' | 'subscribe'>;
 import { historyReducer, initHistory, redoLabel, undoLabel, type History, type HistoryAction } from './history.ts';
 
 export const AUTOSAVE_DELAY_MS = 800;
@@ -32,7 +35,7 @@ const reducer: Reducer = historyReducer;
 const failureMessage = (e: unknown) =>
   e instanceof Error ? e.message : 'Your changes could not be saved. Please try again.';
 
-export function useResumeEditor(repo: ResumeRepository, initial: ResumeDocument) {
+export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument) {
   const [history, dispatch] = useReducer(reducer, initial, initHistory);
   const doc = history.present;
   const [status, setStatus] = useState<SaveStatus>({ kind: 'saved', at: initial.updatedAt });
