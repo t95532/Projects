@@ -9,7 +9,8 @@ import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { Notice } from '../../components/ui/Notice.tsx';
 import { MenuButton } from '../../components/ui/Overlay.tsx';
 import { SelectField } from '../../components/ui/SelectField.tsx';
-import { Spinner } from '../../components/ui/Spinner.tsx';
+import { Loading, StorageNotice } from '../../app/StorageNotice.tsx';
+import { BackupReminder } from './BackupReminder.tsx';
 import { notify } from '../../components/ui/Toast.tsx';
 import { downloadJson, formatDateTime } from '../../lib/download.ts';
 import { ConflictError } from '../../repositories/errors.ts';
@@ -32,30 +33,8 @@ export function LibraryPage() {
   const storeState = useStoreState();
   return (
     <Page title="My resumes" intro={<p>All resumes you create are saved in this browser and listed here.</p>}>
-      {storeState.status === 'loading' || storeState.status === 'idle' ? (
-        <Loading label="Opening your saved data" />
-      ) : null}
-      {storeState.status === 'unavailable' ? (
-        <Notice tone="danger" title="Your resumes can’t be saved in this browser">
-          {storeState.message} This can happen in some private-browsing modes or when site data is blocked. Try a normal
-          browser window, or allow this site to store data.
-        </Notice>
-      ) : null}
-      {storeState.status === 'newer-version' ? (
-        <Notice tone="warning" title="A newer version of ApplyMate saved your data">
-          {storeState.message} Your data has not been changed.
-        </Notice>
-      ) : null}
-      {storeState.status === 'ready' ? <Library store={storeState.store} /> : null}
+      {storeState.status === 'ready' ? <Library store={storeState.store} /> : <StorageNotice state={storeState} />}
     </Page>
-  );
-}
-
-function Loading({ label }: { label: string }) {
-  return (
-    <div aria-busy="true" className="flex items-center gap-2 text-ink-muted">
-      <Spinner label={label} size="sm" /> {label}…
-    </div>
   );
 }
 
@@ -128,6 +107,7 @@ function Library({ store }: { store: LocalStore }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <BackupReminder store={store} items={state.items} />
       {state.newerVersion > 0 ? (
         <Notice
           tone="warning"

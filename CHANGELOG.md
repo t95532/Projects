@@ -4,6 +4,26 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 3, milestone 4a — your data: backup, restore, delete everything, temporary mode (2026-11-22)
+
+**Added** (Privacy page, "Your data")
+
+- **Download a backup**: one JSON file with all resumes, the profile, photos, preferences and any records that can't be opened. It is created on the device and never uploaded.
+- **Restore from a backup**: the file is checked first (in a background worker) and a preview shows what it contains and anything that can't be used.
+  - **Add as copies** keeps current data. Clashing titles get "(imported)", and identical photos are stored once.
+  - **Replace everything** asks for confirmation, offers to back up current data first, and writes in one step that is undone completely if anything fails.
+  - Damaged or newer-version records in a backup are kept aside, never dropped.
+- **Delete everything**: removes ApplyMate's whole database from this browser after confirmation (with a backup offer). Other open tabs stop and show "All ApplyMate data was deleted".
+- **Storage report**: space used, space available, whether the browser protects the data from automatic clean-up, and a warning at 80%.
+- **Temporary mode**: if the browser blocks storage, ApplyMate still works in memory, with a warning on every page and backup available.
+- **Backup reminder** in My resumes, 30 days after the last backup when there are changes since (never on day one); can be postponed for 30 days.
+- Editor: when saving fails, **Download this resume** keeps the unsaved work safe.
+
+**Fixed**
+
+- The bundle-size check counted only the entry script, not preloaded chunks. It under-reported once the bundler split shared code. Initial JS is now measured correctly: 124.0 KB gzip.
+- THIRD_PARTY_NOTICES now lists `dexie` and `zod` (shipped since milestone 1) and `fake-indexeddb` (temporary mode).
+
 ### Phase 3, milestone 3 — resume editor (2026-11-22)
 
 **Added**

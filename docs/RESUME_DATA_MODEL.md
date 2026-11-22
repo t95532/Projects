@@ -188,10 +188,13 @@ type BackupFile = {
   appVersion: string;
   profile?: Profile;
   resumes: ResumeDocument[];
-  assets: { id: UUID; mimeType: string; dataBase64: string }[];
-  settings: Omit<AppSettings, 'secrets'>;          // API keys are NEVER exported
+  assets: { id: UUID; mimeType: 'image/jpeg' | 'image/png'; width: number; height: number; sha256: string; dataBase64: string }[];
+  settings: { 'library.sort'?: 'updated' | 'title' | 'created' }; // user preferences only; API keys are NEVER exported
+  setAside: { table: 'resumes' | 'profiles'; reason: string; record: unknown }[]; // records that could not be opened, unchanged
 };
 ```
+
+Implemented in `apps/web/src/repositories/backup.ts` (Phase 3 M4). A newer `formatVersion` is rejected with a message to update the app.
 
 Import validates the whole file before writing anything. Conflicting IDs are handled as follows:
 

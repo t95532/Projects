@@ -26,7 +26,10 @@ export type ResumeList = {
 export type ChangeEvent =
   | { type: 'saved'; table: 'resumes' | 'profiles'; id: UUID; revision: number }
   | { type: 'deleted'; table: 'resumes' | 'profiles'; id: UUID }
-  | { type: 'cleared' };
+  /** Several records changed at once (restore from backup, quarantine change): reload what you show. */
+  | { type: 'cleared' }
+  /** "Delete everything": the database was deleted. Other tabs must stop using storage. */
+  | { type: 'erased' };
 
 export type Unsubscribe = () => void;
 

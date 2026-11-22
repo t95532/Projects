@@ -1,6 +1,6 @@
 /** Constructors for new records. IDs are UUID v4 from the platform CSPRNG. */
 import { RESUME_SCHEMA_VERSION } from './schema.ts';
-import type { ResumeDocument, Section, SectionKind } from './types.ts';
+import type { Profile, ResumeDocument, Section, SectionKind } from './types.ts';
 import { DEFAULT_SETTINGS } from './types.ts';
 
 export const newId = (): string => crypto.randomUUID();
@@ -54,21 +54,32 @@ export function createResume(opts: { title: string; templateId?: string; now?: D
   };
 }
 
+/** Gives every nested record (anything with a string `id`) a fresh id, in place. */
+function reIdDeep(o: unknown): void {
+  if (Array.isArray(o)) {
+    for (const x of o) reIdDeep(x);
+  } else if (typeof o === 'object' && o !== null) {
+    for (const [k, v] of Object.entries(o)) {
+      if (k === 'id' && typeof v === 'string') Reflect.set(o, k, newId());
+      else reIdDeep(v);
+    }
+  }
+}
+
 /** Deep copy with fresh IDs for the document and every nested record (used by duplicate / import-as-copy). */
 export function cloneWithNewIds(doc: ResumeDocument, title: string, now = new Date()): ResumeDocument {
   const copy = structuredClone(doc);
-  const reId = (o: unknown): void => {
-    if (Array.isArray(o)) {
-      for (const x of o) reId(x);
-    } else if (typeof o === 'object' && o !== null) {
-      for (const [k, v] of Object.entries(o)) {
-        if (k === 'id' && typeof v === 'string') Reflect.set(o, k, newId());
-        else reId(v);
-      }
-    }
-  };
-  reId(copy.sections);
-  reId(copy.basics.links);
+  reIdDeep(copy.sections);
+  reIdDeep(copy.basics.links);
   const ts = now.toISOString();
   return { ...copy, id: newId(), title, revision: 1, createdAt: ts, updatedAt: ts };
+}
+
+/** Deep copy of a profile with fresh IDs (import as copy). */
+export function cloneProfileWithNewIds(profile: Profile, now = new Date()): Profile {
+  const copy = structuredClone(profile);
+  reIdDeep(copy.sections);
+  reIdDeep(copy.basics.links);
+  const ts = now.toISOString();
+  return { ...copy, id: newId(), revision: 1, createdAt: ts, updatedAt: ts };
 }

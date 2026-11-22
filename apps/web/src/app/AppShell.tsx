@@ -4,6 +4,7 @@ import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { APP_NAME } from '../components/Page.tsx';
 import { markRouteFocus } from '../components/routeFocus.ts';
 import { ToastRegion } from '../components/ui/Toast.tsx';
+import { TemporaryModeBanner } from './StorageNotice.tsx';
 import { StoreProvider } from './StoreProvider.tsx';
 
 const NAV = [
@@ -91,6 +92,7 @@ export function AppShell() {
 
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           <StoreProvider>
+            <TemporaryModeBanner />
             <Outlet />
           </StoreProvider>
         </main>

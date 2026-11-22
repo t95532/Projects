@@ -1,9 +1,17 @@
+import { lazy, Suspense } from 'react';
+import { Loading } from '../app/StorageNotice.tsx';
 import { Page } from '../components/Page.tsx';
+
+// Loaded on demand: the data controls (file picker, dialogs) are only needed on this page.
+const DataControls = lazy(async () => {
+  const m = await import('../features/data/DataControls.tsx');
+  return { default: m.DataControls };
+});
 
 const FACTS = [
   {
     q: 'Where is my data stored?',
-    a: 'Only in this browser on this device. ApplyMate AI has no server that receives your resume.',
+    a: 'Only in this browser on this device (its local IndexedDB database for this site). ApplyMate AI has no server that receives your resume.',
   },
   {
     q: 'Do I need an account?',
@@ -15,11 +23,11 @@ const FACTS = [
   },
   {
     q: 'How do I move my resumes to another computer?',
-    a: 'You will be able to export a complete backup file and import it on any browser or computer.',
+    a: 'Download a backup below, then use “Restore from a backup” in ApplyMate on the other computer. The backup file is created on this device and is not uploaded.',
   },
   {
     q: 'How do I delete my data?',
-    a: 'You will be able to delete individual resumes or erase all ApplyMate data from this browser in one step. Clearing your browser’s site data for ApplyMate also removes everything.',
+    a: 'Delete individual resumes from My resumes, or use “Delete everything” below to remove all ApplyMate data from this browser in one step. Clearing your browser’s site data for ApplyMate also removes everything.',
   },
 ] as const;
 
@@ -37,11 +45,15 @@ export function PrivacyPage() {
           </div>
         ))}
       </dl>
-      <p className="mt-6 max-w-3xl text-sm text-ink-muted">
-        Resumes you create are stored only in this browser’s local database (IndexedDB) for this site. Backup download,
-        restore and “delete everything” controls will appear on this page in an upcoming update. Until then, you can
-        delete individual resumes from My resumes.
-      </p>
+      <Suspense
+        fallback={
+          <div className="mt-10">
+            <Loading label="Loading your data controls" />
+          </div>
+        }
+      >
+        <DataControls />
+      </Suspense>
     </Page>
   );
 }

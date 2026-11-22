@@ -258,3 +258,12 @@ Architecture decision log. Each entry records the context, decision, alternative
   - The parent repository at `C:\Users\ADMIN\VS` is left unchanged.
   - The parent will show `Resume Maker/` as untracked. Running `git add .` in the parent would record it as an embedded repository, so avoid that.
   - Adding `Resume Maker/` to the parent's `.gitignore` is optional and is the owner's choice.
+
+### TD-021 Temporary mode runs the real storage code on fake-indexeddb
+
+- **Context.** DATABASE_SCHEMA.md §14.2 (approved): when IndexedDB is unavailable, run in temporary (in-memory) mode instead of refusing. The owner asked for no new dependencies unless genuinely necessary.
+- **Decision (2026-11-22).** Temporary mode opens the same Dexie database and repositories on `fake-indexeddb` (Apache-2.0, no dependencies), which moves from a dev dependency to a runtime one. It is **not a new package**: all storage tests already run on it.
+  - Loaded only when IndexedDB is unavailable (dynamic import), so normal users never download it.
+  - Each temporary tab uses its own in-memory database and its own change channel.
+- **Why it is necessary.** The alternative, hand-written in-memory repositories, would duplicate validation, quarantine, revision checks and asset de-duplication. That would be a second, less-tested code path for exactly the users whose data is most at risk.
+- **Verified.** In Node (`dataAdmin.test.ts`) and in a real browser with IndexedDB blocked (`e2e/data.spec.ts`).

@@ -195,14 +195,16 @@ Each is written alongside the code it documents.
   - [x] focus lost after navigating to the editor (the loading heading was replaced; seen in WebKit);
   - [x] Firefox axe crash on editor pages: not fixed, root cause not isolated; tracked as R11, manual NVDA + Firefox check required
 
-**Milestone 4:**
+**Milestone 4 (in progress):**
 
-- Backup export and import
-- Delete everything
-- Temporary mode
-- Backup reminder
-- Storage report on the Privacy page
-- Master profile
+- [x] Backup download: everything, including photos and records that can't be opened (part 4a)
+- [x] Restore from a backup: validated in a Web Worker first (nothing written until you confirm); **Add as copies** (new ids, "(imported)" titles, photos de-duplicated) or **Replace everything** (confirmation, offer to back up first, one transaction that rolls back on failure)
+- [x] Delete everything: confirmation with a backup offer; the database is removed (verified in real browsers); other tabs stop using storage
+- [x] Temporary mode when IndexedDB is blocked: same storage code in memory (TD-021); a warning on every page; backup still works
+- [x] Backup reminder on the library (rule in DATABASE_SCHEMA.md §15)
+- [x] Storage report on the Privacy page (usage, quota, protection from clean-up, warning at 80%)
+- [x] Editor: "Download this resume" when a save fails (e.g. storage full)
+- [ ] Master profile (part 4b, next)
 
 **Phase 3 scope overall:**
 

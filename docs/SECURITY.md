@@ -70,6 +70,7 @@ Content-Security-Policy:
 | Directive | Exception | Reason | Status |
 |---|---|---|---|
 | `img-src data: blob:` | Data and blob URLs | Resume photos (re-encoded locally), PDF preview canvas exports | Required |
+| `worker-src 'self'` | Same-origin module worker | Used since Phase 3 M4: backup files are parsed and validated in `backupWorker.ts` (bundled, same origin). If a policy blocks it, the app parses on the main thread instead. | Required |
 | `worker-src blob:` | Blob workers | Only if a bundled library spawns workers from blobs (pdf.js, pdfmake); remove if unneeded | Verify in Phase 4 |
 | `connect-src http://localhost:11434` and `:1234` | Plain HTTP to localhost | Ollama and LM Studio run locally over HTTP (TD-010). Browsers treat localhost as potentially trustworthy. | Required for local AI |
 | `connect-src <external AI allowlist>` | Specific HTTPS origins | CSP is static, so user-entered endpoints cannot be added at runtime. **Decision needed in Phase 7:** a fixed allowlist of supported OpenAI-compatible providers (recommended), *or* `https:` (weaker). | Open |

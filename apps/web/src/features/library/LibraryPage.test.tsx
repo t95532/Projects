@@ -9,7 +9,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StoreProvider } from '../../app/StoreProvider.tsx';
 import { toastQueue, ToastRegion } from '../../components/ui/Toast.tsx';
 import { NewerDataError, StorageUnavailableError } from '../../repositories/errors.ts';
-import { openLocalStore, type OpenResult } from '../../repositories/local/store.ts';
+import { deleteEverything } from '../../repositories/local/dataAdmin.ts';
+import { openLocalStore, openTemporaryStore, type OpenResult } from '../../repositories/local/store.ts';
+import { TemporaryModeBanner } from '../../app/StorageNotice.tsx';
 import { LibraryPage } from './LibraryPage.tsx';
 
 let seq = 0;
@@ -32,16 +34,27 @@ function EditorStub() {
   return <p>Editor for {id}</p>;
 }
 
-function renderLibrary(open: () => Promise<OpenResult> = opener) {
+function renderLibrary(
+  open: () => Promise<OpenResult> = opener,
+  openTemporary: () => Promise<OpenResult> = openTemporaryStore,
+) {
   const router = createMemoryRouter(
     [
-      { path: '/resumes', element: <LibraryPage /> },
+      {
+        path: '/resumes',
+        element: (
+          <>
+            <TemporaryModeBanner />
+            <LibraryPage />
+          </>
+        ),
+      },
       { path: '/resumes/:id', element: <EditorStub /> },
     ],
     { initialEntries: ['/resumes'] },
   );
   return render(
-    <StoreProvider open={open}>
+    <StoreProvider open={open} openTemporary={openTemporary}>
       <RouterProvider router={router} />
       <ToastRegion />
     </StoreProvider>,
@@ -211,11 +224,60 @@ describe('damaged and newer data', () => {
   });
 });
 
+describe('backup reminder', () => {
+  it('appears 30 days after the last backup when there are changes since, and can be postponed', async () => {
+    const tab = await otherTab();
+    await tab.settings.set('backup.lastExportedAt', new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString());
+    await tab.resumes.create(createResume({ title: 'Changed after the backup' }));
+    renderLibrary();
+    expect(await screen.findByText('Time to back up your resumes')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Remind me in 30 days' }));
+    await waitFor(() => expect(screen.queryByText('Time to back up your resumes')).toBeNull());
+    expect(await tab.settings.get('backup.reminderDismissedAt')).not.toBeNull();
+    tab.close();
+  });
+
+  it('does not nag a new user', async () => {
+    const tab = await otherTab();
+    await tab.resumes.create(createResume({ title: 'Brand new' }));
+    tab.close();
+    renderLibrary();
+    expect(await titles()).toEqual(['Brand new']);
+    expect(screen.queryByText('Time to back up your resumes')).toBeNull();
+  });
+});
+
+const unavailable = async (): Promise<OpenResult> => ({
+  status: 'unavailable',
+  error: new StorageUnavailableError(),
+});
+
 describe('storage states', () => {
-  it('explains when the browser does not allow storage', async () => {
-    renderLibrary(async () => ({ status: 'unavailable', error: new StorageUnavailableError() }));
-    expect(await screen.findByText('Your resumes can’t be saved in this browser')).toBeTruthy();
+  it('falls back to temporary mode when the browser does not allow storage, with a persistent warning', async () => {
+    renderLibrary(unavailable);
+    expect(await screen.findByText(/Temporary mode\./)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Download a backup' })).toBeTruthy();
+    // The app still works, in memory.
+    await userEvent.click(await screen.findByRole('button', { name: 'Create resume' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Create resume' }));
+    expect(await screen.findByText(/^Editor for /)).toBeTruthy();
+  });
+
+  it('explains when even temporary mode cannot start', async () => {
+    renderLibrary(unavailable, unavailable);
+    expect(await screen.findByText('Your resumes can’t be opened in this browser')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Create resume' })).toBeNull();
+  });
+
+  it('stops using storage when all data is deleted in another tab, and can start again', async () => {
+    const tab = await otherTab();
+    await tab.resumes.create(createResume({ title: 'Soon gone' }));
+    renderLibrary();
+    expect(await titles()).toEqual(['Soon gone']);
+    await deleteEverything({ store: tab, ...tab.location });
+    expect(await screen.findByText('All ApplyMate data was deleted')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Start again' }));
+    expect(await screen.findByRole('heading', { name: 'No resumes yet' })).toBeTruthy();
   });
 
   it('explains when the database belongs to a newer app version', async () => {

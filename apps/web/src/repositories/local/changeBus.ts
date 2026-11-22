@@ -12,6 +12,7 @@ const MessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('saved'), table: tableName, id: z.string(), revision: z.int() }),
   z.object({ type: z.literal('deleted'), table: tableName, id: z.string() }),
   z.object({ type: z.literal('cleared') }),
+  z.object({ type: z.literal('erased') }),
 ]);
 
 export class ChangeBus {

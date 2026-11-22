@@ -367,3 +367,15 @@ v1 uses hard deletes; there is no trash. Tombstones are introduced only when syn
 2. **Temporary (in-memory) mode** when IndexedDB is unavailable (§6). The alternative is refusing to run. *Recommended: temporary mode with a persistent warning and export available.*
 3. **Backup reminder** after 30 days with changes (§6). *Recommended: yes, dismissible.*
 4. **Application-level encryption:** out of scope for v1 (§11). *Recommended: backlog item, revisit before public launch.*
+
+## 15. Implementation notes (Phase 3 M4, 2026-11-22)
+
+How the approved design was implemented, where the text above left a choice open:
+
+- **Backup reminder rule (§6, §14.3).** §6 says "unset, or older than 30 days"; §14.3 says "after 30 days with changes". Implemented as both together: remind only when there are changes after the last backup **and** 30 days have passed since that backup (or since first use, if there never was one), unless dismissed in the last 30 days. A new user is therefore not asked on day one. Shown on the library page; hidden in temporary mode, which has its own permanent banner. (`features/data/backupActions.ts`, unit-tested.)
+- **Backup contents (§9).** `setAside` carries quarantined, damaged and newer-version records unchanged. Assets carry `width`, `height` and `sha256`. Only `library.sort` travels as a setting: `backup.*` and `storage.*` describe this device, not the user's preferences. The format is in RESUME_DATA_MODEL.md §7.
+- **Import (§9).** Files are parsed and validated in a same-origin module worker, with a main-thread fallback. Damaged and newer-version records in a backup are **set aside into quarantine** on import, never dropped. Hashes of photos are recomputed before the write transaction starts.
+- **Change messages (§5.3).** `{ type: 'erased' }` was added for "Delete everything". Tabs that receive it close storage and show "All ApplyMate data was deleted", with a **Start again** button. They do not reopen storage on their own, so the database is not silently recreated. An open editor treats `cleared` (restore) as an external change: it reloads if there are no unsaved edits, and otherwise pauses autosave and asks.
+- **Delete everything (§10)** works whether or not this tab has opened storage. The Privacy page opens storage only when one of its actions is used.
+- **Temporary mode (§6)** runs the same repositories on an in-memory IndexedDB (TD-021).
+- **Storage full.** When a save fails, the editor offers **Download this resume**: a backup file with just that resume, built without touching storage.

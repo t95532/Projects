@@ -9,6 +9,7 @@ import {
 } from '@applymate/resume-schema';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { Loading, StorageNotice } from '../../app/StorageNotice.tsx';
 import { useStoreState } from '../../app/StoreProvider.tsx';
 import { APP_NAME, Page } from '../../components/Page.tsx';
 import { Button, ButtonLink } from '../../components/ui/Button.tsx';
@@ -17,7 +18,7 @@ import { Notice } from '../../components/ui/Notice.tsx';
 import { MenuButton } from '../../components/ui/Overlay.tsx';
 import { Spinner } from '../../components/ui/Spinner.tsx';
 import { notify } from '../../components/ui/Toast.tsx';
-import { formatDateTime } from '../../lib/download.ts';
+import { downloadBlob, formatDateTime } from '../../lib/download.ts';
 import { NewerDataError, RecordQuarantinedError } from '../../repositories/errors.ts';
 import type { LocalStore } from '../../repositories/local/store.ts';
 import { BasicsForm } from './BasicsForm.tsx';
@@ -39,22 +40,8 @@ export function EditorPage() {
   if (storeState.status === 'ready') return <EditorLoader key={id} store={storeState.store} id={id} />;
   return (
     <Page title="Edit resume">
-      {storeState.status === 'unavailable' || storeState.status === 'newer-version' ? (
-        <Notice tone="danger" title="Your resumes can’t be opened in this browser">
-          {storeState.message}
-        </Notice>
-      ) : (
-        <Loading label="Opening your saved data" />
-      )}
+      <StorageNotice state={storeState} />
     </Page>
-  );
-}
-
-function Loading({ label }: { label: string }) {
-  return (
-    <div aria-busy="true" className="flex items-center gap-2 text-ink-muted">
-      <Spinner label={label} size="sm" /> {label}…
-    </div>
   );
 }
 
@@ -253,6 +240,17 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
     focusLater([fieldDomId(path)]);
   };
 
+  /** A backup file containing just this resume (restorable with "Restore from a backup"). */
+  const downloadCopy = async () => {
+    const [{ buildBackup }, { backupFileName }] = await Promise.all([
+      import('../../repositories/local/dataAdmin.ts'),
+      import('../../repositories/backup.ts'),
+    ]);
+    const now = new Date();
+    const file = buildBackup({ resumes: [doc], now });
+    downloadBlob(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), backupFileName(now));
+  };
+
   const saveAsNew = async () => {
     const copy: ResumeDocument = { ...doc, id: newId() };
     const created = await store.resumes.create(copy);
@@ -278,6 +276,7 @@ function Editor({ store, initial }: { store: LocalStore; initial: ResumeDocument
             redoLabel={ed.redoLabel}
             onUndo={undo}
             onRedo={redo}
+            onDownloadCopy={() => void downloadCopy()}
           />
 
           {ed.status.kind === 'conflict' ? (
@@ -393,9 +392,11 @@ function Toolbar({
   redoLabel,
   onUndo,
   onRedo,
+  onDownloadCopy,
 }: {
   status: SaveStatus;
   onRetry: () => void;
+  onDownloadCopy: () => void;
   undoLabel: string | undefined;
   redoLabel: string | undefined;
   onUndo: () => void;
@@ -438,6 +439,10 @@ function Toolbar({
           </span>
           <Button variant="secondary" onPress={onRetry}>
             Try again
+          </Button>
+          {/* Keeps the unsaved work safe even when storage is full or failing. */}
+          <Button variant="secondary" onPress={onDownloadCopy}>
+            Download this resume
           </Button>
         </div>
       ) : null}

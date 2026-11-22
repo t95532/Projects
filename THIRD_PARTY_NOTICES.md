@@ -13,8 +13,8 @@ ApplyMate AI includes or depends on the following third-party software and asset
 
 | Licence | Packages |
 |---|---|
-| MIT | react, react-dom, scheduler, react-router, @remix-run/route-pattern, cookie-es, pdfmake, @pdfmake/svg-to-pdfkit, pdfkit, fontkit, linebreak, unicode-properties, unicode-trie, restructure, dfa, brotli, png-js, base64-js, @noble/hashes, @noble/ciphers, docx, xmldoc, nanoid, fflate, clsx, aria-hidden, client-only, use-sync-external-store, csstype |
-| Apache-2.0 | react-aria, react-aria-components, react-stately, @react-types/shared, @internationalized/date, @internationalized/number, @internationalized/string, @swc/helpers |
+| MIT | zod, react, react-dom, scheduler, react-router, @remix-run/route-pattern, cookie-es, pdfmake, @pdfmake/svg-to-pdfkit, pdfkit, fontkit, linebreak, unicode-properties, unicode-trie, restructure, dfa, brotli, png-js, base64-js, @noble/hashes, @noble/ciphers, docx, xmldoc, nanoid, fflate, clsx, aria-hidden, client-only, use-sync-external-store, csstype |
+| Apache-2.0 | dexie, fake-indexeddb (temporary mode only), react-aria, react-aria-components, react-stately, @react-types/shared, @internationalized/date, @internationalized/number, @internationalized/string, @swc/helpers |
 | BlueOak-1.0.0 | sax |
 | 0BSD | tslib |
 

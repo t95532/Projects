@@ -25,9 +25,16 @@ for (const f of files) {
   }
 }
 
+// Initial JS = the entry script plus every chunk the page preloads (its static imports). Counting only
+// the entry under-reports as soon as the bundler splits shared code into separate chunks.
 const html = readFileSync('apps/web/dist/index.html', 'utf8');
 const entry = [...html.matchAll(/<script[^>]+src="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]);
-const initialGzip = entry.reduce((sum, f) => sum + gzipSync(readFileSync(join(ASSETS, f))).length, 0);
+const preloaded = [...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="\/assets\/([^"]+\.js)"/g)].map(
+  (m) => m[1],
+);
+const initial = [...new Set([...entry, ...preloaded])];
+if (entry.length === 0) throw new Error('No entry <script> found in dist/index.html');
+const initialGzip = initial.reduce((sum, f) => sum + gzipSync(readFileSync(join(ASSETS, f))).length, 0);
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 if (initialGzip > INITIAL_JS_BUDGET_GZIP) {
   console.error(`✗ initial JS ${kb(initialGzip)} gzip exceeds budget ${kb(INITIAL_JS_BUDGET_GZIP)}`);

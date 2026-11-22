@@ -172,9 +172,24 @@ export function useResumeEditor(repo: ResumeRepository, initial: ResumeDocument)
   useEffect(
     () =>
       repo.subscribe((e) => {
-        if (e.type === 'cleared') {
+        if (e.type === 'erased') {
           paused.current = true;
+          clearTimer();
           setStatus({ kind: 'deleted' });
+          return;
+        }
+        if (e.type === 'cleared') {
+          // Many records changed (e.g. restore from a backup); revisions are not comparable across a restore.
+          const clean = docRef.current === savedDoc.current && !inflight.current && !paused.current;
+          if (clean) {
+            void reloadFromStorage().then((ok) => {
+              if (ok) setExternalUpdates((n) => n + 1);
+            });
+          } else {
+            paused.current = true;
+            clearTimer();
+            setStatus({ kind: 'conflict' });
+          }
           return;
         }
         if (e.table !== 'resumes' || e.id !== initial.id) return;
