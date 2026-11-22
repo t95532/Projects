@@ -3,8 +3,20 @@
  * the mapping from resume data to blocks lives here exactly once.
  */
 import type { Basics, Bullet, DateFormat, DateRange, RichText, Section } from '@applymate/resume-schema';
-import { formatDateRange, formatPartialDate, sectionHasContent, sectionTitle } from '@applymate/resume-schema';
+import {
+  formatDateRange,
+  formatPartialDate,
+  isSafeHref,
+  sectionHasContent,
+  sectionTitle,
+} from '@applymate/resume-schema';
 import type { Block, Run } from './ir.ts';
+
+/**
+ * Link props only for safe targets (http, https, mailto). Anything else — `javascript:`, relative or
+ * malformed URLs — is rendered as plain text, never as a clickable link (SECURITY.md).
+ */
+const linkTo = (href: string | undefined): Pick<Run, 'link'> => (href && isSafeHref(href) ? { link: href } : {});
 
 export type PartialStyles = {
   entryTitle: string;
@@ -20,7 +32,7 @@ export function richTextToRuns(rt: RichText): Run[] {
     .filter((i) => i.text.length > 0)
     .map((i): Run =>
       i.type === 'link'
-        ? { text: i.text, link: i.href }
+        ? { text: i.text, ...linkTo(i.href) }
         : { text: i.text, ...(i.bold ? { bold: true } : {}), ...(i.italic ? { italic: true } : {}) },
     );
 }
@@ -43,11 +55,11 @@ export function locationText(loc: Basics['location']): string {
 /** Contact items as individual run groups; templates join them inline or stack them. */
 export function contactItems(basics: Basics): Run[][] {
   const items: Run[][] = [];
-  if (basics.email) items.push([plain(basics.email, { link: `mailto:${basics.email}` })]);
+  if (basics.email) items.push([plain(basics.email, linkTo(`mailto:${basics.email}`))]);
   if (basics.phone) items.push([plain(basics.phone)]);
   const loc = locationText(basics.location);
   if (loc) items.push([plain(loc)]);
-  for (const l of basics.links) items.push([plain(displayUrl(l.url), { link: l.url })]);
+  for (const l of basics.links) items.push([plain(displayUrl(l.url), linkTo(l.url))]);
   return items;
 }
 
@@ -135,7 +147,7 @@ export function sectionBody(section: Section, ctx: PartialContext): Block[] {
     case 'projects':
       return section.items.flatMap((p) => {
         const title: Run[] = [plain(p.name, { bold: true })];
-        if (p.url) title.push(plain(' — '), plain(displayUrl(p.url), { link: p.url }));
+        if (p.url) title.push(plain(' — '), plain(displayUrl(p.url), linkTo(p.url)));
         return entry(
           ctx,
           title,
@@ -194,7 +206,7 @@ export function sectionBody(section: Section, ctx: PartialContext): Block[] {
 
     case 'publications':
       return section.items.map((p): Block => {
-        const runs: Run[] = [plain(p.title, { bold: true, ...(p.url ? { link: p.url } : {}) })];
+        const runs: Run[] = [plain(p.title, { bold: true, ...linkTo(p.url) })];
         const tail = [p.authors, p.publisher, p.date ? formatPartialDate(p.date, ctx.dateFormat) : '']
           .filter(Boolean)
           .join(', ');
