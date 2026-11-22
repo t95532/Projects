@@ -36,6 +36,14 @@ export const routes: RouteObject[] = [
           return { Component: m.LibraryPage };
         },
       },
+      {
+        // Lazy: the editor is the largest feature; it loads only when a resume is opened.
+        path: 'resumes/:id',
+        lazy: async () => {
+          const m = await import('../features/editor/EditorPage.tsx');
+          return { Component: m.EditorPage };
+        },
+      },
       { path: 'privacy', element: <PrivacyPage /> },
       ...internalRoutes,
       { path: '*', element: <NotFoundPage /> },

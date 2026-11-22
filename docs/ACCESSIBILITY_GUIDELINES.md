@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Target | **WCAG 2.2 Level AA** (release requirement) |
-| Last updated | 2026-11-21 |
+| Last updated | 2026-11-22 |
 | Related | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [TESTING_STRATEGY.md](TESTING_STRATEGY.md) |
 
 ## 1. Rules for every screen and component
@@ -64,6 +64,16 @@
 
 - A visible label is contained in the accessible name, for example "Actions" → "Actions for Data Analyst – Flipkart" (WCAG 2.5.3).
 
+**Editor patterns (Phase 3 M3)**
+
+- **Reordering** uses Move up / Move down buttons, never drag alone (WCAG 2.5.7). After a move, focus stays on the pressed button, or moves to the opposite one when the item reaches an end. The new position is announced ("Moved Projects to position 3 of 6").
+- **Save status** is plain text, deliberately not a live region: it changes on almost every keystroke. Save failures and conflicts use `role="alert"`.
+- **Inline checks** appear only after a field has been left once (or straight away for problems already saved earlier), so users are not interrupted mid-typing. Errors set `aria-invalid` and are linked through `aria-describedby`; warnings are linked the same way, with a "Warning:" prefix.
+- **Undo/redo shortcuts** (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y) act on the whole resume, also inside text fields; they are ignored inside dialogs. The buttons' names say what will be undone ("Undo: Edit full name").
+- **Repeated entries** are fieldsets named by their heading ("Position 2: Analyst, Acme"), so repeated labels such as "Job title" have context.
+- **Sticky toolbar**: focused controls get `scroll-margin-top`, so they are never hidden under it (WCAG 2.4.11).
+- **Selects in forms** are native `<select>` elements (mobile-friendly; avoids R11).
+
 **Documents (later phases)**
 
 - The PDF preview is paired with a semantic Outline view.
@@ -95,7 +105,7 @@
 
 | ID | Limitation | Mitigation |
 |---|---|---|
-| R11 | **Firefox crashes when axe-core computes the accessible name of the React Aria Select trigger.** It reproduces in the form error state and happened once without errors. Isolated to axe's `button-name` rule on that element. | Axe scans of pages with a Select (the showcase, the form error state, the populated library with its Sort control) are marked `fixme` in Firefox only. They pass in Chromium and WebKit, and Firefox functional tests pass. **Manual NVDA + Firefox check of the Select is required** to rule out user impact. Re-test when axe-core, Firefox or React Aria update. |
+| R11 | **The Firefox content process crashes while axe-core scans some pages** (Playwright's Firefox). First seen on pages with the React Aria Select (showcase, form error state, populated library), where it was attributed to axe's `button-name` rule on the Select trigger. Since Phase 3 M3 it also reproduces on **every editor page (6 of 6 runs)**, which has no Select. There, the `label` and `label-title-only` rules crash even when scoped to one plain text field, and even with everything else removed from the page. Ruled out by experiment (2026-11-22): the field's attributes, every DOM region, toasts and the live announcer, tooltips, and the `beforeunload`/`pagehide`/`keydown`/`visibilitychange` listeners. Plain DOM work over the whole page does not crash; the crash stops after leaving the editor. **Root cause not isolated.** | Axe scans of the affected pages are marked `fixme` in Firefox only. They pass in Chromium and WebKit, and every Firefox functional test of these pages passes. **A manual NVDA + Firefox check of the library, the showcase and the editor is required before release** to rule out user impact. Re-test when axe-core, Firefox or React Aria update. |
 | — | Playwright's WebKit (Windows/Linux) does not Tab to links, mirroring Safari's default. Safari users use Option+Tab on macOS. | Link keyboard paths are verified in Chromium and Firefox. Safari is covered in the manual checklist. |
 | R15 | React Aria's live announcer leaves transient `role="img"` nodes that point at already-announced notifications, for about 7 s. axe reports them as `role-img-alt`. | Excluded from axe scans (`[data-live-announcer]`), with the reason documented. The nodes are visually hidden and removed automatically. Re-check on React Aria updates. |
 | — | React Aria toasts are `UNSTABLE_` in v1.22. | Wrapped in one file (`Toast.tsx`). Behaviour is covered by tests. |

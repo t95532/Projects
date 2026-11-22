@@ -4,6 +4,42 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 3, milestone 3 — resume editor (2026-11-22)
+
+**Added**
+
+- **Editor** (`/resumes/:id`), opened from the library or straight after creating a resume:
+  - personal details, links, and optional regional details (date of birth, nationality, declaration);
+  - forms for all 12 section kinds: summary, experience, education, technical and soft skills, projects, certifications, achievements, languages, publications, volunteer, custom;
+  - entries and bullet points: add, remove, Move up / Move down; Enter in a bullet starts the next one;
+  - sections: show/hide on the resume, rename, add, remove, reorder, collapse.
+- **Autosave**: 800 ms after the last change, and immediately when the tab is hidden, closed or left. Status: Saved, Unsaved changes, Saving…, Not saved (with Try again).
+- **Two tabs**: a clean tab loads the other tab's changes; a tab with unsaved changes pauses autosave and asks which version to keep; a resume deleted elsewhere can be saved as a new one.
+- **Undo and redo**: buttons and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y; 100 steps; typing in one field within 500 ms is one step.
+- **Inline checks**: problems and suggestions appear under the field after you leave it, and in a Checks list with "Go to field".
+
+**Changed**
+
+- Creating a resume opens it in the editor. Resume titles in the library link to the editor; a blank title shows as "Untitled resume".
+- `TextField` can show a non-blocking warning linked through `aria-describedby`.
+
+**Fixed (found by tests before release)**
+
+- After navigating to a page that first shows a loading state (the editor), keyboard focus was lost when the loading heading was replaced. The new page heading now takes focus (seen in WebKit).
+
+**Known issues**
+
+- R11 widened: Firefox also crashes while axe-core scans editor pages, which have no Select. Root cause not isolated; affected Firefox axe scans are `fixme`; a manual NVDA + Firefox check is required.
+
+**Decisions (owner approved)**
+
+- Reordering is buttons-only; drag-and-drop is not built (TD-016 amended).
+- Editor state uses React `useReducer`, with no new dependency (TD-015 amended).
+
+**Not done in this milestone**
+
+- Photo upload: Phase 4, when a template first renders a photo.
+
 ### Phase 3, milestones 1–2 — data layer and resume library (2026-11-22)
 
 **Added**

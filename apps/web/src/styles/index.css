@@ -25,6 +25,14 @@
     outline: none;
   }
 
+  /*
+   * The editor has a sticky toolbar. Keep focused controls clear of it when the browser scrolls them
+   * into view (WCAG 2.4.11 Focus Not Obscured).
+   */
+  [data-sticky-toolbar-scope] :is(input, select, textarea, button, h2, h3) {
+    scroll-margin-top: 7rem;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

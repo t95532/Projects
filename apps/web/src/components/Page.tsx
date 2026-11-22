@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { shouldRestoreRouteFocus } from './routeFocus.ts';
 
 export const APP_NAME = 'ApplyMate AI';
 
@@ -13,16 +14,28 @@ type PageProps = {
 
 /**
  * Route page wrapper: sets document.title (WCAG 2.4.2) and renders the single h1.
- * The h1 is the focus target after client-side navigation (see AppShell).
+ * The h1 is the focus target after client-side navigation (see AppShell); if a loading-state heading
+ * that had focus is replaced by this one, this heading takes focus (routeFocus.ts).
  */
 export function Page({ title, documentTitle, intro, children }: PageProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
     document.title = documentTitle ?? `${title} · ${APP_NAME}`;
   }, [title, documentTitle]);
 
+  useEffect(() => {
+    if (shouldRestoreRouteFocus()) heading.current?.focus();
+  }, []);
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <h1 data-route-heading tabIndex={-1} className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      <h1
+        ref={heading}
+        data-route-heading
+        tabIndex={-1}
+        className="text-3xl font-bold tracking-tight text-ink sm:text-4xl"
+      >
         {title}
       </h1>
       {intro ? <div className="mt-3 max-w-prose text-lg text-ink-muted">{intro}</div> : null}

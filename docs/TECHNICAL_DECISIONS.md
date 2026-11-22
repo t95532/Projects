@@ -238,11 +238,18 @@ Architecture decision log. Each entry records the context, decision, alternative
 - **Alternatives.**
   - Redux Toolkit: heavier.
   - CRDT/Yjs: valuable only with real-time collaboration (out of scope).
+- **Amended 2026-11-22 (owner approved): `useReducer`, no Zustand.** No new dependency; the approach below stands.
+- **Implementation note (Phase 3 M3, 2026-11-22).**
+  - Implemented: snapshot undo/redo, 100-entry cap and 500 ms coalescing exactly as decided.
+  - Differs: the working document lives in a React `useReducer` (`features/editor/useResumeEditor.ts`), not a Zustand store. The keystroke cost is contained another way: each section panel is memoised and re-renders only when its own section changes, and the check results object is reused while the issues are unchanged, so most keystrokes re-render one section plus the personal-details form.
+  - Rejected alternative: moving the same reducer into a Zustand store with per-section selectors (adds a dependency). Revisit only if editor typing is measurably slow on long resumes; the reducer is pure, so the tested logic would carry over.
 
 ### TD-016 React Aria Components
 
 - **Decision.** Use React Aria Components (Adobe, Apache 2.0) for dialogs, menus, listboxes, comboboxes, tooltips, toasts and drag-and-drop with keyboard alternatives. They are styled with Tailwind using our design tokens.
 - **Alternative.** Radix UI: good, but weaker keyboard drag-reorder support.
+- **Amended 2026-11-22 (owner approved): reordering is buttons-only for now.** Move up / Move down buttons on sections, entries and bullet points work with mouse, touch and keyboard, and are the single-pointer alternative WCAG 2.5.7 requires. Drag-and-drop is not built. If it is added later, it must be in addition to the buttons, never instead of them.
+- **Editor selects.** Month, employment type and proficiency use native `<select>` rather than the React Aria Select: native pickers suit mobile, and this avoids the Firefox axe crash (R11) on every editor page.
 
 ### TD-017 Separate git repository
 

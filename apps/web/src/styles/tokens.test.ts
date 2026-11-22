@@ -46,8 +46,10 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['success', 'success-subtle', TEXT],
   ['warning', 'canvas', TEXT],
   ['warning', 'warning-subtle', TEXT],
+  ['warning', 'surface', TEXT], // inline field warnings inside editor panels
   ['danger', 'canvas', TEXT],
   ['danger', 'danger-subtle', TEXT],
+  ['danger', 'surface', TEXT], // inline field errors inside editor panels
   ['line-strong', 'canvas', NON_TEXT],
   ['line-strong', 'surface', NON_TEXT],
   ['focus', 'canvas', NON_TEXT],

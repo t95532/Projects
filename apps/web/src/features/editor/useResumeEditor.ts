@@ -1,0 +1,240 @@
+/**
+ * Editor state: the working document, undo/redo history and autosave (DATABASE_SCHEMA.md §5).
+ *
+ * Autosave
+ *  - Saves 800 ms after the last change, and immediately when the page is hidden, closed or the editor
+ *    is left. A save that starts while another is running is queued, never run in parallel.
+ *  - Every save sends the revision it started from. If another tab saved in between, the repository
+ *    throws ConflictError and autosave stops until the user chooses which version to keep.
+ *  - Changes from another tab are loaded automatically while there are no unsaved local changes.
+ */
+import type { ResumeDocument } from '@applymate/resume-schema';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { ConflictError, RecordNotFoundError } from '../../repositories/errors.ts';
+import type { ResumeRepository } from '../../repositories/types.ts';
+import { historyReducer, initHistory, redoLabel, undoLabel, type History, type HistoryAction } from './history.ts';
+
+export const AUTOSAVE_DELAY_MS = 800;
+
+export type SaveStatus =
+  | { kind: 'saved'; at: string }
+  | { kind: 'unsaved' }
+  | { kind: 'saving' }
+  | { kind: 'error'; message: string }
+  /** Another tab saved a newer revision; autosave is paused until resolved. */
+  | { kind: 'conflict' }
+  /** Deleted in another tab; autosave is paused. */
+  | { kind: 'deleted' };
+
+type Reducer = (s: History<ResumeDocument>, a: HistoryAction<ResumeDocument>) => History<ResumeDocument>;
+const reducer: Reducer = historyReducer;
+
+const failureMessage = (e: unknown) =>
+  e instanceof Error ? e.message : 'Your changes could not be saved. Please try again.';
+
+export function useResumeEditor(repo: ResumeRepository, initial: ResumeDocument) {
+  const [history, dispatch] = useReducer(reducer, initial, initHistory);
+  const doc = history.present;
+  const [status, setStatus] = useState<SaveStatus>({ kind: 'saved', at: initial.updatedAt });
+  /** Set when changes from another tab were loaded; the page announces it. */
+  const [externalUpdates, setExternalUpdates] = useState(0);
+
+  const docRef = useRef(doc);
+  /** The working-document object last written to storage (identity comparison = "no unsaved changes"). */
+  const savedDoc = useRef(initial);
+  /** Revision the next save must start from. */
+  const baseRevision = useRef(initial.revision);
+  /** Highest revision known to this editor, so our own change notifications are ignored. */
+  const knownRevision = useRef(initial.revision);
+  const inflight = useRef<Promise<void> | null>(null);
+  const queued = useRef(false);
+  /** Conflict or deletion: no saving until the user decides. */
+  const paused = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Latest `flush`, for the follow-up save it schedules for itself. */
+  const flushRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const clearTimer = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  }, []);
+
+  const flush = useCallback((): Promise<void> => {
+    clearTimer();
+    if (paused.current) return Promise.resolve();
+    if (inflight.current) {
+      queued.current = true;
+      return inflight.current;
+    }
+    const target = docRef.current;
+    if (target === savedDoc.current) return Promise.resolve();
+
+    const expected = baseRevision.current;
+    knownRevision.current = Math.max(knownRevision.current, expected + 1);
+    setStatus({ kind: 'saving' });
+    let failed = false;
+    const run = repo.save(target, expected).then(
+      (record) => {
+        baseRevision.current = record.revision;
+        knownRevision.current = Math.max(knownRevision.current, record.revision);
+        savedDoc.current = target;
+        if (docRef.current === target) setStatus({ kind: 'saved', at: record.updatedAt });
+      },
+      (e: unknown) => {
+        failed = true;
+        if (e instanceof ConflictError) {
+          paused.current = true;
+          knownRevision.current = Math.max(knownRevision.current, e.currentRevision);
+          setStatus({ kind: 'conflict' });
+        } else if (e instanceof RecordNotFoundError) {
+          paused.current = true;
+          setStatus({ kind: 'deleted' });
+        } else {
+          setStatus({ kind: 'error', message: failureMessage(e) });
+        }
+      },
+    );
+    const done = run.then(() => {
+      inflight.current = null;
+      const again = queued.current;
+      queued.current = false;
+      if (paused.current || docRef.current === savedDoc.current) return;
+      if (!failed) setStatus({ kind: 'unsaved' });
+      // Changes made during the save: save them now if a flush was requested, else on the normal delay.
+      if (again) return flushRef.current();
+      if (!failed) timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_DELAY_MS);
+      return undefined;
+    });
+    inflight.current = done;
+    return done;
+  }, [repo, clearTimer]);
+  useLayoutEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
+
+  // Schedule a save after each change.
+  useEffect(() => {
+    docRef.current = doc;
+    if (paused.current) return;
+    if (doc === savedDoc.current) {
+      if (!inflight.current) {
+        clearTimer();
+        setStatus((s) => (s.kind === 'unsaved' ? { kind: 'saved', at: new Date().toISOString() } : s));
+      }
+      return;
+    }
+    setStatus((s) => (s.kind === 'saving' || s.kind === 'error' ? s : { kind: 'unsaved' }));
+    clearTimer();
+    timer.current = setTimeout(() => void flush(), AUTOSAVE_DELAY_MS);
+  }, [doc, flush, clearTimer]);
+
+  // Save immediately when the page is hidden, closed or the editor is left.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') void flush();
+    };
+    const onPageHide = () => void flush();
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (docRef.current === savedDoc.current && !inflight.current) return;
+      void flush(); // no-op while paused (conflict / deleted): those changes are not saved yet
+      // Ask the browser to confirm leaving: the save may not finish before the page unloads.
+      e.preventDefault();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      void flush();
+    };
+  }, [flush]);
+
+  const reloadFromStorage = useCallback(async () => {
+    const fresh = await repo.get(initial.id);
+    if (!fresh) {
+      paused.current = true;
+      setStatus({ kind: 'deleted' });
+      return false;
+    }
+    clearTimer();
+    savedDoc.current = fresh;
+    docRef.current = fresh;
+    baseRevision.current = fresh.revision;
+    knownRevision.current = Math.max(knownRevision.current, fresh.revision);
+    paused.current = false;
+    dispatch({ type: 'reset', value: fresh });
+    setStatus({ kind: 'saved', at: fresh.updatedAt });
+    return true;
+  }, [repo, initial.id, clearTimer]);
+
+  // Changes from other tabs.
+  useEffect(
+    () =>
+      repo.subscribe((e) => {
+        if (e.type === 'cleared') {
+          paused.current = true;
+          setStatus({ kind: 'deleted' });
+          return;
+        }
+        if (e.table !== 'resumes' || e.id !== initial.id) return;
+        if (e.type === 'deleted') {
+          paused.current = true;
+          clearTimer();
+          setStatus({ kind: 'deleted' });
+          return;
+        }
+        if (e.revision <= knownRevision.current) return; // our own save, or already known
+        knownRevision.current = e.revision;
+        const clean = docRef.current === savedDoc.current && !inflight.current && !paused.current;
+        if (clean) {
+          void reloadFromStorage().then((ok) => {
+            if (ok) setExternalUpdates((n) => n + 1);
+          });
+        } else {
+          paused.current = true;
+          clearTimer();
+          setStatus({ kind: 'conflict' });
+        }
+      }),
+    [repo, initial.id, reloadFromStorage, clearTimer],
+  );
+
+  /** Conflict: overwrite the other tab's version with this one. */
+  const keepMine = useCallback(async () => {
+    const latest = await repo.get(initial.id);
+    if (!latest) {
+      setStatus({ kind: 'deleted' });
+      return;
+    }
+    baseRevision.current = latest.revision;
+    knownRevision.current = Math.max(knownRevision.current, latest.revision);
+    savedDoc.current = latest; // anything different from the working copy counts as unsaved
+    paused.current = false;
+    await flush();
+  }, [repo, initial.id, flush]);
+
+  const change = useCallback(
+    (label: string, recipe: (d: ResumeDocument) => ResumeDocument, key?: string) =>
+      dispatch({ type: 'change', recipe, label, key, at: Date.now() }),
+    [],
+  );
+  const undo = useCallback(() => dispatch({ type: 'undo' }), []);
+  const redo = useCallback(() => dispatch({ type: 'redo' }), []);
+
+  return {
+    doc,
+    status,
+    change,
+    undo,
+    redo,
+    undoLabel: undoLabel(history),
+    redoLabel: redoLabel(history),
+    /** Save now (Retry button). */
+    flush,
+    keepMine,
+    /** Conflict: discard local changes and load the stored version. */
+    loadTheirs: reloadFromStorage,
+    externalUpdates,
+  };
+}

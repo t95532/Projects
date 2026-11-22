@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Last updated | 2026-11-22 (Phase 2, milestone 2) |
+| Last updated | 2026-11-22 (Phase 3, milestone 3) |
 | Related | [ACCESSIBILITY_GUIDELINES.md](ACCESSIBILITY_GUIDELINES.md) · [SECURITY.md](SECURITY.md) · [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) |
 
 ## 1. Principles
@@ -21,12 +21,13 @@
 | Layer | Tool | Location | What it covers | Count (2026-11-22) |
 |---|---|---|---|---|
 | Document matrix | Vitest (Node) + pdf.js + mammoth + fflate | `tests/documents/` | 2 templates × 3 fixtures × PDF + DOCX: text completeness, page size and count, blank pages, margins/clipping, overlap, split bullets, links, embedded fonts, metadata, DOCX structure (styles, numbering, keep-with-next, hyperlinks, no tables in ATS), hidden and empty sections, reading order, render time | 99 (+4 conditional skips) |
-| Design tokens | Vitest | `apps/web/src/styles/tokens.test.ts` | WCAG contrast of 22 colour pairs, read from `tokens.css` | 23 |
+| Design tokens | Vitest | `apps/web/src/styles/tokens.test.ts` | WCAG contrast of 24 colour pairs, read from `tokens.css` | 25 |
 | Data model | Vitest | `packages/resume-schema/src/schema.test.ts` | Strict schema acceptance and rejection, migrations and newer-version detection, content checks, `isSafeHref`, privacy (no values in errors) | 57 |
 | Renderer link safety | Vitest | `packages/layout-engine/src/partials.test.ts` | Unsafe link targets are never emitted as links in any template | 2 |
 | Storage | Vitest + fake-indexeddb | `apps/web/src/repositories/local/store.test.ts` | CRUD, optimistic concurrency and races, quarantine, newer-version DB/records, asset de-dup and GC, cross-tab notifications, settings defaults, quota error mapping | 25 |
-| App and components | Vitest + Testing Library + axe-core (jsdom) | `apps/web/src/**/*.test.tsx` | Routes, titles, landmarks, focus management, skip link, forms and validation, pending states, dialogs (focus trap and restore, async errors), notifications; library page (create, rename, duplicate, delete, sort, cross-tab, quarantine, storage states); axe in default, error and open-dialog states | 47 (21 app + 14 component + 12 library) |
-| Browser E2E | Playwright + @axe-core/playwright | `e2e/` | §3 | 234 passed / 12 skipped across 6 projects |
+| Editor logic | Vitest (Node) | `apps/web/src/features/editor/editorLogic.test.ts` | Undo/redo reducer (order, redo cleared by new change, 500 ms coalescing, 100-step cap, reset); text cleaning (control characters, limits); list and date parsing; immutable move/remove/insert; check index and location labels | 15 |
+| App and components | Vitest + Testing Library + axe-core (jsdom) | `apps/web/src/**/*.test.tsx` | Routes, titles, landmarks, focus management (including route-heading focus after a loading state), skip link, forms and validation, pending states, dialogs (focus trap and restore, async errors), notifications; library page (create → editor, title links, rename, duplicate, delete, sort, cross-tab, quarantine, storage states); **editor** (load, not found, autosave delay and save-on-hide, input cleaning, undo/redo by button and shortcut including date and list fields, inline checks and Go to field, entries, bullets with Enter, dates, skills, section move with focus kept, hide/remove/undo/add, cross-tab reload, conflict keep/load, deleted elsewhere); axe in default, error and open-dialog states | 68 (21 app + 2 route focus + 14 component + 13 library + 18 editor) |
+| Browser E2E | Playwright + @axe-core/playwright | `e2e/` | §3 | 316 passed / 14 skipped across 6 projects |
 | Real Word | PowerShell + Word COM | `scripts/verify-docx-in-word.ps1` | Opens every DOCX in Microsoft Word, compares page counts with the PDF, exports Word's own PDF | **Blocked (R10)** |
 | Production bundle | Node script | `scripts/check-prod-bundle.mjs` | No dev-only code; initial JS ≤ 200 KB gzip | 1 check |
 
@@ -68,6 +69,15 @@ Tests run against `vite build --mode e2e`, served by `vite preview`. This is the
   - a record corrupted directly in IndexedDB is set aside and can be removed;
   - landing and privacy pages create no database;
   - 320 px reflow.
+- Resume editor:
+  - fill in personal details, a position with dates and bullets (Enter starts the next bullet); everything is still there after a reload;
+  - leaving right after typing still saves;
+  - undo/redo with Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z;
+  - keyboard section reordering, with focus kept on the control and the order saved;
+  - hide, remove and add sections;
+  - inline errors linked to the field, and Go to field from the Checks list;
+  - **two tabs**: a clean tab loads changes; with edits in both, exactly one tab asks which version to keep, and both tabs end up with that version;
+  - unknown resume; axe with an entry open and with errors shown; 320 px reflow with an entry open.
 - axe scans exclude React Aria's internal live announcer (`[data-live-announcer]`, known issue R15).
 
 ## 4. Manual testing (required before each release)
@@ -90,7 +100,9 @@ Automated checks cannot establish these:
 |---|---|---|---|
 | Skip link; keyboard nav to links | All WebKit (3) | WebKit skips links on Tab by default (Safari setting); Playwright's WebKit on Windows/Linux has no Option+Tab | Covered in Chromium/Firefox + manual Safari |
 | Tooltip on focus | Mobile and tablet (3) | Tooltips are hover/focus affordances; touch relies on visible labels | By design |
-| axe scan of `/design-system`; axe scan of form error state; axe scan of populated library (Sort control) | Firefox (3) | **R11**: Firefox content process crashes in axe-core's accessible-name computation on the React Aria Select trigger | Manual NVDA + Firefox check required; re-test on axe-core, Firefox or React Aria updates |
+| axe scan of `/design-system`; axe scan of form error state; axe scan of populated library (Sort control); axe scans of the editor (entry open; errors shown) | Firefox (5) | **R11**: Firefox content process crashes while axe-core runs on these pages. Root cause not isolated (investigation in ACCESSIBILITY_GUIDELINES.md §3); not specific to the Select | Manual NVDA + Firefox check of library, showcase and editor required; re-test on axe-core, Firefox or React Aria updates |
+| — (intermittent failure, not a skip) | mobile-webkit | Once in about 38 runs of "inline checks … Go to field", focus did not reach the field. Not reproduced in 35 targeted repeats (20 probing where focus lands; 15 of the real test). React Aria's toast focus restore was ruled out (it only acts when focus is inside the toast region). Suspected: on phone widths the 8-second "Created" toast covers the bottom of the page and took the tap. The editor tests now dismiss that toast first. | Watch future runs; reopen if it recurs |
+| Editor journeys: time budget ×3 (`test.slow()`) | All WebKit (3) | Playwright's desktop WebKit on Windows took up to 33 s for an editor journey that takes 4.6 s in Chromium and 8.9 s in mobile WebKit (same engine): CPU contention on the 8 GB machine, not app slowness. Not a skip and not a retry; every assertion still runs. | Review on faster CI runners |
 | "Empty sections produce no heading" | Non-edge fixtures (4, Vitest) | Applies only to the edge-case fixture | By design (`it.runIf`) |
 
 ## 6. Commands

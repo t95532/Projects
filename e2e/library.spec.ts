@@ -10,12 +10,19 @@ const FIREFOX_AXE_SELECT_CRASH = 'R11: Firefox crashes in axe-core accessible-na
 const list = (page: Page) => page.getByRole('list', { name: 'Resumes' });
 const titles = (page: Page) => list(page).getByRole('heading', { level: 2 });
 
-async function createResume(page: Page, title: string) {
+const navLink = (page: Page) =>
+  page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My resumes' });
+
+/** Creates a resume (which opens the editor). Returns to the library unless `stayInEditor`. */
+async function createResume(page: Page, title: string, { stayInEditor = false } = {}) {
   await page.getByRole('button', { name: 'Create resume' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Create a resume' });
   await dialog.getByRole('textbox', { name: /Resume name/ }).fill(title);
   await dialog.getByRole('button', { name: 'Create resume' }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  if (stayInEditor) return;
+  await navLink(page).click();
   await expect(titles(page).filter({ hasText: title })).toHaveCount(1);
 }
 
@@ -44,7 +51,7 @@ test('empty library has no axe violations', async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
-test('keyboard only: create a resume, and it survives a page reload', async ({ page }) => {
+test('keyboard only: create a resume, which opens the editor, and it survives a page reload', async ({ page }) => {
   await tabTo(page, page.getByRole('button', { name: 'Create resume' }));
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Create a resume' });
@@ -55,13 +62,24 @@ test('keyboard only: create a resume, and it survives a page reload', async ({ p
   await page.keyboard.press('Enter');
 
   await expect(dialog).toHaveCount(0);
-  await expect(titles(page)).toHaveText(['Data Analyst – Flipkart']);
   await expect(
     page.getByRole('region', { name: /Notifications/ }).getByText('Created “Data Analyst – Flipkart”'),
   ).toBeVisible();
+  const heading = page.getByRole('heading', { level: 1, name: 'Data Analyst – Flipkart' });
+  await expect(heading).toBeFocused(); // route change moves focus to the new page's h1
+  await expect(page).toHaveURL(/\/resumes\/[0-9a-f-]{36}$/);
 
+  await page.goto('/resumes');
+  await expect(titles(page)).toHaveText(['Data Analyst – Flipkart']);
   await page.reload();
   await expect(titles(page)).toHaveText(['Data Analyst – Flipkart']);
+});
+
+test('a resume title opens the editor', async ({ page }) => {
+  await createResume(page, 'Open me');
+  await list(page).getByRole('link', { name: 'Open me' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Open me' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /Full name/ })).toBeVisible();
 });
 
 test('empty name is rejected with a message and focus on the field', async ({ page }) => {
@@ -107,13 +125,15 @@ test('changes in one tab appear in another open tab without reloading', async ({
   await other.goto('/resumes');
   await expect(other.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
 
-  await createResume(page, 'Made in tab A');
+  await createResume(page, 'Made in tab A', { stayInEditor: true });
   await expect(titles(other)).toHaveText(['Made in tab A']);
 
+  // Tab A has the resume open in the editor; deleting it in tab B is reported there.
   await other.getByRole('button', { name: 'Actions for Made in tab A' }).click();
   await other.getByRole('menuitem', { name: 'Delete…' }).click();
   await other.getByRole('alertdialog').getByRole('button', { name: 'Delete resume' }).click();
-  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+  await expect(other.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+  await expect(page.getByRole('alert').getByText('This resume was deleted in another tab')).toBeVisible();
 });
 
 test('damaged data is set aside (not deleted) and can be removed', async ({ page }) => {

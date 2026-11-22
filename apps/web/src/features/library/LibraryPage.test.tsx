@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { createMemoryRouter, RouterProvider, useParams } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StoreProvider } from '../../app/StoreProvider.tsx';
 import { toastQueue, ToastRegion } from '../../components/ui/Toast.tsx';
@@ -25,10 +26,23 @@ async function otherTab() {
   return r.store;
 }
 
+/** Stand-in for the editor route: the library only needs to navigate there. */
+function EditorStub() {
+  const { id } = useParams();
+  return <p>Editor for {id}</p>;
+}
+
 function renderLibrary(open: () => Promise<OpenResult> = opener) {
+  const router = createMemoryRouter(
+    [
+      { path: '/resumes', element: <LibraryPage /> },
+      { path: '/resumes/:id', element: <EditorStub /> },
+    ],
+    { initialEntries: ['/resumes'] },
+  );
   return render(
     <StoreProvider open={open}>
-      <LibraryPage />
+      <RouterProvider router={router} />
       <ToastRegion />
     </StoreProvider>,
   );
@@ -69,7 +83,7 @@ describe('empty library', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it('create: requires a name, then creates and lists the resume with a confirmation', async () => {
+  it('create: requires a name, then creates the resume and opens it in the editor', async () => {
     renderLibrary();
     await userEvent.click(await screen.findByRole('button', { name: 'Create resume' }));
     const dialog = await screen.findByRole('dialog', { name: 'Create a resume' });
@@ -86,9 +100,24 @@ describe('empty library', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create resume' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await screen.findByText('Created “Data Analyst – Flipkart”')).toBeTruthy();
+    expect(await screen.findByText(/^Editor for [0-9a-f-]{36}$/)).toBeTruthy();
+
+    // Stored with the target role, and listed when the library is opened again.
+    cleanup();
+    renderLibrary();
     expect(await titles()).toEqual(['Data Analyst – Flipkart']);
     expect(screen.getByText('Data Analyst')).toBeTruthy();
-    expect(await screen.findByText('Created “Data Analyst – Flipkart”')).toBeTruthy();
+  });
+
+  it('resume titles link to the editor', async () => {
+    const tab = await otherTab();
+    const doc = await tab.resumes.create(createResume({ title: 'Linked resume' }));
+    tab.close();
+    renderLibrary();
+    const link = await screen.findByRole('link', { name: 'Linked resume' });
+    await userEvent.click(link);
+    expect(await screen.findByText(`Editor for ${doc.id}`)).toBeTruthy();
   });
 });
 

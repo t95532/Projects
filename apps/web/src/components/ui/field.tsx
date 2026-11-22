@@ -30,11 +30,26 @@ export function FieldLabel({ children, isRequired }: { children: ReactNode; isRe
   );
 }
 
-export function FieldDescription({ children }: { children?: ReactNode }) {
-  if (!children) return null;
+/**
+ * Description and/or a non-blocking warning. Both live in the description slot, so the input's
+ * aria-describedby includes the warning. The warning has an icon and a "Warning:" prefix (not colour alone).
+ */
+export function FieldDescription({ children, warning }: { children?: ReactNode; warning?: string | undefined }) {
+  if (!children && !warning) return null;
   return (
-    <Text slot="description" className="text-sm text-ink-muted">
-      {children}
+    <Text slot="description" className="flex flex-col gap-1 text-sm text-ink-muted">
+      {children ? <span>{children}</span> : null}
+      {warning ? (
+        <span className="flex items-start gap-1.5 font-medium text-warning">
+          <span aria-hidden="true" className="font-bold">
+            !
+          </span>
+          <span>
+            <span className="sr-only">Warning: </span>
+            {warning}
+          </span>
+        </span>
+      ) : null}
     </Text>
   );
 }

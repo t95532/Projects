@@ -1,5 +1,6 @@
 import { createResume } from '@applymate/resume-schema';
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { requestPersistenceOnce, useStoreState } from '../../app/StoreProvider.tsx';
 import { Page } from '../../components/Page.tsx';
 import { Button } from '../../components/ui/Button.tsx';
@@ -67,6 +68,7 @@ type DialogState =
 
 function Library({ store }: { store: LocalStore }) {
   const { state, setSort } = useResumeList(store);
+  const navigate = useNavigate();
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const close = () => setDialog({ kind: 'none' });
 
@@ -84,6 +86,7 @@ function Library({ store }: { store: LocalStore }) {
     await store.resumes.create(targetRole ? { ...doc, targetRole } : doc);
     notify({ tone: 'success', title: `Created “${title}”` });
     void requestPersistenceOnce(store);
+    void navigate(`/resumes/${doc.id}`);
   };
 
   const rename = async (item: ResumeSummary, title: string) => {
@@ -247,7 +250,11 @@ function ResumeCard({
     // min-w-0: grid items default to their content width, which a truncated title would push past the viewport.
     <li className="flex min-w-0 items-start justify-between gap-3 rounded-card border border-line-subtle bg-surface p-5">
       <div className="min-w-0">
-        <h2 className="truncate text-lg font-semibold text-ink">{item.title}</h2>
+        <h2 className="truncate text-lg font-semibold">
+          <Link to={`/resumes/${item.id}`} className="rounded-control text-primary underline-offset-4 hover:underline">
+            {item.title.trim() || 'Untitled resume'}
+          </Link>
+        </h2>
         {item.targetRole ? <p className="truncate text-sm text-ink">{item.targetRole}</p> : null}
         <p className="mt-1 text-sm text-ink-muted">
           Last edited <time dateTime={item.updatedAt}>{formatDateTime(item.updatedAt)}</time>

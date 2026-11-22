@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **3 — Resume engine**: milestones 1 (data layer) and 2 (library) complete |
-| Next | Phase 3, milestone 3: the editor |
+| Current phase | **3 — Resume engine**: milestones 1 (data layer) and 2 (library) complete; milestone 3 (editor) complete |
+| Next | Phase 3, milestone 4: backup, delete everything, temporary mode, backup reminder, storage report, master profile |
 
 **Working rules for every phase:**
 
@@ -178,13 +178,22 @@ Each is written alongside the code it documents.
   - [x] a load-order bug that hid damaged records.
 - [x] Bundle budget: storage and library code-split. Initial JS 120.8 KB gzip.
 
-**Milestone 3 (next), the editor:**
+**Milestone 3, the editor (done 2026-11-22):**
 
-- Section forms for all 13 types
-- Autosave with status
-- Undo and redo
-- Reordering by mouse and keyboard
-- Content checks shown inline
+- [x] Editor route `/resumes/:id` (lazy-loaded); Create in the library opens the editor; titles link to it
+- [x] Forms for all 13 types: personal details (with links and optional regional fields) plus the 12 section kinds; every input enforces the schema limits and strips control characters
+- [x] Autosave 800 ms after the last change, and immediately when the page is hidden, closed or left; status Saved / Unsaved changes / Saving… / Not saved with Try again
+- [x] Conflict handling: autosave pauses when another tab saved first; Keep my version / Load the other version. Deleted in another tab: Save as a new resume. Clean tabs load other tabs' changes automatically
+- [x] Undo and redo (buttons, Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y), 100 steps, typing coalesced within 500 ms (TD-015)
+- [x] Reordering of sections, entries and bullet points with Move up / Move down buttons (mouse, touch and keyboard); focus stays on the control and the new position is announced
+- [x] Reordering is buttons-only (owner approved 2026-11-22, TD-016 amended); drag-and-drop is not built
+- [x] Show/hide, add, remove (undoable) and rename sections; collapse panels
+- [x] Content checks inline (after a field is left) and in a Checks list with "Go to field"
+- [x] Editor state in React `useReducer`, no Zustand (owner approved 2026-11-22, TD-015 amended)
+- [ ] Photo upload: deferred to Phase 4, when a template first renders a photo
+- [x] 15 unit tests, 18 component tests and 12 browser tests (× 6 projects). Real-browser runs found and fixed:
+  - [x] focus lost after navigating to the editor (the loading heading was replaced; seen in WebKit);
+  - [x] Firefox axe crash on editor pages: not fixed, root cause not isolated; tracked as R11, manual NVDA + Firefox check required
 
 **Milestone 4:**
 
