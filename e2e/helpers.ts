@@ -45,3 +45,21 @@ export async function tabTo(page: Page, target: Locator, { max = 40, key = 'Tab'
  */
 export const WEBKIT_LINK_TAB_REASON =
   'WebKit skips links on Tab by default; covered in Chromium/Firefox and by manual Safari testing';
+
+/**
+ * Makes sure no notification is showing. The "Created" toast covers the bottom of phone-width screens for 8 s;
+ * twice (mobile WebKit) a tap right after creating a resume did nothing, consistent with the tap landing on the
+ * toast. The toast also closes by itself, so it is clicked only if still there.
+ */
+export async function dismissNotifications(page: Page) {
+  const dismiss = page
+    .getByRole('region', { name: /Notifications/ })
+    .getByRole('button', { name: 'Dismiss notification' });
+  for (let i = 0; i < 3 && (await dismiss.count()) > 0; i++) {
+    await dismiss
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => undefined);
+  }
+  await expect(dismiss).toHaveCount(0, { timeout: 15_000 });
+}

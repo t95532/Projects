@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StoreProvider } from '../../app/StoreProvider.tsx';
 import { toastQueue, ToastRegion } from '../../components/ui/Toast.tsx';
 import { openLocalStore, type LocalStore } from '../../repositories/local/store.ts';
@@ -19,10 +19,6 @@ let doc: ResumeDocument;
 
 const opener = () => openLocalStore({ name: dbName, channelName: channel, deps: { indexedDB: factory, IDBKeyRange } });
 const SAVE_WAIT = { timeout: 4000 };
-
-// These are full user journeys (dozens of simulated keystrokes, each re-rendering the editor in jsdom).
-// They take 1–5 s normally; the default 5 s budget is too tight on a busy machine. Not a retry.
-vi.setConfig({ testTimeout: 20_000 });
 
 async function otherTab() {
   const r = await opener();
@@ -313,7 +309,12 @@ describe('design', () => {
   it('changes template and page settings with undo, and saves them', async () => {
     renderEditor();
     const design = await screen.findByRole('region', { name: 'Design' });
-    await userEvent.click(within(design).getByRole('radio', { name: /Professional Two-Column/ }));
+    await userEvent.click(within(design).getByRole('button', { name: 'Choose a template…' }));
+    const gallery = await screen.findByRole('dialog', { name: 'Choose a template' });
+    expect(within(gallery).getAllByRole('radio')).toHaveLength(14);
+    await userEvent.click(within(gallery).getByRole('radio', { name: /Professional Two-Column/ }));
+    await userEvent.click(within(gallery).getByRole('button', { name: 'Done' }));
+    expect(within(design).getByText('Professional Two-Column')).toBeTruthy();
     await userEvent.selectOptions(within(design).getByRole('combobox', { name: 'Page size' }), 'Letter');
     await userEvent.selectOptions(within(design).getByRole('combobox', { name: 'Margins' }), 'narrow');
     await waitSaved();

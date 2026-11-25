@@ -1,15 +1,11 @@
 // The app opens IndexedDB on start; jsdom has none, so install an in-memory implementation.
 import 'fake-indexeddb/auto';
-import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes.tsx';
-
-// Lazy routes (library, editor) are compiled on first import in the test runner, which can take over
-// the default 1 s on a busy machine. This is a wait budget, not a retry: a missing heading still fails.
-configure({ asyncUtilTimeout: 5000 });
 
 // jsdom does not implement scrolling; real browsers do.
 beforeAll(() => vi.spyOn(window, 'scrollTo').mockImplementation(() => {}));

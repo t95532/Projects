@@ -23,6 +23,50 @@ function loadPdfJs(): Promise<PdfJs> {
   return pdfjsPromise;
 }
 
+/**
+ * First page of a PDF as a small picture (template gallery). Decorative: the surrounding label names the
+ * template, so the canvas is hidden from assistive technology.
+ */
+export function PdfThumbnail({ bytes, widthPx }: { bytes: Uint8Array; widthPx: number }) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    let cancelled = false;
+    const draw = async () => {
+      if (cancelled) return;
+      const pdfjs = await loadPdfJs();
+      const task = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, verbosity: 0 });
+      try {
+        const page = await (await task.promise).getPage(1);
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: (widthPx / base.width) * ratio });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        canvas.style.width = `${widthPx}px`;
+        canvas.style.height = `${Math.round(viewport.height / ratio)}px`;
+        canvas.className = 'block bg-white shadow ring-1 ring-line-subtle';
+        canvas.setAttribute('aria-hidden', 'true');
+        const ctx = canvas.getContext('2d');
+        if (!ctx || cancelled) return;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+        if (!cancelled) el.replaceChildren(canvas);
+      } finally {
+        await task.destroy();
+      }
+    };
+    drawQueue = drawQueue.then(draw).catch(() => {
+      /* a missing thumbnail is not an error the user needs to act on */
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bytes, widthPx]);
+  return <div ref={host} data-thumbnail />;
+}
+
 export type PdfPagesProps = {
   bytes: Uint8Array;
   /** 1 = fit the panel width. */

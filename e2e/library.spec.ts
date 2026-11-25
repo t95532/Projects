@@ -123,7 +123,8 @@ test('rename, duplicate and delete (with confirmation) persist', async ({ page }
 test('changes in one tab appear in another open tab without reloading', async ({ page, context }) => {
   const other = await context.newPage();
   await other.goto('/resumes');
-  await expect(other.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+  // A second browser tab can take a while to start on a busy machine.
+  await expect(other.getByRole('heading', { name: 'No resumes yet' })).toBeVisible({ timeout: 15_000 });
 
   await createResume(page, 'Made in tab A', { stayInEditor: true });
   await expect(titles(other)).toHaveText(['Made in tab A']);

@@ -278,3 +278,13 @@ Architecture decision log. Each entry records the context, decision, alternative
 - **Why pdf.js is necessary.** Browsers' built-in PDF viewers in an `<iframe>` are not consistent. iOS Safari shows only the first page inline, and page navigation, zoom and focus behaviour vary by browser. pdf.js gives the same faithful rendering of the real file everywhere.
 - **Accessibility.** Canvases are images, and pdfmake cannot tag PDFs (R8). The preview therefore has an **Outline (text)** view built from the same layout IR: real headings, paragraphs and lists.
 - **Security.** pdfmake runs with URL access denied (fonts are supplied by the app). Both workers are same-origin bundled files (`worker-src 'self'`). Fonts are fetched from the same origin (`connect-src 'self'`). pdf.js's compatibility with the production CSP is to be verified in Phase 9.
+
+### TD-023 Templates are themes of two builders; body text always uses Carlito
+
+- **Decision (Phase 4 M2, 2026-11-22).** Every template is a theme (fonts, sizes, alignment, heading style, rules, accent, sidebar) for one of two builders in `layout-engine/src/templates.ts`:
+  - `singleColumn`: one flow, no tables. All ATS-safe templates use it.
+  - `twoColumn`: main flow plus a sidebar (designed templates only).
+- **Result.** 14 templates: 3 ATS-safe (ATS Standard, ATS Classic, ATS Compact) and 11 designed. New templates need no renderer changes, and every template automatically runs the full document matrix (real PDF and DOCX, every fixture).
+- **Refactor safety.** The two original templates were snapshot-tested before the refactor; the theme-based builders reproduce their layouts exactly (`templates.snapshot.test.ts`).
+- **Body font.** The document matrix found that Caladea (serif) has no ₹ glyph, so "₹4.2 crore" lost its symbol in serif-body templates; pdfmake has no per-character font fallback. Body text therefore always uses Carlito/Calibri, and Caladea/Cambria is used for names and headings only. This is enforced by `templates.test.ts`.
+- **Readability.** `templates.test.ts` checks every text colour against its background (white, or the sidebar tint) at ≥ 4.5:1 with each template's default accent. A user-chosen accent can be lighter; a warning for that is a candidate for Phase 6 checks.

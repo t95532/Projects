@@ -5,13 +5,10 @@ import { useId } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import type { ChangeMeta } from './context.ts';
 import { NativeSelectField, type NativeOption } from './fields.tsx';
+import type { DocumentRenderer } from '../preview/renderClient.ts';
+import { TemplateGallery } from '../preview/TemplateGallery.tsx';
 
 type Change = (meta: ChangeMeta, fn: (d: ResumeDocument) => ResumeDocument) => void;
-
-const TEMPLATE_NOTES: Record<'ats' | 'professional', string> = {
-  ats: 'Single column with standard headings. The safest choice for online application systems.',
-  professional: 'Designed layout. Some application systems read multi-column layouts less reliably.',
-};
 
 const PAGE_SIZES: NativeOption[] = [
   { value: 'A4', label: 'A4 (most countries)' },
@@ -37,41 +34,40 @@ const DATE_FORMATS: NativeOption[] = [
 
 const pick = <T extends string>(list: readonly T[], v: string): T | undefined => list.find((x) => x === v);
 
-export function DesignPanel({ doc, change }: { doc: ResumeDocument; change: Change }) {
+export function DesignPanel({
+  doc,
+  change,
+  renderer,
+}: {
+  doc: ResumeDocument;
+  change: Change;
+  renderer: DocumentRenderer;
+}) {
   const ids = useId();
+  const current = TEMPLATES[doc.templateId];
   const s = doc.settings;
   const set = (label: string, patch: Partial<ResumeSettings>, key?: string) =>
     change(key ? { label, key } : { label }, (d) => ({ ...d, settings: { ...d.settings, ...patch } }));
 
   return (
     <div className="flex flex-col gap-5">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-semibold text-ink">Template</legend>
-        {Object.values(TEMPLATES).map((t) => {
-          const id = `${ids}-${t.id}`;
-          return (
-            <div key={t.id} className="flex items-start gap-3">
-              <input
-                type="radio"
-                id={id}
-                name={`${ids}-template`}
-                value={t.id}
-                checked={doc.templateId === t.id}
-                onChange={() => change({ label: `Use template ${t.name}` }, (d) => ({ ...d, templateId: t.id }))}
-                aria-describedby={`${id}-note`}
-                className="mt-3 size-5 shrink-0 accent-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              />
-              <label htmlFor={id} className="flex min-h-11 flex-col justify-center py-1">
-                <span className="font-medium text-ink">{t.name}</span>
-                <span id={`${id}-note`} className="text-sm text-ink-muted">
-                  {TEMPLATE_NOTES[t.category]}
-                </span>
-              </label>
-            </div>
-          );
-        })}
-      </fieldset>
-
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-semibold text-ink">Template</p>
+        <p className="text-ink">
+          <span className="font-medium">{current?.name ?? doc.templateId}</span>
+          {current ? (
+            <span className="ml-2 rounded-control bg-surface-sunken px-2 py-0.5 text-sm text-ink-muted">
+              {current.category === 'ats' ? 'ATS-safe' : 'Designed'}
+            </span>
+          ) : null}
+        </p>
+        {current ? <p className="text-sm text-ink-muted">{current.description}</p> : null}
+        <TemplateGallery
+          doc={doc}
+          renderer={renderer}
+          onChoose={(t) => change({ label: `Use template ${t.name}` }, (d) => ({ ...d, templateId: t.id }))}
+        />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <NativeSelectField
           id={`${ids}-size`}

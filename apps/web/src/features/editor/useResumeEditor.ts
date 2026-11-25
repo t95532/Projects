@@ -54,6 +54,22 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
   /** Conflict or deletion: no saving until the user decides. */
   const paused = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /**
+   * Edits are counted synchronously when they are dispatched; `docRef` only catches up after React renders.
+   * Any edit not yet reflected in `docRef` makes the editor dirty, so a change notification from another tab
+   * arriving in that gap can never be mistaken for "no local changes" (which would overwrite the edit).
+   */
+  const edits = useRef(0);
+  const editsInDoc = useRef(0);
+  /** True when this tab has nothing that is not in storage. */
+  const isClean = useCallback(
+    () =>
+      edits.current === editsInDoc.current &&
+      docRef.current === savedDoc.current &&
+      !inflight.current &&
+      !paused.current,
+    [],
+  );
   /** Latest `flush`, for the follow-up save it schedules for itself. */
   const flushRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const clearTimer = useCallback(() => {
@@ -117,6 +133,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
   // Schedule a save after each change.
   useEffect(() => {
     docRef.current = doc;
+    editsInDoc.current = edits.current;
     if (paused.current) return;
     if (doc === savedDoc.current) {
       if (!inflight.current) {
@@ -137,7 +154,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     };
     const onPageHide = () => void flush();
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (docRef.current === savedDoc.current && !inflight.current) return;
+      if (edits.current === editsInDoc.current && docRef.current === savedDoc.current && !inflight.current) return;
       void flush(); // no-op while paused (conflict / deleted): those changes are not saved yet
       // Ask the browser to confirm leaving: the save may not finish before the page unloads.
       e.preventDefault();
@@ -153,23 +170,38 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     };
   }, [flush]);
 
-  const reloadFromStorage = useCallback(async () => {
-    const fresh = await repo.get(initial.id);
-    if (!fresh) {
-      paused.current = true;
-      setStatus({ kind: 'deleted' });
-      return false;
-    }
-    clearTimer();
-    savedDoc.current = fresh;
-    docRef.current = fresh;
-    baseRevision.current = fresh.revision;
-    knownRevision.current = Math.max(knownRevision.current, fresh.revision);
-    paused.current = false;
-    dispatch({ type: 'reset', value: fresh });
-    setStatus({ kind: 'saved', at: fresh.updatedAt });
-    return true;
-  }, [repo, initial.id, clearTimer]);
+  /**
+   * Loads the stored version. `onlyIfClean`: for changes from other tabs. If the user edits while the stored
+   * version is being read, nothing is overwritten: autosave pauses and the conflict choice is shown instead.
+   */
+  const reloadFromStorage = useCallback(
+    async (opts: { onlyIfClean?: boolean } = {}) => {
+      const fresh = await repo.get(initial.id);
+      if (!fresh) {
+        paused.current = true;
+        setStatus({ kind: 'deleted' });
+        return false;
+      }
+      if (opts.onlyIfClean && !isClean()) {
+        paused.current = true;
+        clearTimer();
+        setStatus({ kind: 'conflict' });
+        return false;
+      }
+      clearTimer();
+      edits.current = 0;
+      editsInDoc.current = 0;
+      savedDoc.current = fresh;
+      docRef.current = fresh;
+      baseRevision.current = fresh.revision;
+      knownRevision.current = Math.max(knownRevision.current, fresh.revision);
+      paused.current = false;
+      dispatch({ type: 'reset', value: fresh });
+      setStatus({ kind: 'saved', at: fresh.updatedAt });
+      return true;
+    },
+    [repo, initial.id, clearTimer, isClean],
+  );
 
   // Changes from other tabs.
   useEffect(
@@ -183,9 +215,8 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
         }
         if (e.type === 'cleared') {
           // Many records changed (e.g. restore from a backup); revisions are not comparable across a restore.
-          const clean = docRef.current === savedDoc.current && !inflight.current && !paused.current;
-          if (clean) {
-            void reloadFromStorage().then((ok) => {
+          if (isClean()) {
+            void reloadFromStorage({ onlyIfClean: true }).then((ok) => {
               if (ok) setExternalUpdates((n) => n + 1);
             });
           } else {
@@ -204,9 +235,8 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
         }
         if (e.revision <= knownRevision.current) return; // our own save, or already known
         knownRevision.current = e.revision;
-        const clean = docRef.current === savedDoc.current && !inflight.current && !paused.current;
-        if (clean) {
-          void reloadFromStorage().then((ok) => {
+        if (isClean()) {
+          void reloadFromStorage({ onlyIfClean: true }).then((ok) => {
             if (ok) setExternalUpdates((n) => n + 1);
           });
         } else {
@@ -215,7 +245,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
           setStatus({ kind: 'conflict' });
         }
       }),
-    [repo, initial.id, reloadFromStorage, clearTimer],
+    [repo, initial.id, reloadFromStorage, clearTimer, isClean],
   );
 
   /** Conflict: overwrite the other tab's version with this one. */
@@ -232,13 +262,19 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     await flush();
   }, [repo, initial.id, flush]);
 
-  const change = useCallback(
-    (label: string, recipe: (d: ResumeDocument) => ResumeDocument, key?: string) =>
-      dispatch({ type: 'change', recipe, label, key, at: Date.now() }),
-    [],
-  );
-  const undo = useCallback(() => dispatch({ type: 'undo' }), []);
-  const redo = useCallback(() => dispatch({ type: 'redo' }), []);
+  const change = useCallback((label: string, recipe: (d: ResumeDocument) => ResumeDocument, key?: string) => {
+    edits.current++;
+    dispatch({ type: 'change', recipe, label, key, at: Date.now() });
+  }, []);
+  const undo = useCallback(() => {
+    edits.current++;
+    dispatch({ type: 'undo' });
+  }, []);
+  const redo = useCallback(() => {
+    edits.current++;
+    dispatch({ type: 'redo' });
+  }, []);
+  const loadTheirs = useCallback(() => reloadFromStorage(), [reloadFromStorage]);
 
   return {
     doc,
@@ -252,7 +288,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     flush,
     keepMine,
     /** Conflict: discard local changes and load the stored version. */
-    loadTheirs: reloadFromStorage,
+    loadTheirs,
     externalUpdates,
   };
 }

@@ -4,6 +4,24 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 4, milestone 2 — 14 templates and the template gallery (2026-11-22)
+
+**Added**
+
+- **12 new templates**, 14 in all:
+  - ATS-safe: ATS Standard, **ATS Classic**, **ATS Compact**.
+  - Designed: Professional Two-Column, **Modern**, **Executive**, **Minimal**, **Elegant**, **Corporate**, **Academic**, **Right Sidebar**, **Creative**, **Technical**, **Compact Two-Column**.
+- **Template gallery** ("Choose a template…" in Design): every template shown as a real preview of *your* resume, grouped into ATS-safe and Designed, with a one-line description of each. Your choice applies straight away and can be undone.
+
+**Fixed (found by the document tests before release)**
+
+- The rupee sign (₹) disappeared from PDFs in serif-body templates, because the serif font has no ₹ character. Body text now always uses the sans font, which has it; serif is used for names and headings.
+- **Two tabs: an edit could be silently overwritten.** If another tab saved the same resume in the instant between a keystroke and the editor's next render, or while the editor was loading that tab's version, the editor treated itself as unchanged and loaded the other version over the edit. Edits are now counted as they happen, and the editor re-checks before loading: any unsaved edit leads to the "Keep my version / Load the other version" choice, never a silent overwrite. Found by the browser tests (mobile WebKit); covered by new regression tests that fail on the old code.
+
+**Quality**
+
+- Every template is checked with real PDF and Word files for all test resumes: 715 checks for text completeness, margins, overlap, page breaks, links, fonts and Word structure. Every template's text colours are checked for contrast.
+
 ### Phase 4, milestone 1 — live preview and downloads (2026-11-22)
 
 **Added**

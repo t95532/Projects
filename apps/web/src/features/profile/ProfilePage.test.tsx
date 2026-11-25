@@ -4,15 +4,13 @@ import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { createMemoryRouter, RouterProvider, useParams } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StoreProvider } from '../../app/StoreProvider.tsx';
 import { toastQueue, ToastRegion } from '../../components/ui/Toast.tsx';
 import { openLocalStore, type LocalStore } from '../../repositories/local/store.ts';
 import { LibraryPage } from '../library/LibraryPage.tsx';
 import { docToProfile, newProfileDoc, profileToDoc } from './profileDocument.ts';
 import { ProfilePage } from './ProfilePage.tsx';
-
-vi.setConfig({ testTimeout: 20_000 }); // full user journeys in jsdom
 
 let seq = 0;
 let factory: IDBFactory;

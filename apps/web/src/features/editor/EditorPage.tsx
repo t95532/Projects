@@ -386,7 +386,7 @@ export function Editor({
                   title="Design"
                   description="Template, page size and style. The preview updates as you change them."
                 >
-                  <DesignPanel doc={doc} change={(m, fn) => change(m.label, fn, m.key)} />
+                  <DesignPanel doc={doc} renderer={renderer} change={(m, fn) => change(m.label, fn, m.key)} />
                 </Panel>
               )}
 

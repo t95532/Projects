@@ -51,7 +51,8 @@ function ExampleForm() {
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); // only reached when native validation passes
     setSaving(true);
-    await wait(600);
+    // Long enough for the pending state to be observed reliably, also by tests on a busy machine.
+    await wait(2000);
     setSaving(false);
     if (simulateFailure) {
       notify({ tone: 'danger', title: 'Could not save the example', description: 'This failure was simulated.' });

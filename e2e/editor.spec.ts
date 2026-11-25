@@ -34,8 +34,9 @@ async function newResume(page: Page, title = 'Data Analyst') {
   const created = page
     .getByRole('region', { name: /Notifications/ })
     .getByRole('button', { name: 'Dismiss notification' });
-  await created.click();
-  await expect(created).toHaveCount(0);
+  // It also closes by itself after 8 s, so it may already be gone on a slow run: click it only if present.
+  await created.click({ timeout: 2000 }).catch(() => undefined);
+  await expect(created).toHaveCount(0, { timeout: 15_000 });
   return page.url();
 }
 

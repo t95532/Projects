@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **4 — Template engine**: milestone 1 (live preview and downloads) complete |
-| Next | Phase 4, milestone 2: more templates and the template gallery |
+| Current phase | **4 — Template engine: complete** (live preview, downloads, 14 templates, gallery) |
+| Next | Phase 5 — Document generation (production): cancellable rendering, visual regression, export screen, DOCUMENT_GENERATION.md |
 
 **Working rules for every phase:**
 
@@ -228,7 +228,15 @@ Each is written alongside the code it documents.
 - [x] Design panel: template, page size, margins, text size, accent colour, date format (undoable, autosaved)
 - [x] 2 editor component tests and 5 browser tests (× 6 projects)
 
-**Milestone 2 (next):** more templates (ten professional, two or three ATS-safe) and a template gallery that previews with the user's own data.
+**Milestone 2, templates and gallery (done 2026-11-22):**
+
+- [x] 14 templates as themes of two builders (TD-023): 3 ATS-safe (ATS Standard, ATS Classic, ATS Compact) and 11 designed (Professional Two-Column, Modern, Executive, Minimal, Elegant, Corporate, Academic, Right Sidebar, Creative, Technical, Compact Two-Column)
+- [x] Every template passes the document matrix: 14 × 3 fixtures × real PDF and DOCX (715 checks)
+- [x] Template gallery with real thumbnails of the user's own resume, grouped ATS-safe / Designed; choosing applies immediately and can be undone
+- [x] Text-colour contrast and body-font (₹ coverage) guards for every template
+- [x] Per-template settings (Design panel, milestone 1)
+
+**Phase 4 status:** complete. Golden-image visual regression moves to Phase 5 as planned.
 
 **Phase 4 scope overall:**
 

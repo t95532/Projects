@@ -4,7 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoHorizontalOverflow } from './helpers.ts';
+import { dismissNotifications, expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
 
 // First preview of a session loads pdfmake, pdf.js and the fonts (several MB); with two browsers running in
 // parallel that alone can take 10–20 s on the 8 GB dev machine. 90 s budget per test, no retries.
@@ -20,6 +20,7 @@ async function newResume(page: Page, title = 'Preview test') {
   await dialog.getByRole('textbox', { name: /Resume name/ }).fill(title);
   await dialog.getByRole('button', { name: 'Create resume' }).click();
   await expect(page.getByRole('textbox', { name: /Full name/ })).toBeVisible();
+  await dismissNotifications(page);
 }
 
 async function fillBasics(page: Page) {
@@ -91,7 +92,13 @@ test.describe('wide screens: preview beside the editor', () => {
     await fillBasics(page);
     await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
     const design = page.getByRole('region', { name: 'Design' });
-    await design.getByText('Professional Two-Column', { exact: true }).click();
+    await design.getByRole('button', { name: 'Choose a template…' }).click();
+    const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+    // Thumbnails are real PDFs of this resume in each template.
+    await expect(gallery.locator('[data-thumbnail] canvas').first()).toBeVisible({ timeout: 60_000 });
+    await gallery.getByText('Professional Two-Column', { exact: true }).click();
+    await expect(gallery.getByRole('radio', { name: /Professional Two-Column/ })).toBeChecked();
+    await gallery.getByRole('button', { name: 'Done' }).click();
     await design.getByRole('combobox', { name: 'Page size' }).selectOption('Letter');
     await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
     const preview = page.getByRole('complementary', { name: 'Preview and download' });
@@ -101,23 +108,41 @@ test.describe('wide screens: preview beside the editor', () => {
     await expect(page.getByTestId('save-status')).toHaveText(/^Saved/, { timeout: 5000 });
     await page.reload();
     await expect(
-      page.getByRole('region', { name: 'Design' }).getByRole('radio', { name: /Professional Two-Column/ }),
-    ).toBeChecked();
+      page.getByRole('region', { name: 'Design' }).getByText('Professional Two-Column', { exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole('region', { name: 'Design' }).getByRole('combobox', { name: 'Page size' })).toHaveValue(
       'Letter',
     );
   });
 });
 
+test.describe('template gallery', () => {
+  test.use({ viewport: { width: 1366, height: 900 } });
+
+  test('lists every template with real thumbnails and has no axe violations', async ({ page, browserName }) => {
+    test.fixme(browserName === 'firefox', 'R11: Firefox content process crashes while axe-core runs on the editor');
+    await newResume(page);
+    await fillBasics(page);
+    await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
+    const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+    await expect(gallery.getByRole('radio')).toHaveCount(14);
+    await expect(gallery.getByRole('heading', { name: 'ATS-safe templates' })).toBeVisible();
+    await expect(gallery.locator('[data-thumbnail] canvas')).toHaveCount(14, { timeout: 80_000 });
+    await expectNoAxeViolations(page);
+  });
+});
+
 test.describe('small screens: preview in a dialog', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('opens full-screen, shows the PDF, and closes back to the editor', async ({ page }) => {
+  test('opens full-screen, shows the PDF, and closes back to the editor', async ({ page, hasTouch }) => {
     await newResume(page);
     await fillBasics(page);
     await expectNoHorizontalOverflow(page);
     const open = page.getByRole('button', { name: 'Show preview and download' });
-    await open.click();
+    // Phones are used with touch: tap where the device has touch (React Aria handles touch and mouse separately).
+    if (hasTouch) await open.tap();
+    else await open.click();
     const dialog = page.getByRole('dialog', { name: 'Preview and download' });
     await expect(dialog.getByTestId('preview-status')).toHaveText('1 page', { timeout: 30_000 });
     await expect(dialog.locator('[data-pdf-pages] canvas')).toHaveCount(1);
