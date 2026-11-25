@@ -481,7 +481,9 @@ function Toolbar({
 }) {
   return (
     <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 border-b border-line-subtle bg-canvas px-4 py-2 sm:-mx-6 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* The status text changes length as autosave runs ("Unsaved changes" / "Saved"). On small screens it gets
+          its own row, so the toolbar's height never changes and nothing below it jumps under the user's finger. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <SaveIndicator status={status} />
         <div className="flex flex-wrap gap-2">
           <Button

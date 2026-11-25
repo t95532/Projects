@@ -2,8 +2,17 @@
 import type { ResumeDocument } from '@applymate/resume-schema';
 import { isRenderReply, type RenderFormat } from './renderProtocol.ts';
 
+/** A request replaced by a newer one with the same key before it started (not an error to show). */
+export class RenderCancelledError extends Error {
+  constructor() {
+    super('Replaced by a newer request.');
+    this.name = 'RenderCancelledError';
+  }
+}
+
 export type DocumentRenderer = {
-  render(resume: ResumeDocument, format: RenderFormat): Promise<Uint8Array>;
+  /** `key`: requests with the same key supersede each other (see renderProtocol.enqueue). */
+  render(resume: ResumeDocument, format: RenderFormat, opts?: { key?: string }): Promise<Uint8Array>;
   dispose(): void;
 };
 
@@ -27,7 +36,7 @@ export function createWorkerRenderer(): DocumentRenderer {
       if (!p) return;
       pending.delete(r.id);
       if (r.ok) p.resolve(r.bytes);
-      else p.reject(new Error(r.message));
+      else p.reject(r.cancelled ? new RenderCancelledError() : new Error(r.message));
     });
     w.addEventListener('error', (e) => {
       failAll(e.message || 'The document renderer stopped unexpectedly.');
@@ -39,12 +48,13 @@ export function createWorkerRenderer(): DocumentRenderer {
   };
 
   return {
-    render(resume, format) {
+    render(resume, format, opts = {}) {
       const id = nextId++;
       return new Promise<Uint8Array>((resolve, reject) => {
         pending.set(id, { resolve, reject });
+        const message = opts.key === undefined ? { id, format, resume } : { id, format, resume, key: opts.key };
         // oxlint-disable-next-line unicorn/require-post-message-target-origin -- dedicated worker, not a window
-        getWorker().postMessage({ id, format, resume });
+        getWorker().postMessage(message);
       });
     },
     dispose() {

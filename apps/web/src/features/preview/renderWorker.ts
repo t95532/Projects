@@ -14,7 +14,7 @@ import carlitoBoldItalic from '@applymate/render-pdf/fonts/Carlito-BoldItalic.tt
 import carlitoItalic from '@applymate/render-pdf/fonts/Carlito-Italic.ttf?url';
 import carlitoRegular from '@applymate/render-pdf/fonts/Carlito-Regular.ttf?url';
 import type { RenderReply, RenderRequest } from './renderProtocol.ts';
-import { isRenderRequest } from './renderProtocol.ts';
+import { enqueue, isRenderRequest } from './renderProtocol.ts';
 
 /** Bundled, same-origin font files (SIL OFL 1.1, THIRD_PARTY_NOTICES.md). */
 const FONT_URLS: Record<string, string> = {
@@ -41,11 +41,28 @@ function reply(message: RenderReply, transfer: Transferable[] = []) {
   globalThis.postMessage(message, { transfer });
 }
 
+/** Waiting requests; one runs at a time, so a burst of edits never piles up concurrent renders. */
+const queue: RenderRequest[] = [];
+let running = false;
+
 globalThis.addEventListener('message', (e: MessageEvent<unknown>) => {
   const req: unknown = e.data;
   if (!isRenderRequest(req)) return;
-  void handle(req);
+  for (const old of enqueue(queue, req)) {
+    reply({ id: old.id, ok: false, cancelled: true, message: 'Replaced by a newer request.' });
+  }
+  void drain();
 });
+
+async function drain() {
+  if (running) return;
+  running = true;
+  try {
+    for (let req = queue.shift(); req; req = queue.shift()) await handle(req);
+  } finally {
+    running = false;
+  }
+}
 
 async function handle(req: RenderRequest) {
   try {

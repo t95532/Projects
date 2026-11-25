@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **4 — Template engine: complete** (live preview, downloads, 14 templates, gallery) |
-| Next | Phase 5 — Document generation (production): cancellable rendering, visual regression, export screen, DOCUMENT_GENERATION.md |
+| Current phase | **5 — Document generation: complete** except items needing CI or Microsoft Word |
+| Next | Phase 6 — ATS engine and job description analyzer |
 
 **Working rules for every phase:**
 
@@ -249,6 +249,18 @@ Each is written alongside the code it documents.
 - Per-template settings: font, scale, accent and margins
 
 ### Phase 5 — Document generation (production)
+
+**Done 2026-11-25:**
+
+- [x] Renderers in a Web Worker (Phase 4) and now **cancellable**: one request at a time; newer preview requests cancel older queued ones
+- [x] Matrix extended with the settings dimension: every template × smallest/largest text × A4/US Letter × narrow/wide margins (112 checks)
+- [x] Golden-image visual regression for the PDF (page 1 of every template; `pnpm test:golden` to update)
+- [x] Export (Phase 4: Download PDF/Word in the preview), file naming, measured performance
+- [x] DOCUMENT_GENERATION.md
+- [ ] DOCX visual regression via LibreOffice: CI only, not set up (needs a CI runner, R14)
+- [ ] Word verification: script exists; **blocked on this machine (R10), mandatory before release**
+
+**Planned scope:**
 
 - Both renderers made production-ready, in workers, cancellable
 - Full document test matrix: every template × every fixture × every font scale × both formats

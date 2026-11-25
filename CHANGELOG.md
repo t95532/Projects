@@ -4,6 +4,19 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 5 — production document generation (2026-11-25)
+
+**Changed**
+
+- **Phones: the page no longer jumps while autosave runs.** The editor toolbar could change height when the save status switched between "Unsaved changes" and "Saved", moving everything below it by about 28 px, so a tap could miss its target. The status now has its own row on small screens.
+- The preview no longer queues up work while you type: documents are created one at a time, and an older preview that has not started yet is dropped when a newer one is requested. Downloads are never dropped.
+
+**Quality**
+
+- Every template is now also tested at the smallest and largest text size, on A4 and US Letter, with narrow and wide margins (112 checks on real PDF and Word files).
+- Visual regression: the first page of every template is compared pixel by pixel with an approved reference image, so an unintended change to the look fails the build.
+- New: docs/DOCUMENT_GENERATION.md (pipeline, guarantees, measured performance, limitations).
+
 ### Phase 4, milestone 2 — 14 templates and the template gallery (2026-11-22)
 
 **Added**

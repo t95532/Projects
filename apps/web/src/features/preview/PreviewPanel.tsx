@@ -11,7 +11,7 @@ import { Spinner } from '../../components/ui/Spinner.tsx';
 import { notify } from '../../components/ui/Toast.tsx';
 import { downloadBlob } from '../../lib/download.ts';
 import { OutlineView } from './OutlineView.tsx';
-import { documentFileName, type DocumentRenderer } from './renderClient.ts';
+import { documentFileName, RenderCancelledError, type DocumentRenderer } from './renderClient.ts';
 
 const PdfPages = lazy(async () => ({ default: (await import('./PdfPages.tsx')).PdfPages }));
 
@@ -59,11 +59,12 @@ export function PreviewPanel({
   useEffect(() => {
     const seq = ++latest.current;
     const timer = setTimeout(() => {
-      renderer.render(doc, 'pdf').then(
+      renderer.render(doc, 'pdf', { key: 'preview' }).then(
         (bytes) => {
           if (seq === latest.current) setResult({ for: doc, bytes });
         },
         (e: unknown) => {
+          if (e instanceof RenderCancelledError) return; // a newer preview is on its way
           if (seq === latest.current) {
             setResult({ for: doc, error: e instanceof Error ? e.message : 'The preview could not be created.' });
           }

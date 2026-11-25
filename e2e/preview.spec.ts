@@ -135,6 +135,17 @@ test.describe('template gallery', () => {
 test.describe('small screens: preview in a dialog', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test('content does not jump while autosave runs (the status text changes length)', async ({ page }) => {
+    await newResume(page);
+    const button = page.getByRole('button', { name: 'Show preview and download' });
+    await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
+    await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
+    const before = (await button.boundingBox())?.y;
+    await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
+    const after = (await button.boundingBox())?.y;
+    expect(after).toBe(before);
+  });
+
   test('opens full-screen, shows the PDF, and closes back to the editor', async ({ page, hasTouch }) => {
     await newResume(page);
     await fillBasics(page);
