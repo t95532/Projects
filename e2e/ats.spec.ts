@@ -35,6 +35,28 @@ test('read-back test on the real PDF: text, order, headings and contact details'
   await expect(page.getByText(/ATS score\s*:?\s*\d/i)).toHaveCount(0);
 });
 
+test('platform notes: sourced facts and a check of the real PDF and DOCX files', async ({ page }) => {
+  await newResume(page);
+  const ats = page.getByRole('region', { name: 'ATS check' });
+  await ats.getByRole('button', { name: /Application system/ }).click();
+  await page.getByRole('option', { name: 'Greenhouse', exact: true }).click();
+  await expect(ats.getByText('Resumes larger than 2.5 MB cannot be parsed.')).toBeVisible();
+  await expect(ats.getByRole('link', { name: /Greenhouse Support: Supported formats/ })).toHaveAttribute(
+    'href',
+    'https://support.greenhouse.io/hc/en-us/articles/360052218132',
+  );
+  await ats.getByRole('button', { name: 'Check my files for Greenhouse' }).click();
+  const results = ats.getByRole('list', { name: 'File check for Greenhouse' });
+  await expect(results.getByText(/^OK:/)).toHaveCount(2, { timeout: 60_000 });
+  await expect(results.getByText(/PDF is accepted, and your file \(\d+ KB\) is under the 2.5 MB limit/)).toBeVisible();
+
+  // An unverified system shows no facts.
+  await ats.getByRole('button', { name: /Application system/ }).click();
+  await page.getByRole('option', { name: 'Workday (not verified)' }).click();
+  await expect(ats.getByText(/could not find Workday’s own documentation/)).toBeVisible();
+  await expect(ats.getByRole('button', { name: /Check my files/ })).toHaveCount(0);
+});
+
 test('a two-column template is flagged as a risk, with why and how to fix', async ({ page, browserName }) => {
   await newResume(page);
   await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();

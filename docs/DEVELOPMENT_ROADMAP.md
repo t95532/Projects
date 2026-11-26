@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-11-22 |
-| Current phase | **6 — ATS engine**: milestones 1 (ATS check) and 2 (Job match) complete |
-| Next | Phase 6, milestone 3: platform notes with cited sources |
+| Last updated | 2026-11-26 |
+| Current phase | **6 — ATS engine**: milestones 1 (ATS check), 2 (Job match) and 3 (platform notes) complete |
+| Next | Phase 6, milestone 4: import an existing PDF or DOCX resume |
 
 **Working rules for every phase:**
 
@@ -35,10 +35,10 @@
 | 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
 | 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
 | 2 | Project foundation | M | ✅ Done. Open items: R10 Word check, R11 Firefox/axe, R14 CI has not run (no remote) |
-| 3 | Resume engine | L | 🔄 Milestones 1–2 of 4 done |
-| 4 | Template engine | L | ⏳ |
-| 5 | Document generation (production) | XL | ⏳ |
-| 6 | ATS engine | L | ⏳ |
+| 3 | Resume engine | L | ✅ Done |
+| 4 | Template engine | L | ✅ Done |
+| 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
+| 6 | ATS engine | L | 🔄 Milestones 1–3 of 4 done |
 | 7 | AI integration (local-first) | L | ⏳ |
 | 8 | Quality assurance hardening | M | ⏳ |
 | 9 | Production readiness | S–M | ⏳ |
@@ -283,7 +283,13 @@ Each is written alongside the code it documents.
 - [x] Deterministic job description analyzer: curated skills list with alternative names, symbol-aware whole-term matching, importance from headings and inline cues, benefits sections ignored, experience requirements quoted as written
 - [x] "Job match" panel in the editor: found and missing skills with where the resume shows them, and "only if you have it" advice; the ad is never stored; no match percentage
 
-**Next:** milestone 3, platform notes with cited vendor sources (research log: docs/ATS_PLATFORM_SOURCES.md).
+**Milestone 3, platform notes (done 2026-11-26):**
+
+- [x] Notes for 9 application systems, only from the vendors' own documentation, with links and the date checked; 5 systems marked not verified with no facts
+- [x] File check: the real PDF and DOCX compared with each system's documented formats and size limit
+- [x] Tests tie every source to the research log (docs/ATS_PLATFORM_SOURCES.md)
+
+**Next:** milestone 4, importing an existing PDF or DOCX resume.
 
 **Planned scope:**
 

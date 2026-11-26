@@ -4,6 +4,16 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 6, milestone 3 — platform notes (2026-11-26)
+
+**Added**
+
+- **Where are you applying?** in the ATS check: pick an application system to see what its vendor documents about resume files, with links to the vendor's pages and the date they were checked.
+  - 9 systems have notes (Greenhouse, Lever, Workable, SAP SuccessFactors, Breezy HR, Recruitee, Zoho Recruit, Oracle Taleo, Ashby).
+  - 5 are marked "not verified" (iCIMS, Workday, SmartRecruiters, BambooHR, Teamtailor): no vendor documentation was found, so nothing is shown and nothing is guessed.
+  - **Check my files** creates your real PDF and DOCX and checks them against the system's documented formats and size limit.
+- docs/ATS_PLATFORM_SOURCES.md: the research log behind every note.
+
 ### Phase 6, milestone 2 — Job match (2026-11-26)
 
 **Added**

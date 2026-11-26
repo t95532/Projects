@@ -53,9 +53,18 @@ The user pastes a job ad into the editor's **Job match** panel. The ad stays in 
 - **Honesty:** missing skills come with "only add a skill you really have" advice. Nothing is added to the resume automatically, and there is no match percentage.
 - **Limitation, shown in the panel:** only skills on the list are recognised; the user should read the ad too.
 
-## 5. Planned (Phase 6, later milestones)
+## 5. Platform notes (`packages/ats-engine/src/platforms.ts`)
+
+In the ATS check, **Where are you applying?** lets the user pick an application system.
+
+- **Verified systems** (vendor's own documentation, read on 2026-11-26): Greenhouse, Lever, Workable, SAP SuccessFactors, Breezy HR, Recruitee, Zoho Recruit, Oracle Taleo, Ashby. Each note shows the facts as the vendor states them and links to the source pages. The research log, with what each page says, is [ATS_PLATFORM_SOURCES.md](ATS_PLATFORM_SOURCES.md).
+- **Not verified:** iCIMS, Workday, SmartRecruiters, BambooHR, Teamtailor. No vendor documentation was found, so ApplyMate shows no facts for them and says so. Third-party blogs are not used.
+- **File check:** creates the real PDF and DOCX and compares each with the system's documented formats and size limit (for example Greenhouse cannot parse resumes over 2.5 MB; Workable's resume limit is 5 MB). Where the vendor documents nothing, the result is "Unknown", never a guess.
+- **Kept honest by tests:** every source URL in `platforms.ts` must also be in the research log, and an unverified system must have no facts, formats or limits.
+- **Limits:** employers can change their own settings, and vendor pages change; each note shows the date it was checked. Notes should be re-checked before each release.
+
+## 6. Planned (Phase 6, later milestones)
 
 | Milestone | Scope |
 |---|---|
-| 3 | Platform profiles: notes per ATS vendor **only with cited sources and "last verified" dates**; anything not verifiable from a real source is marked unverified, not guessed |
 | 4 | Import of an existing PDF or DOCX resume (uses the same extraction code) |

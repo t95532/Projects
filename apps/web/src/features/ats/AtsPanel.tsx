@@ -10,6 +10,7 @@ import type { ResumeDocument } from '@applymate/resume-schema';
 import { useId, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import type { DocumentRenderer } from '../preview/renderClient.ts';
+import { PlatformNotes } from './PlatformNotes.tsx';
 
 const STATUS_LABEL: Record<AtsCheck['status'], string> = { risk: 'Risk', advice: 'Suggestion', pass: 'OK' };
 const STATUS_STYLE: Record<AtsCheck['status'], string> = {
@@ -141,6 +142,8 @@ export function AtsPanel({ doc, renderer }: { doc: ResumeDocument; renderer: Doc
           </ul>
         ) : null}
       </section>
+
+      <PlatformNotes doc={doc} renderer={renderer} />
     </div>
   );
 }
