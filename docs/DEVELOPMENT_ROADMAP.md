@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **5 — Document generation: complete** except items needing CI or Microsoft Word |
-| Next | Phase 6 — ATS engine and job description analyzer |
+| Current phase | **6 — ATS engine**: milestone 1 (ATS check) complete |
+| Next | Phase 6, milestone 2: job description analyzer |
 
 **Working rules for every phase:**
 
@@ -270,6 +270,17 @@ Each is written alongside the code it documents.
 - DOCUMENT_GENERATION.md
 
 ### Phase 6 — ATS engine
+
+**Milestone 1, ATS check (done 2026-11-26):**
+
+- [x] `packages/ats-engine`: formatting checks with why and how to fix (layout, contact details, core sections, headings, dates, emoji); no overall score
+- [x] Read-back test on the real PDF in the browser: text recovered, reading order, headings, contact details
+- [x] Verified on real files for every template × fixture (42), plus a damaged-text test that proves problems are reported
+- [x] "ATS check" panel in the editor; ATS_COMPATIBILITY.md
+
+**Next:** milestone 2, the job description analyzer.
+
+**Planned scope:**
 
 - Formatting rules on the IR, each with why and how-to-fix
 - Extraction round-trip on real exported files, measuring extraction quality

@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@applymate/ats-engine": "workspace:*",
     "@applymate/layout-engine": "workspace:*",
     "@applymate/render-docx": "workspace:*",
     "@applymate/render-pdf": "workspace:*",

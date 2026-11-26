@@ -34,6 +34,7 @@ import { PreviewPanel } from '../preview/PreviewPanel.tsx';
 import { createWorkerRenderer } from '../preview/renderClient.ts';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 import { DesignPanel } from './DesignPanel.tsx';
+import { AtsPanel } from '../ats/AtsPanel.tsx';
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SECTIONS_MAX = 30;
@@ -387,6 +388,15 @@ export function Editor({
                   description="Template, page size and style. The preview updates as you change them."
                 >
                   <DesignPanel doc={doc} renderer={renderer} change={(m, fn) => change(m.label, fn, m.key)} />
+                </Panel>
+              )}
+
+              {isProfile ? null : (
+                <Panel
+                  title="ATS check"
+                  description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
+                >
+                  <AtsPanel doc={doc} renderer={renderer} />
                 </Panel>
               )}
 

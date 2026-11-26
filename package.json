@@ -23,6 +23,7 @@
     "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
   },
   "devDependencies": {
+    "@applymate/ats-engine": "workspace:*",
     "@applymate/layout-engine": "workspace:*",
     "@applymate/render-docx": "workspace:*",
     "@applymate/render-pdf": "workspace:*",

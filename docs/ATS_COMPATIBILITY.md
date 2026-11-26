@@ -1,0 +1,51 @@
+# ApplyMate AI — ATS Compatibility
+
+| | |
+|---|---|
+| Last updated | 2026-11-26 (Phase 6, milestone 1) |
+| Related | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) TD-012 · [DOCUMENT_GENERATION.md](DOCUMENT_GENERATION.md) |
+
+## 1. Principles
+
+- **No invented score.** Applicant tracking systems (ATS) are built by many vendors, configured by each employer, and their parsers are not published. A single "ATS score" would claim a precision nobody has, so ApplyMate never shows one.
+- **Explained, specific checks.** Every check says *why* it matters and *how to fix* it, and points at the content involved.
+- **Measured on the real file.** The read-back test creates the actual PDF the user would upload, extracts its text the way a parser does, and reports what came back.
+- **No invented content.** Checks only look at what the user wrote; nothing is added to the resume.
+
+## 2. Formatting checks (`packages/ats-engine/src/rules.ts`)
+
+| Check | Risk / suggestion when | Why |
+|---|---|---|
+| Layout | The template has two columns (risk) | Parsers that read line by line across the page can mix the side column into the main text. |
+| Name | Missing (risk) | The name is used to create the candidate record. |
+| Email | Missing (risk) | Used to identify and contact the candidate. |
+| Phone | Missing (suggestion) | Expected by many forms; some systems fill it in from the resume. |
+| Core sections | No experience or projects, education or skills (suggestion) | Recruiters search by skill; only skills that are written on the resume can be found. |
+| Section headings | Heading not among familiar ones, or a custom section (suggestion) | Parsers recognise sections by familiar headings (list in `RECOGNISED_HEADINGS`). |
+| Dates | A job or qualification without a start date (suggestion) | Systems calculate years of experience from dates. |
+| Emoji and pictographs | Present in visible content (suggestion) | They can come out as boxes or question marks. |
+
+Hidden sections are never checked. Checks describe widely documented parsing behaviour, phrased as risks rather than certainties.
+
+## 3. Read-back test (`packages/ats-engine/src/extraction.ts`)
+
+The PDF is generated in the browser (the same file as Download PDF), its text is extracted with pdf.js in **content order**, and four separate measures are reported:
+
+| Measure | What is compared |
+|---|---|
+| Text recovered | Every expected line (from the same layout the PDF was made from) is found in the extracted text. |
+| Reading order | Lines appear in the order written. Each line is searched for after the previous match, so text that legitimately repeats does not cause false alarms. |
+| Section headings readable | Every section heading can be read as text. |
+| Contact details readable | Email and phone are found exactly as written. |
+
+**Verified on real files:** every template × every test resume (42 combinations, `tests/documents/ats-extraction.test.ts`) recovers all text, keeps the order, and has readable headings and contact details. A deliberately damaged text proves that missing lines, reordering and a lost email are reported.
+
+**Limitation:** content order is how many parsers read a PDF, but some read by position on the page. With those, two-column layouts can still be mixed up even though our PDFs keep the main column first. That is why two-column templates remain flagged as a risk.
+
+## 4. Planned (Phase 6, later milestones)
+
+| Milestone | Scope |
+|---|---|
+| 2 | Job description analyzer, deterministic: section detection, a skills list with synonyms, and a gap report ("in the job ad, not in your resume") |
+| 3 | Platform profiles: notes per ATS vendor **only with cited sources and "last verified" dates**; anything not verifiable from a real source is marked unverified, not guessed |
+| 4 | Import of an existing PDF or DOCX resume (uses the same extraction code) |

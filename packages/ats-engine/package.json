@@ -1,0 +1,13 @@
+{
+  "name": "@applymate/ats-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@applymate/layout-engine": "workspace:*",
+    "@applymate/resume-schema": "workspace:*"
+  }
+}

@@ -54,7 +54,7 @@ const sectionHeadings = () =>
   screen
     .getAllByRole('heading', { level: 2 })
     .map((h) => h.textContent?.replace('Hidden', '').trim())
-    .filter((t) => !['About this resume', 'Design', 'Personal details'].includes(t ?? ''));
+    .filter((t) => !['About this resume', 'Design', 'ATS check', 'Personal details'].includes(t ?? ''));
 
 async function axeViolations(container: Element) {
   const r = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
@@ -331,6 +331,19 @@ describe('design', () => {
   it('offers the preview in a dialog on narrow screens (no worker is started until it opens)', async () => {
     renderEditor();
     expect(await screen.findByRole('button', { name: 'Show preview and download' })).toBeTruthy();
+  });
+});
+
+describe('ATS check', () => {
+  it('explains formatting risks for a new resume and updates as the resume is filled in', async () => {
+    renderEditor();
+    const ats = await screen.findByRole('region', { name: 'ATS check' });
+    expect(within(ats).getByText(/no overall score/)).toBeTruthy();
+    expect(within(ats).getByText('Name missing')).toBeTruthy();
+    expect(within(ats).getAllByText(/^How to fix:/).length).toBeGreaterThan(0);
+    await userEvent.type(screen.getByRole('textbox', { name: /Full name/ }), 'Asha Rao');
+    expect(within(ats).getByText('Name present')).toBeTruthy();
+    expect(within(ats).queryByText('Name missing')).toBeNull();
   });
 });
 

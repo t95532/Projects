@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@applymate/ats-engine':
+        specifier: workspace:*
+        version: link:packages/ats-engine
       '@applymate/layout-engine':
         specifier: workspace:*
         version: link:packages/layout-engine
@@ -59,6 +62,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@applymate/ats-engine':
+        specifier: workspace:*
+        version: link:../../packages/ats-engine
       '@applymate/layout-engine':
         specifier: workspace:*
         version: link:../../packages/layout-engine
@@ -129,6 +135,15 @@ importers:
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.6)(jiti@2.7.0)
+
+  packages/ats-engine:
+    dependencies:
+      '@applymate/layout-engine':
+        specifier: workspace:*
+        version: link:../layout-engine
+      '@applymate/resume-schema':
+        specifier: workspace:*
+        version: link:../resume-schema
 
   packages/layout-engine:
     dependencies:

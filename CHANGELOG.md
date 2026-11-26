@@ -4,6 +4,16 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 6, milestone 1 — ATS check (2026-11-26)
+
+**Added**
+
+- **ATS check** panel in the editor:
+  - **Formatting checks**, each with why it matters and how to fix it: two-column layouts, missing name, email or phone, missing core sections, unusual section headings, undated jobs or qualifications, and emoji.
+  - **Read-back test** ("Check now"): creates your real PDF, reads its text the way an applicant tracking system would, and reports separately whether all text was recovered, whether the order was kept, and whether headings and contact details are readable.
+  - **No overall "ATS score"**: systems differ and vendors don't publish their parsers, so a single number would be invented.
+- docs/ATS_COMPATIBILITY.md.
+
 ### Phase 5 — production document generation (2026-11-25)
 
 **Changed**
