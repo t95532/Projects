@@ -63,8 +63,20 @@ In the ATS check, **Where are you applying?** lets the user pick an application 
 - **Kept honest by tests:** every source URL in `platforms.ts` must also be in the research log, and an unverified system must have no facts, formats or limits.
 - **Limits:** employers can change their own settings, and vendor pages change; each note shows the date it was checked. Notes should be re-checked before each release.
 
-## 6. Planned (Phase 6, later milestones)
+## 6. Importing an existing resume (`packages/ats-engine/src/importResume.ts`, `importSources.ts`)
+
+**Import a resume…** on the My resumes page reads a PDF or Word (.docx) file on this device and creates a draft resume after the user reviews what was found. Nothing is uploaded, and nothing is saved until the user chooses **Create resume from import**.
+
+- **Reading the file:** PDF text comes from pdf.js and is rebuilt into lines in content order; a date pushed to the right edge stays a separate piece. Word files are opened with the browser's own decompression (no extra library); paragraph styles, including custom styles based on Word headings, give font sizes and headings. The format is detected from the file's first bytes, not its name. Limits: 10 MB, 10 PDF pages. Old `.doc` files, scanned PDFs (images of text) and password-protected PDFs are refused with an explanation.
+- **Understanding it:** the name is the largest text near the top (or the Word "Title"); contact details are read from the lines before the first heading or from a "Contact" section; headings are recognised by name (about 80 common variants) or by being larger or in capitals; entries are split by dates and bullet points; wrapped bullets and wrapped lists are joined back; on a new page, text without a heading goes back to the section in the same column (two-column layouts).
+- **Honesty:** every text comes from the file and is marked `imported`. Text that cannot be placed is kept in an **Imported text to review** section, never dropped. The review dialog lists what was found and what to check (for example "Check each job title and employer: resumes order them differently, so they may be swapped").
+- **Verified on real files:** every template × the two main test resumes is rendered to a real PDF and a real DOCX and imported back: name, email, phone, job titles, employers, dates, bullet counts, education and every skill must come back exactly (56 combinations). For all three test resumes, including the edge cases, every visible text must be found somewhere in the import (14 templates × PDF and DOCX). Hand-written layouts in other common styles (title and employer on one line, "-" bullets, Word heading styles) are covered by unit tests.
+- **Limits:** resumes from other tools vary widely. Structure is inferred from common layouts, so job titles, employers and dates must be checked. Bold text, links inside sentences and photos are not imported.
+
+## 7. Planned (Phase 6)
+
+All Phase 6 milestones are complete.
 
 | Milestone | Scope |
 |---|---|
-| 4 | Import of an existing PDF or DOCX resume (uses the same extraction code) |
+| (done) 4 | Import of an existing PDF or DOCX resume (uses the same extraction code) |

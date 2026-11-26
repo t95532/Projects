@@ -1,13 +1,28 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = Boolean(process.env['CI']);
+/**
+ * Firefox is DEFERRED from the regular runs by owner decision (2026-11-26): its browser crashes/freezes during
+ * axe scans (R11, R16) must not block development or commits. Its tests are kept and run on request with
+ * `pnpm test:e2e:firefox`; all of them must pass before release (docs/TESTING_STRATEGY.md section 5).
+ */
+const FIREFOX = process.env['E2E_FIREFOX'] === '1' || process.argv.some((a) => a.includes('desktop-firefox'));
+/** Microsoft Edge (Chromium engine, the installed browser) where it exists: Windows dev machines, not CI. */
+const EDGE =
+  !CI &&
+  process.platform === 'win32' &&
+  [
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  ].some((p) => existsSync(p));
 const PORT = 4173;
 
 /**
  * Browser tests run against a real production-style build (`vite build --mode e2e`, which only adds the
  * /design-system showcase) served by `vite preview`.
  *
- * Engines: Chromium, Firefox, WebKit (Safari's engine). Emulated mobile/tablet viewports are not a
+ * Engines: Chromium (and installed Microsoft Edge), WebKit (Safari's engine); Firefox on request (see above). Emulated mobile/tablet viewports are not a
  * substitute for testing on physical devices — see docs/TESTING_STRATEGY.md.
  */
 export default defineConfig({
@@ -34,7 +49,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] } },
+    ...(FIREFOX ? [{ name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] } }] : []),
+    ...(EDGE ? [{ name: 'desktop-edge', use: { ...devices['Desktop Edge'], channel: 'msedge' } }] : []),
     // Playwright's WebKit on Windows runs long journeys up to ~7x slower than Chromium on this hardware:
     // a 90 s budget per test (not a retry; every assertion still runs). See TESTING_STRATEGY.md §5.
     { name: 'desktop-webkit', timeout: 90_000, use: { ...devices['Desktop Safari'] } },

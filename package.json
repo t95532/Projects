@@ -19,6 +19,7 @@
     "test:golden": "node scripts/update-golden.mjs",
     "test:docs": "vitest run --project documents",
     "test:e2e": "playwright test",
+    "test:e2e:firefox": "playwright test --project=desktop-firefox",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
   },

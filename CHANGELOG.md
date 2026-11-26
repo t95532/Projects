@@ -4,6 +4,18 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 6, milestone 4 — import an existing resume (2026-11-26)
+
+**Added**
+
+- **Import a resume…** on My resumes: choose a PDF or Word (.docx) file. It is read on this device; you review what was found (name, email, phone, sections and entries, and a list of things to check) before anything is saved, then edit the new resume.
+  - Job titles, employers, dates, bullet points, education, skills and languages are recognised from common layouts, including two-column ones.
+  - Text that can't be placed is kept in an "Imported text to review" section, never dropped.
+  - Old .doc files, scanned PDFs and files over 10 MB are refused with an explanation.
+- docs/PRODUCT_OVERVIEW.md: a shareable overview of the product, its phases, design and change log, updated after every milestone.
+
+**Phase 6 (ATS engine) is complete.**
+
 ### Phase 6, milestone 3 — platform notes (2026-11-26)
 
 **Added**

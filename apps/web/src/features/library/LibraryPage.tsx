@@ -1,4 +1,5 @@
-import { createResume, createResumeFromProfile, type Profile } from '@applymate/resume-schema';
+import { createResume, createResumeFromProfile, type Profile, type ResumeDocument } from '@applymate/resume-schema';
+import { ImportResume } from '../import/ImportResume.tsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { requestPersistenceOnce, useStoreState } from '../../app/StoreProvider.tsx';
@@ -112,7 +113,23 @@ function Library({ store }: { store: LocalStore }) {
     );
   };
 
-  const createButton = <Button onPress={() => setDialog({ kind: 'create' })}>Create resume</Button>;
+  const createFromImport = async (doc: ResumeDocument) => {
+    await store.resumes.create(doc);
+    notify({
+      tone: 'success',
+      title: `Imported “${doc.title}”`,
+      description: 'Check each section: job titles, employers and dates may need fixing.',
+    });
+    void requestPersistenceOnce(store);
+    void navigate(`/resumes/${doc.id}`);
+  };
+
+  const createButton = (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button onPress={() => setDialog({ kind: 'create' })}>Create resume</Button>
+      <ImportResume onCreate={createFromImport} />
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-6">

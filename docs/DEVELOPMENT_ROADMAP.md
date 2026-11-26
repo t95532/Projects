@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-26 |
-| Current phase | **6 — ATS engine**: milestones 1 (ATS check), 2 (Job match) and 3 (platform notes) complete |
-| Next | Phase 6, milestone 4: import an existing PDF or DOCX resume |
+| Current phase | **6 — ATS engine: complete** (ATS check, Job match, platform notes, import) |
+| Next | Phase 7: AI integration (local-first) |
 
 **Working rules for every phase:**
 
@@ -38,7 +38,7 @@
 | 3 | Resume engine | L | ✅ Done |
 | 4 | Template engine | L | ✅ Done |
 | 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
-| 6 | ATS engine | L | 🔄 Milestones 1–3 of 4 done |
+| 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏳ |
 | 8 | Quality assurance hardening | M | ⏳ |
 | 9 | Production readiness | S–M | ⏳ |
@@ -289,7 +289,14 @@ Each is written alongside the code it documents.
 - [x] File check: the real PDF and DOCX compared with each system's documented formats and size limit
 - [x] Tests tie every source to the research log (docs/ATS_PLATFORM_SOURCES.md)
 
-**Next:** milestone 4, importing an existing PDF or DOCX resume.
+**Milestone 4, import an existing resume (done 2026-11-26):**
+
+- [x] Read PDF (pdf.js) and DOCX (browser decompression, styles resolved) on the device; format detected from the file's bytes; size and page limits; clear refusals for .doc, scanned and damaged files
+- [x] Deterministic importer: name, contact details, sections, entries, dates, bullets, skills, languages; text that cannot be placed is kept for review, never dropped
+- [x] Review dialog before anything is saved; imported text marked `imported`
+- [x] Round-trip on real files for every template (PDF and DOCX), plus unit tests for other common layouts
+
+**Phase 6 is complete. Next:** Phase 7, AI integration (local-first).
 
 **Planned scope:**
 
@@ -332,11 +339,13 @@ Each is written alongside the code it documents.
 - Optional, consent-based error reporting with user values scrubbed
 - Release documentation, a backup and recovery guide for users, and the CHANGELOG
 - Pre-launch items for the owner: domain, privacy policy, terms of service, monetization model
+- **Firefox pass (R16):** Firefox testing was deferred during development; before release the full Firefox run (`pnpm test:e2e:firefox`) must pass, the freezes and R11 must be resolved or verified manually, and the deferral removed
 
 ## Decision log for scope changes
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-11-26 | Firefox testing deferred until the product is complete (R16): removed from the regular run and commit gate, tests kept, required before release; Microsoft Edge added to the regular run | Yes (owner request) |
 | 2026-11-21 | Authentication screen deferred, because v1 is local-first | Yes |
 | 2026-11-21 | AI strategy changed to local and open-weight first; paid APIs optional | Yes |
 | 2026-11-21 | Phase 1.5 redefined as environment and docs; export spike moved to 1.6 | Yes ("spike, then app") |

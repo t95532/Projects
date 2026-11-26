@@ -70,6 +70,9 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Firefox is deferred by owner decision (2026-11-26): it still runs and reports, but cannot fail the
+    # workflow until the pre-release Firefox pass (docs/TESTING_STRATEGY.md section 5, R11/R15).
+    continue-on-error: ${{ matrix.engine == 'firefox' }}
     strategy:
       fail-fast: false
       matrix:
