@@ -35,6 +35,7 @@ import { createWorkerRenderer } from '../preview/renderClient.ts';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 import { DesignPanel } from './DesignPanel.tsx';
 import { AtsPanel } from '../ats/AtsPanel.tsx';
+import { JobMatchPanel } from '../ats/JobMatchPanel.tsx';
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SECTIONS_MAX = 30;
@@ -391,15 +392,6 @@ export function Editor({
                 </Panel>
               )}
 
-              {isProfile ? null : (
-                <Panel
-                  title="ATS check"
-                  description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
-                >
-                  <AtsPanel doc={doc} renderer={renderer} />
-                </Panel>
-              )}
-
               <Panel title="Personal details">
                 <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} />
               </Panel>
@@ -434,6 +426,25 @@ export function Editor({
                   <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
                 )}
               </div>
+
+              {/* Review tools come after the content: build the resume first, then check it. */}
+              {isProfile ? null : (
+                <Panel
+                  title="ATS check"
+                  description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
+                >
+                  <AtsPanel doc={doc} renderer={renderer} />
+                </Panel>
+              )}
+
+              {isProfile ? null : (
+                <Panel
+                  title="Job match"
+                  description="Paste a job ad to see which of its skills your resume shows. Nothing is added for you."
+                >
+                  <JobMatchPanel doc={doc} />
+                </Panel>
+              )}
             </div>
             {!isProfile && wide ? (
               <aside aria-label="Preview and download" className="min-w-0">

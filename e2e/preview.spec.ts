@@ -130,6 +130,19 @@ test.describe('template gallery', () => {
     await expect(gallery.locator('[data-thumbnail] canvas')).toHaveCount(14, { timeout: 80_000 });
     await expectNoAxeViolations(page);
   });
+
+  test('a brand-new resume shows sample content in the thumbnails; only the template is applied', async ({ page }) => {
+    await newResume(page);
+    await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
+    const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+    await expect(gallery.getByRole('checkbox', { name: 'Show previews with sample content' })).toBeChecked();
+    await expect(gallery.getByText(/invented example person/)).toBeVisible();
+    await expect(gallery.locator('[data-thumbnail] canvas').first()).toBeVisible({ timeout: 60_000 });
+    await gallery.getByText('Modern', { exact: true }).click();
+    await gallery.getByRole('button', { name: 'Done' }).click();
+    // The sample is never copied into the resume.
+    await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('');
+  });
 });
 
 test.describe('small screens: preview in a dialog', () => {

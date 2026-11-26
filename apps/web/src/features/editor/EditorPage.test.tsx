@@ -54,7 +54,7 @@ const sectionHeadings = () =>
   screen
     .getAllByRole('heading', { level: 2 })
     .map((h) => h.textContent?.replace('Hidden', '').trim())
-    .filter((t) => !['About this resume', 'Design', 'ATS check', 'Personal details'].includes(t ?? ''));
+    .filter((t) => !['About this resume', 'Design', 'ATS check', 'Job match', 'Personal details'].includes(t ?? ''));
 
 async function axeViolations(container: Element) {
   const r = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
@@ -344,6 +344,15 @@ describe('ATS check', () => {
     await userEvent.type(screen.getByRole('textbox', { name: /Full name/ }), 'Asha Rao');
     expect(within(ats).getByText('Name present')).toBeTruthy();
     expect(within(ats).queryByText('Name missing')).toBeNull();
+  });
+
+  it('ATS check and Job match come after the resume content (build first, then check)', async () => {
+    renderEditor();
+    const ats = await screen.findByRole('region', { name: 'ATS check' });
+    const job = screen.getByRole('region', { name: 'Job match' });
+    const addSection = screen.getByRole('button', { name: 'Add section' });
+    expect(addSection.compareDocumentPosition(ats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ats.compareDocumentPosition(job) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

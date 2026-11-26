@@ -4,6 +4,20 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 6, milestone 2 — Job match (2026-11-26)
+
+**Added**
+
+- **Job match** panel in the editor: paste a job ad to see which of its skills your resume shows (and in which sections) and which are missing, whether the ad lists each as required or nice to have, and any years of experience it asks for.
+  - The ad stays on this device and is not saved.
+  - Missing skills come with honest advice: add one only if you really have it. Nothing is added to your resume for you, and there is no match percentage.
+  - Recognises a fixed list of common skills and their alternative names (k8s, Golang, JS…); the panel says so.
+
+**Changed**
+
+- **Template gallery on a new resume:** previews were blank because there was nothing to show yet. When a resume is still empty, the thumbnails now show sample content (an invented person), with a clear note and a "Show previews with sample content" switch. Only the template is applied; the sample text never goes into your resume.
+- **ATS check and Job match moved to the bottom of the editor**, after the resume sections: build the resume first, then check it.
+
 ### Phase 6, milestone 1 — ATS check (2026-11-26)
 
 **Added**

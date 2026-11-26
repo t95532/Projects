@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-22 |
-| Current phase | **6 — ATS engine**: milestone 1 (ATS check) complete |
-| Next | Phase 6, milestone 2: job description analyzer |
+| Current phase | **6 — ATS engine**: milestones 1 (ATS check) and 2 (Job match) complete |
+| Next | Phase 6, milestone 3: platform notes with cited sources |
 
 **Working rules for every phase:**
 
@@ -278,7 +278,12 @@ Each is written alongside the code it documents.
 - [x] Verified on real files for every template × fixture (42), plus a damaged-text test that proves problems are reported
 - [x] "ATS check" panel in the editor; ATS_COMPATIBILITY.md
 
-**Next:** milestone 2, the job description analyzer.
+**Milestone 2, Job match (done 2026-11-26):**
+
+- [x] Deterministic job description analyzer: curated skills list with alternative names, symbol-aware whole-term matching, importance from headings and inline cues, benefits sections ignored, experience requirements quoted as written
+- [x] "Job match" panel in the editor: found and missing skills with where the resume shows them, and "only if you have it" advice; the ad is never stored; no match percentage
+
+**Next:** milestone 3, platform notes with cited vendor sources (research log: docs/ATS_PLATFORM_SOURCES.md).
 
 **Planned scope:**
 

@@ -42,10 +42,20 @@ The PDF is generated in the browser (the same file as Download PDF), its text is
 
 **Limitation:** content order is how many parsers read a PDF, but some read by position on the page. With those, two-column layouts can still be mixed up even though our PDFs keep the main column first. That is why two-column templates remain flagged as a risk.
 
-## 4. Planned (Phase 6, later milestones)
+## 4. Job match (`packages/ats-engine/src/jobDescription.ts`)
+
+The user pastes a job ad into the editor's **Job match** panel. The ad stays in memory on this device and is never saved.
+
+- **Skills:** a curated list (`skills.ts`) with alternative names (k8s → Kubernetes, Golang → Go). Matching is whole-term and symbol-aware (C++, C#, .NET, Node.js). Short names and names that are also ordinary words (Swift, Spring, Express, Spark…) match only with their capitalisation, and "Go" only as Golang / Go language.
+- **Importance:** from the ad's headings ("Requirements" → required; "Nice to have" → preferred) and inline cues ("is a plus", "must"). Benefits, perks, compensation and how-to-apply sections are ignored. A line that names a skill is never treated as a heading.
+- **Where in the resume:** for each skill, the sections that show it (skills, experience, projects, headline…).
+- **Experience asked for:** phrases like "3+ years of experience", quoted as written.
+- **Honesty:** missing skills come with "only add a skill you really have" advice. Nothing is added to the resume automatically, and there is no match percentage.
+- **Limitation, shown in the panel:** only skills on the list are recognised; the user should read the ad too.
+
+## 5. Planned (Phase 6, later milestones)
 
 | Milestone | Scope |
 |---|---|
-| 2 | Job description analyzer, deterministic: section detection, a skills list with synonyms, and a gap report ("in the job ad, not in your resume") |
 | 3 | Platform profiles: notes per ATS vendor **only with cited sources and "last verified" dates**; anything not verifiable from a real source is marked unverified, not guessed |
 | 4 | Import of an existing PDF or DOCX resume (uses the same extraction code) |
