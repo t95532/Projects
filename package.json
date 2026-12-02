@@ -20,6 +20,7 @@
     "test:docs": "vitest run --project documents",
     "test:e2e": "playwright test",
     "test:e2e:firefox": "playwright test --project=desktop-firefox",
+    "test:perf": "playwright test e2e/performance.spec.ts --project=desktop-chromium --workers=1",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
   },

@@ -139,6 +139,8 @@ Automated checks cannot establish these:
 | `pnpm test` | Vitest: `documents` (Node) and `web` (jsdom) projects |
 | `pnpm test:docs` | Document matrix only |
 | `pnpm test:e2e` | Playwright, the regular run and commit gate: Chromium, Edge (where installed), WebKit (needs `pnpm exec playwright install chromium webkit`) |
+| `pnpm test:e2e:firefox` | Playwright, Firefox only (deferred, R16; needs `pnpm exec playwright install firefox`); required before release |
+| `pnpm test:perf` | Performance measurements (N1–N4) in desktop Chromium, one at a time; prints the numbers (section 9). Not part of the regular run: measured alongside other tests they are distorted by CPU contention |
 | `pnpm check:bundle` | Production bundle check (after `pnpm build`) |
 | `pnpm verify:word` | Real Microsoft Word verification (Windows + Word) |
 | `node scripts/pdf-to-png.mjs` | Render generated PDFs to PNG for visual review |
@@ -170,3 +172,19 @@ Any failing step fails the workflow, and the failure is shown on the commit or P
 | 6 | ATS rule unit tests; extraction round-trip on real exported files |
 | 7 | AI provider contract tests (Ollama / OpenAI-compatible) with a local stub server; guardrail tests |
 | 9 | Security-header and CSP verification on the deployed preview; Lighthouse CI performance budgets |
+
+## 9. Performance (PRODUCT_REQUIREMENTS.md §5, N1–N4)
+
+Measured 2026-12-02 on the development laptop: Intel i3-1215U, 8 GB RAM, integrated graphics, Windows 11, **on battery** (Balanced power plan, processor held at 1.2 GHz). The owner chose battery as the recorded worst case; earlier measurements the same day, apparently on mains power, were about twice as fast. Numbers vary by ±20% between runs on this machine, and are distorted when other tests run at the same time, so the official numbers come from `pnpm test:perf`, which runs the measurements alone.
+
+| Target | Measured (on battery) | Earlier, likely on mains | Status | Test |
+|---|---|---|---|---|
+| N3: PDF < 2 s, DOCX < 1 s (3-page resume) | Node: 116 ms / 17 ms. In the app: 423–478 ms / 283–352 ms | In the app: 154–243 ms / 103–204 ms | **Met** | `tests/documents/performance.test.ts`, `e2e/performance.spec.ts` (asserted) |
+| N4: 5-page PDF imported < 3 s, off the main thread | Node: 63 ms for 5 pages. In the app (3 pages): 1.06 s | 0.31–0.93 s | **Met.** The import now runs in a Web Worker (Phase 8 M3) | as above (asserted) |
+| N1: first load LCP < 2 s (throttled: 4× CPU, 150 ms latency, 1.6 Mbps) | 2.51 s measured alone; 2.22–3.11 s with other tests running | 1.95–2.11 s | **At the edge on mains, missed on battery.** Initial JS is 124.6 KB gzip (budget 200 KB) | `e2e/performance.spec.ts` (regression guard: < 4 s) |
+| N2: input latency < 50 ms (per keystroke, as INP) | median 112 ms, worst 160 ms measured alone; median 96–136 ms with other tests running | worst single event 40–64 ms (different metric) | **Missed on battery.** About a third of the time is the browser laying out the 127-field form; the rest is React re-rendering. Two tried fixes (deferring the review panels; `content-visibility`) gave no measurable gain and were reverted | as above (regression guard: median < 250 ms) |
+| N2: preview refresh < 1.5 s after typing stops (revised from 0.5 s) | **1.44 s** measured alone (`pnpm test:perf`); 1.5–2.4 s when other tests ran at the same time | 1.4 s with the old 0.6 s wait | **Met, at the edge on battery.** The wait before redrawing was cut from 0.6 s to 0.3 s | as above (regression guard: < 4 s) |
+
+**Found and fixed while measuring:** the development server watched build and test output (`dist-e2e`, rewritten by every test run), which kept it and the open app tab busy indefinitely (one instance used about 12 hours of processor time). Build and test output is now excluded from watching (`apps/web/vite.config.ts`); during a full test run it now uses 0.05 s.
+
+**Open (owner decision needed):** typing latency on slow machines. A real fix means restructuring the editor so each field keeps its own text while typing and the resume updates after a short pause, instead of on every key.

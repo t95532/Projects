@@ -15,7 +15,13 @@ import { documentFileName, RenderCancelledError, type DocumentRenderer } from '.
 
 const PdfPages = lazy(async () => ({ default: (await import('./PdfPages.tsx')).PdfPages }));
 
-export const PREVIEW_DELAY_MS = 600;
+/**
+ * Pause after the last edit before the preview redraws. 300 ms (was 600 until Phase 8): the redraw itself takes
+ * about 0.8 s for two pages on a low-end laptop, so this keeps the refresh within the 1.5 s target (N2, owner
+ * decision 2026-12-02). Redraws that are still waiting when you type again are cancelled, so a shorter pause does
+ * not pile up work.
+ */
+export const PREVIEW_DELAY_MS = 300;
 
 const ZOOMS = [
   { value: '0.75', label: '75%' },

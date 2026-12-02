@@ -159,7 +159,7 @@ Priority: **P0** = required for v1 launch · **P1** = v1 if time allows, otherwi
 | ID | Category | Target | Verification |
 |---|---|---|---|
 | N1 | Initial load | LCP < 2.0 s (mid-range mobile, 4G); app-shell JS < 200 KB gzip | Lighthouse CI |
-| N2 | Editor responsiveness | Input latency < 50 ms; preview refresh < 500 ms after typing stops (2-page resume) | Playwright timing |
+| N2 | Editor responsiveness | Input latency < 50 ms; preview refresh < 1.5 s after typing stops (2-page resume, low-end laptop). Revised 2026-12-02 from 500 ms (owner decision): the preview is the real PDF, which takes about 0.8 s to build and draw on the dev laptop | Playwright timing |
 | N3 | Export | PDF < 2 s, DOCX < 1 s (3-page resume, mid-range laptop) | Benchmarks |
 | N4 | Import | 5-page PDF parsed < 3 s off the main thread | Benchmark |
 | N5 | Accessibility | WCAG 2.2 AA; zero serious/critical axe violations; manual keyboard + screen reader passes | axe, manual checklists |

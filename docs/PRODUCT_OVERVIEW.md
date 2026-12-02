@@ -64,7 +64,7 @@ Phases 1 to 6 are done. Phase 8 (quality hardening) is in progress. Phase 7 (loc
 | 5 | Documents | Background rendering, settings matrix, visual tests | Done (Word check R10 open) |
 | 6 | ATS engine | Checks, Job match, platform notes, import | Done |
 | 7 | Local AI | Writing help on your own computer, nothing invented | On hold (AI decisions pending) |
-| **8** | **QA hardening** | **Known defects, security review, performance, coverage** | **In progress (2 of 4)** |
+| **8** | **QA hardening** | **Known defects, security review, performance, coverage** | **In progress (3 of 4)** |
 | 9 | Release | Security policy, headers, final release checks | Planned |
 
 Phase 6 milestones: 1 ATS check, 2 Job match, 3 platform notes, 4 import of an existing resume (all done). Details per phase: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
@@ -168,6 +168,7 @@ Four checks need the owner, because they need real software or devices that auto
 Known work already planned:
 
 - **Phase 9:** a strict Content Security Policy and a review of all security headers, including checking that the PDF preview still works under it.
+- **Typing speed on slow laptops:** on battery, the dev laptop takes about 0.1 s per keystroke (target 0.05 s). A fix means restructuring the editor; owner decision pending.
 - **AI decisions (Phase 7 on hold):** which AI services to allow, how consent and keys work, and how to test with a real model, before Phase 7 resumes.
 - **Platform notes:** vendor pages change, so the notes are re-checked before each release.
 
@@ -177,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-02 | Phase 8 M3 | Performance measured on battery: exports and import well within targets; preview waits 0.3 s instead of 0.6 s (target revised to 1.5 s); import moved to a background worker. Typing speed and first load at or over their limits on a slow laptop on battery (decision pending) |
 | 2026-12-02 | Phase 8 M2 | Security review: proven that a full journey sends nothing off the device; backup photos must be real images; Word import protected against zip bombs; no vulnerable libraries |
 | 2026-12-02 | Phase 8 M1 | Phase 7 put on hold, Phase 8 first. Fixed: contact items split across lines in 6 PDF templates; resumes stay accessible after the Phase 7 preview upgraded browser storage |
 | 2026-11-26 | Phase 6 M4 | Import an existing PDF or Word resume, with a review step before saving; Phase 6 complete. This overview added to the repository |

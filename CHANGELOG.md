@@ -4,6 +4,18 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 8, milestone 3 — performance (2026-12-02)
+
+**Changed**
+
+- **The live preview updates sooner after you pause typing:** it now waits 0.3 s instead of 0.6 s before redrawing. The target is now "within 1.5 s of pausing on a low-end laptop" (it was 0.5 s, which the real PDF preview cannot meet).
+- **Importing a resume no longer runs on the page itself:** reading a Word file and turning text into a resume now happen in a background worker, with a 20-second limit, so a large or damaged file cannot freeze the page.
+
+**Measured** (on the 8 GB development laptop, on battery): making a PDF or Word file and importing are well within their targets; first load and typing speed are at or over their limits on battery. Details: docs/TESTING_STRATEGY.md section 9.
+
+**Fixed (development only)**
+
+- The development server no longer keeps the computer busy after test runs.
 ### Phase 8, milestone 2 — security review (2026-12-02)
 
 **Security**

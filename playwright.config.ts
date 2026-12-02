@@ -8,6 +8,11 @@ const CI = Boolean(process.env['CI']);
  * `pnpm test:e2e:firefox`; all of them must pass before release (docs/TESTING_STRATEGY.md section 5).
  */
 const FIREFOX = process.env['E2E_FIREFOX'] === '1' || process.argv.some((a) => a.includes('desktop-firefox'));
+/**
+ * Performance measurements (e2e/performance.spec.ts) run on their own, one test at a time (`pnpm test:perf`):
+ * measured alongside other browsers they mostly measure the competition for the CPU (TESTING_STRATEGY.md section 9).
+ */
+const PERF = process.argv.some((a) => a.includes('performance.spec'));
 /** Microsoft Edge (Chromium engine, the installed browser) where it exists: Windows dev machines, not CI. */
 const EDGE =
   !CI &&
@@ -27,6 +32,7 @@ const PORT = 4173;
  */
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: PERF ? [] : ['**/performance.spec.ts'],
   fullyParallel: true,
   forbidOnly: CI,
   retries: 0, // flaky tests must be fixed, not retried into passing

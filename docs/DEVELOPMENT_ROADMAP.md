@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-26 |
-| Current phase | **8 — QA hardening**: milestones 1 (defects) and 2 (security review) complete. Phase 7 (AI) is **on hold** pending owner decisions |
-| Next | Phase 8, milestone 3: performance |
+| Current phase | **8 — QA hardening**: milestones 1 (defects), 2 (security review) and 3 (performance) complete. Phase 7 (AI) is **on hold** pending owner decisions |
+| Next | Phase 8, milestone 4: coverage (screen sizes, durability, manual accessibility checklist) |
 
 **Working rules for every phase:**
 
@@ -40,7 +40,7 @@
 | 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
-| 8 | Quality assurance hardening | M | 🔄 Milestones 1–2 of 4 done |
+| 8 | Quality assurance hardening | M | 🔄 Milestones 1–3 of 4 done |
 | 9 | Production readiness | S–M | ⏳ |
 
 Sizes are relative effort: S < M < L < XL.
@@ -336,7 +336,7 @@ Each is written alongside the code it documents.
 3. **Performance (N1–N4):** measure first load, typing latency, preview refresh, export and import times against the targets on this 8 GB laptop; fix what misses.
 4. **Coverage (N5, N6, N10):** journeys at 360 px to 2560 px, durability on close and reload, and the manual accessibility checklist prepared for the owner.
 
-**Progress:** done 2026-12-02: milestone 1 (database version 2 compatibility, contact-line fix in 6 templates); milestone 2 (security review, docs/SECURITY.md section 5: backup photo signatures, zip-bomb limit, privacy test). Carried to milestone 3: run the Word reader and importer off the main thread.
+**Progress:** done 2026-12-02: milestone 1 (database version 2 compatibility, contact-line fix in 6 templates); milestone 2 (security review, docs/SECURITY.md section 5: backup photo signatures, zip-bomb limit, privacy test). Carried to milestone 3: run the Word reader and importer off the main thread. Milestone 3 (2026-12-02): import moved to a Web Worker; preview wait 0.3 s; dev-server watch fix; performance measured (TESTING_STRATEGY.md section 9). Open: typing latency and first load on slow machines on battery (owner decision on an editor restructure).
 
 **Original scope:**
 - Complete the E2E journeys on desktop, tablet and mobile
@@ -357,6 +357,7 @@ Each is written alongside the code it documents.
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-12-02 | N2 preview refresh target revised from 0.5 s to 1.5 s after typing stops (low-end laptop); preview wait cut from 0.6 s to 0.3 s; performance recorded on battery as the worst case | Yes (owner) |
 | 2026-12-02 | Phase 7 (AI) put on hold pending key AI decisions; Phase 8 brought forward; Phase 7 milestone 1 work parked on branch `phase-7-ai-on-hold` | Yes (owner request) |
 | 2026-11-26 | Firefox testing deferred until the product is complete (R16): removed from the regular run and commit gate, tests kept, required before release; Microsoft Edge added to the regular run | Yes (owner request) |
 | 2026-11-21 | Authentication screen deferred, because v1 is local-first | Yes |

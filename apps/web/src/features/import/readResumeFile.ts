@@ -3,7 +3,6 @@
  * Nothing is uploaded. The draft is only saved after the user reviews it and chooses to create it.
  */
 import {
-  ImportFileError,
   importResumeFromLines,
   linesFromDocx,
   linesFromPdfItems,
@@ -11,6 +10,7 @@ import {
   type PdfTextItemLike,
 } from '@applymate/ats-engine';
 import { loadPdfJs } from '../ats/extractPdfText.ts';
+import { isImportReply, runImport, type ImportReply, type ImportRequest } from './importProtocol.ts';
 
 export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 const MAX_PAGES = 10;
@@ -63,23 +63,59 @@ export async function readResumeFile(file: File): Promise<ImportResult> {
         : 'Only PDF and Word (.docx) files can be imported.',
     );
   }
-  let lines;
-  try {
-    lines = kind === 'pdf' ? linesFromPdfItems(await pdfItems(bytes)) : await linesFromDocx(bytes);
-  } catch (e) {
-    if (e instanceof ImportError) throw e;
-    if (e instanceof ImportFileError) throw new ImportError(e.message, { cause: e });
-    throw new ImportError('This file could not be read.', { cause: e });
-  }
-  if (lines.length === 0) {
-    throw new ImportError(
-      'No text was found in this file. It may be a scanned image of a resume, which ApplyMate can’t read.',
-    );
-  }
   const title =
     file.name
       .replace(/\.(pdf|docx)$/i, '')
       .trim()
       .slice(0, 120) || 'Imported resume';
-  return importResumeFromLines(lines, { title });
+  let request: ImportRequest;
+  try {
+    // PDF text is extracted by pdf.js (in its own worker); everything else runs in the import worker.
+    request = kind === 'pdf' ? { kind, pages: await pdfItems(bytes), title } : { kind, bytes, title };
+  } catch (e) {
+    if (e instanceof ImportError) throw e;
+    throw new ImportError('This file could not be read.', { cause: e });
+  }
+  const reply = await importOffMainThread(request);
+  if (!reply.ok) throw new ImportError(reply.message);
+  return reply.result;
+}
+
+/** Longest a file may take to read before it is abandoned (a damaged or hostile file must not hang the page). */
+export const IMPORT_TIMEOUT_MS = 20_000;
+
+function importInWorker(request: ImportRequest): Promise<ImportReply> {
+  const worker = new Worker(new URL('./importWorker.ts', import.meta.url), { type: 'module' });
+  return new Promise<ImportReply>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      worker.terminate();
+      resolve({ ok: false, message: 'Reading this file took too long, so it was stopped. The file may be damaged.' });
+    }, IMPORT_TIMEOUT_MS);
+    worker.addEventListener('message', (e: MessageEvent<unknown>) => {
+      clearTimeout(timer);
+      worker.terminate();
+      if (isImportReply(e.data)) resolve(e.data);
+      else reject(new Error('Unexpected reply from the import worker.'));
+    });
+    worker.addEventListener('error', (e) => {
+      clearTimeout(timer);
+      worker.terminate();
+      reject(new Error(e.message || 'The import worker failed.'));
+    });
+    // Worker.postMessage has no targetOrigin parameter (the lint rule is for window.postMessage).
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- dedicated worker, not a window
+    worker.postMessage(request);
+  });
+}
+
+/** In a Web Worker where available; on the main thread only if workers are unavailable or fail to start. */
+async function importOffMainThread(request: ImportRequest): Promise<ImportReply> {
+  if (typeof Worker === 'function') {
+    try {
+      return await importInWorker(request);
+    } catch {
+      // e.g. workers blocked by policy: fall through to the main thread.
+    }
+  }
+  return runImport(request, { importResumeFromLines, linesFromDocx, linesFromPdfItems });
 }
