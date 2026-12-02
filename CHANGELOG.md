@@ -4,6 +4,14 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 8, milestone 2 — security review (2026-12-02)
+
+**Security**
+
+- **Proven: nothing leaves your device.** A new browser test runs a full journey (create a resume with personal details, preview, download PDF and Word, ATS check, Job match, import) and fails if any request goes anywhere except ApplyMate itself. It passes in every browser setup, and it was shown to catch a planted leak.
+- **Backups: photos must really be photos.** A changed or damaged backup could store any data labelled as a PNG or JPEG photo. Such photos are now skipped, with a message.
+- **Importing Word files: protection against "zip bombs".** A small, specially made Word file could expand to gigabytes while being read and freeze the tab. Reading now stops at 20 MB of text.
+- No known vulnerabilities in any third-party library; no `eval`, injected HTML or logging of user data in the app. Full findings: docs/SECURITY.md section 5.
 ### Phase 8, milestone 1 — known defects and housekeeping (2026-12-02)
 
 **Changed**

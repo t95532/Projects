@@ -73,18 +73,40 @@ export type ParseResult = { ok: true; preview: ImportPreview } | { ok: false; me
 
 const byteSize = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
 
-const AssetSchema = z.strictObject({
-  id: IdSchema,
-  mimeType: z.enum(['image/jpeg', 'image/png']),
-  width: z.int().min(1).max(1200),
-  height: z.int().min(1).max(1200),
-  sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  // base64 of at most MAX_ASSET_BYTES bytes
-  dataBase64: z
-    .string()
-    .max(Math.ceil(MAX_ASSET_BYTES / 3) * 4)
-    .regex(/^[A-Za-z0-9+/]*={0,2}$/),
-});
+/** File signatures: a photo must really be the image type it claims (Phase 8 security review). */
+const SIGNATURES: Record<'image/jpeg' | 'image/png', number[]> = {
+  'image/png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  'image/jpeg': [0xff, 0xd8, 0xff],
+};
+
+/** True when the base64 data starts with the signature of `mimeType` (only the first 12 characters are decoded). */
+export function hasImageSignature(dataBase64: string, mimeType: 'image/jpeg' | 'image/png'): boolean {
+  let head: Uint8Array;
+  try {
+    head = base64ToBytes(dataBase64.slice(0, 12));
+  } catch {
+    return false;
+  }
+  return SIGNATURES[mimeType].every((b, i) => head[i] === b);
+}
+
+const AssetSchema = z
+  .strictObject({
+    id: IdSchema,
+    mimeType: z.enum(['image/jpeg', 'image/png']),
+    width: z.int().min(1).max(1200),
+    height: z.int().min(1).max(1200),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    // base64 of at most MAX_ASSET_BYTES bytes
+    dataBase64: z
+      .string()
+      .max(Math.ceil(MAX_ASSET_BYTES / 3) * 4)
+      .regex(/^[A-Za-z0-9+/]*={0,2}$/),
+  })
+  .refine((a) => hasImageSignature(a.dataBase64, a.mimeType), {
+    message: 'The data is not the image type it claims to be',
+    path: ['dataBase64'],
+  });
 
 const SetAsideSchema = z.strictObject({
   table: z.enum(['resumes', 'profiles']),

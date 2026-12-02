@@ -77,12 +77,41 @@ export function linesFromPdfItems(pages: PdfTextItemLike[][]): ImportLine[] {
 
 const MAX_XML_BYTES = 20 * 1024 * 1024;
 
-async function inflateRaw(data: Uint8Array, expected: number): Promise<Uint8Array> {
-  if (expected > MAX_XML_BYTES) throw new ImportFileError('too-large', 'The document text is too large to import.');
-  const stream = new Blob([new Uint8Array(data)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  const out = new Uint8Array(await new Response(stream).arrayBuffer());
-  if (out.byteLength > MAX_XML_BYTES)
-    throw new ImportFileError('too-large', 'The document text is too large to import.');
+const tooLarge = () => new ImportFileError('too-large', 'The document text is too large to import.');
+
+/**
+ * Decompresses one zip entry, counting bytes as they arrive. The size a zip declares is not trusted (a "zip bomb"
+ * can declare a few KB and expand to gigabytes), so decompression stops as soon as the limit is passed.
+ */
+export async function inflateRaw(data: Uint8Array, expected: number, max = MAX_XML_BYTES): Promise<Uint8Array> {
+  if (expected > max) throw tooLarge();
+  const reader = new Blob([new Uint8Array(data)])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'))
+    .getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    let next: Awaited<ReturnType<typeof reader.read>>;
+    try {
+      next = await reader.read();
+    } catch {
+      throw new ImportFileError('damaged', 'The Word document looks damaged.');
+    }
+    if (next.done) break;
+    total += next.value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      throw tooLarge();
+    }
+    chunks.push(next.value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
   return out;
 }
 

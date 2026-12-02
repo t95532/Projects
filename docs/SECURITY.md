@@ -102,3 +102,22 @@ X-Frame-Options: DENY            # legacy; frame-ancestors is authoritative
 - Never render user or uploaded content as raw HTML (`dangerouslySetInnerHTML` is not used). Any future exception requires DOMPurify and review.
 - New dependencies need a stated reason (TECHNICAL_DECISIONS.md or the commit message), a licence check and an audit pass.
 - Security-relevant changes update this document in the same commit.
+
+## 5. Security review (Phase 8, milestone 2, 2026-12-02)
+
+Scope: everything on the main line (Phases 1 to 6). The AI data flows are reviewed when Phase 7 resumes (it is on hold).
+
+| Area | What was checked | Result | Evidence |
+|---|---|---|---|
+| Dependencies | `pnpm audit`, production and development | No known vulnerabilities | command output, 2026-12-02 |
+| Dynamic code | `eval`, `new Function`, `dangerouslySetInnerHTML`, `innerHTML`, `document.write` in app source; `eval` / `new Function` in the production bundle | None found | source search; `apps/web/dist/assets/*.js` scan |
+| Logging | `console.*` in app source (could leak resume text) | None | source search |
+| Network | Every `fetch` / XHR / beacon / WebSocket in app and packages | One: the preview worker fetches the app's own 8 font files by fixed name; unknown names are refused | `renderWorker.ts` |
+| Privacy (N7) | A full journey (create, personal details, preview, PDF and Word download, ATS read-back, Job match, import) | **No request leaves the app's origin** | `e2e/privacy-network.spec.ts` |
+| Backup restore | Size caps (50 MB file, 1 MB per resume, 2 MB per photo), schema validation before any write, photo hashes recomputed | Sound. **Fixed:** photos were trusted to be the image type they claimed; a backup could store any data labelled PNG/JPEG. Photos must now start with a real PNG or JPEG signature, or they are skipped with a message | `backup.ts`; `dataAdmin.test.ts` (fails without the fix) |
+| Resume import | 10 MB and 10-page limits, type from file bytes, refusals for .doc / scanned / damaged files, no HTML ever injected | Sound. **Fixed:** a Word file was fully decompressed before its size was checked, so a "zip bomb" (a few KB declaring a small size, expanding to gigabytes) could freeze the tab. Decompression now counts bytes and stops at 20 MB | `importSources.ts`; `importResume.test.ts` |
+| Resume import, threads | Planned control: parse in a Web Worker with a timeout | **Open:** PDF text extraction runs in pdf.js's worker, but the Word reader and the importer run on the main thread. Moved to Phase 8 milestone 3 (performance target N4, "off the main thread") | — |
+| Links in documents | Unsafe link targets (`javascript:`, relative, malformed) never become links | Covered by existing tests | `partials.test.ts` |
+| Secrets | API keys only exist in Phase 7 (on hold). The `secrets` table (database version 2) is never in backups | Verified by test | `dbVersion.test.ts` |
+| Photo upload | Planned control: JPEG/PNG only, re-encoded to strip metadata | **Not applicable yet:** there is no photo upload screen; photos only arrive through backups (now signature-checked) | — |
+| Content Security Policy | Production CSP and headers | Phase 9 (mandatory), unchanged | §3 |

@@ -8,8 +8,9 @@ import { createResume, newId, type Profile, type ResumeDocument } from '@applyma
 import { allFixtures } from '@applymate/resume-schema/fixtures';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { shouldRemindBackup } from '../../features/data/backupActions.ts';
-import { parseBackupText, type ImportPreview } from '../backup.ts';
+import { bytesToBase64, hasImageSignature, parseBackupText, type ImportPreview } from '../backup.ts';
 import type { ChangeEvent } from '../types.ts';
 import { applyImport, buildBackup, deleteEverything, exportBackup } from './dataAdmin.ts';
 import { openLocalStore, openTemporaryStore, type LocalStore } from './store.ts';
@@ -179,6 +180,30 @@ describe('restore: add as copies', () => {
 });
 
 const valid = () => buildBackup({ resumes: [structuredClone(allFixtures.shortFresher)] });
+
+describe('photos in backup files (Phase 8 security review)', () => {
+  it('a photo whose data is not the image type it claims is skipped, and the user is told', async () => {
+    const s = await seeded();
+    const { json } = await exportBackup(s);
+    const data = z
+      .looseObject({ assets: z.array(z.looseObject({ mimeType: z.string(), dataBase64: z.string() })) })
+      .parse(JSON.parse(json));
+    expect(data.assets).toHaveLength(1);
+    const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    data.assets.push({ ...data.assets[0]!, dataBase64: bytesToBase64(svg) });
+    const parsed = parseBackupText(JSON.stringify(data));
+    if (!parsed.ok) throw new Error(parsed.message);
+    expect(parsed.preview.assets).toHaveLength(1); // the genuine PNG only
+    expect(parsed.preview.problems).toContain('1 photo could not be read and will be skipped.');
+  });
+
+  it('recognises real PNG and JPEG signatures only', () => {
+    expect(hasImageSignature(bytesToBase64(PNG), 'image/png')).toBe(true);
+    expect(hasImageSignature(bytesToBase64(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0])), 'image/jpeg')).toBe(true);
+    expect(hasImageSignature(bytesToBase64(PNG), 'image/jpeg')).toBe(false);
+    expect(hasImageSignature('', 'image/png')).toBe(false);
+  });
+});
 
 describe('reading backup files', () => {
   it.each([

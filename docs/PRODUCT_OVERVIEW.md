@@ -24,7 +24,7 @@ ApplyMate's difference is honesty you can check: every claim it makes about your
 | ATS feedback | One "ATS score" out of 100 | No score. Specific checks, each with why it matters and how to fix it, plus a read-back of the real PDF |
 | Job ad matching | A match percentage, sometimes with suggested keywords to add | Found and missing skills, where the resume shows each one, and advice to add a skill only if you have it |
 | ATS platform advice | General tips, often from blogs | Notes for 9 systems taken only from the vendor's own documentation, with links and dates; 5 others marked not verified |
-| Where data lives | Cloud account, resume stored on a server | On your device, in the browser; no account, no upload |
+| Where data lives | Cloud account, resume stored on a server | On your device, in the browser; no account, no upload. A browser test proves a full journey sends nothing off the device |
 | AI writing (planned) | Cloud AI that may invent achievements | Local AI on your own computer (Ollama, LM Studio); suggestions only, nothing invented |
 | Export quality | Checked by eye | Every template tested on real PDF and Word files: text, page size, margins, fonts, reading order, visual regression |
 | Accessibility | Often not tested | WCAG 2.2 AA; keyboard, screen reader and 320 px reflow tested in Chromium, Edge and WebKit browser setups (Firefox before release) |
@@ -64,7 +64,7 @@ Phases 1 to 6 are done. Phase 8 (quality hardening) is in progress. Phase 7 (loc
 | 5 | Documents | Background rendering, settings matrix, visual tests | Done (Word check R10 open) |
 | 6 | ATS engine | Checks, Job match, platform notes, import | Done |
 | 7 | Local AI | Writing help on your own computer, nothing invented | On hold (AI decisions pending) |
-| **8** | **QA hardening** | **Known defects, security review, performance, coverage** | **In progress (1 of 4)** |
+| **8** | **QA hardening** | **Known defects, security review, performance, coverage** | **In progress (2 of 4)** |
 | 9 | Release | Security policy, headers, final release checks | Planned |
 
 Phase 6 milestones: 1 ATS check, 2 Job match, 3 platform notes, 4 import of an existing resume (all done). Details per phase: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
@@ -136,7 +136,7 @@ One resume model feeds every output: the PDF, the Word file, the preview and the
 
 ## Quality
 
-Nothing is saved to the project history until every check passes. At the last commit (Phase 6 M4, 26 November 2026), 1,275 unit and document tests and 459 browser tests passed, with none failing.
+Nothing is saved to the project history until every check passes. At the last commit (Phase 8 M2, 2 December 2026), 1,293 unit and document tests and 465 browser tests passed, with none failing.
 
 Gates before every commit:
 
@@ -152,7 +152,7 @@ Gates before every commit:
 | Visual regression | Page 1 of every template matches its approved image | 14 |
 | ATS read-back | Every template × test resume read back from the real PDF | 43 |
 | ATS engine | Formatting checks, job ad analysis, platform notes | 20 |
-| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 459 passed, 9 skipped |
+| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 465 passed, 9 skipped |
 
 The 9 skipped browser tests are known and recorded in [TESTING_STRATEGY.md](TESTING_STRATEGY.md): WebKit skips links on Tab by default (covered by manual Safari testing), and tooltips are not tested on touch screens by design. Firefox runs separately before release (R16). Test resumes are invented people; no real personal data is used.
 
@@ -177,6 +177,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-02 | Phase 8 M2 | Security review: proven that a full journey sends nothing off the device; backup photos must be real images; Word import protected against zip bombs; no vulnerable libraries |
 | 2026-12-02 | Phase 8 M1 | Phase 7 put on hold, Phase 8 first. Fixed: contact items split across lines in 6 PDF templates; resumes stay accessible after the Phase 7 preview upgraded browser storage |
 | 2026-11-26 | Phase 6 M4 | Import an existing PDF or Word resume, with a review step before saving; Phase 6 complete. This overview added to the repository |
 | 2026-11-26 | Phase 6 M3 | "Where are you applying?": notes for 9 systems from vendor docs, 5 marked not verified, and a check of the real PDF and Word files against each system's limits |

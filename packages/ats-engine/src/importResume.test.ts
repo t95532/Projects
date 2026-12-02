@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { importResumeFromLines, REVIEW_SECTION_TITLE } from './importResume.ts';
 import {
   ImportFileError,
+  inflateRaw,
   linesFromDocumentXml,
   linesFromPdfItems,
   readZipEntry,
@@ -175,6 +176,18 @@ describe('import sources', () => {
       { parts: ['Analyst', '2020'] },
       { parts: ['Built dashboards'], bullet: true },
     ]);
+  });
+
+  it('stops decompressing as soon as the size limit is passed, whatever size the file declares (zip bomb)', async () => {
+    // 5 MB of zeros compresses to a few KB; it declares a tiny size, as a zip bomb would.
+    const zeros = new Uint8Array(5 * 1024 * 1024);
+    const compressed = new Uint8Array(
+      await new Response(new Blob([zeros]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(),
+    );
+    expect(compressed.byteLength).toBeLessThan(50_000);
+    await expect(inflateRaw(compressed, 100, 1024 * 1024)).rejects.toMatchObject({ code: 'too-large' });
+    await expect(inflateRaw(compressed, 100, 6 * 1024 * 1024)).resolves.toHaveLength(zeros.length);
+    await expect(inflateRaw(new Uint8Array([1, 2, 3, 4]), 4)).rejects.toMatchObject({ code: 'damaged' });
   });
 
   it('refuses files that are not Word documents', async () => {

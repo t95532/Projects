@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-26 |
-| Current phase | **8 — QA hardening**: milestone 1 in progress. Phase 7 (AI) is **on hold** pending owner decisions |
-| Next | Phase 8, milestone 2: security review |
+| Current phase | **8 — QA hardening**: milestones 1 (defects) and 2 (security review) complete. Phase 7 (AI) is **on hold** pending owner decisions |
+| Next | Phase 8, milestone 3: performance |
 
 **Working rules for every phase:**
 
@@ -40,7 +40,7 @@
 | 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
-| 8 | Quality assurance hardening | M | 🔄 Milestone 1 of 4 in progress |
+| 8 | Quality assurance hardening | M | 🔄 Milestones 1–2 of 4 done |
 | 9 | Production readiness | S–M | ⏳ |
 
 Sizes are relative effort: S < M < L < XL.
@@ -335,6 +335,8 @@ Each is written alongside the code it documents.
 2. **Security review (N7, N8):** uploads (resume import, backup restore, photos), link safety, stored secrets, dependency audit, no `eval`; a browser test proving that a full journey sends no resume data off the device.
 3. **Performance (N1–N4):** measure first load, typing latency, preview refresh, export and import times against the targets on this 8 GB laptop; fix what misses.
 4. **Coverage (N5, N6, N10):** journeys at 360 px to 2560 px, durability on close and reload, and the manual accessibility checklist prepared for the owner.
+
+**Progress:** done 2026-12-02: milestone 1 (database version 2 compatibility, contact-line fix in 6 templates); milestone 2 (security review, docs/SECURITY.md section 5: backup photo signatures, zip-bomb limit, privacy test). Carried to milestone 3: run the Word reader and importer off the main thread.
 
 **Original scope:**
 - Complete the E2E journeys on desktop, tablet and mobile
