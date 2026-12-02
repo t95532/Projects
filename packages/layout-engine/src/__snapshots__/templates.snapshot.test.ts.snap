@@ -32,12 +32,14 @@ exports[`ats-standard layout is unchanged > edgeCases > custom accent, 110% text
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "+44 20 7946 0958",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "São Paulo, Brazil",
         },
         {
@@ -364,12 +366,14 @@ exports[`ats-standard layout is unchanged > edgeCases > default accent and size 
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "+44 20 7946 0958",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "São Paulo, Brazil",
         },
         {
@@ -690,18 +694,21 @@ exports[`ats-standard layout is unchanged > longSenior > custom accent, 110% tex
       "runs": [
         {
           "link": "mailto:priya.raghavan@example.com",
+          "noBreak": true,
           "text": "priya.raghavan@example.com",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "+91 99887 66554",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "Bengaluru, Karnataka, India",
         },
         {
@@ -709,6 +716,7 @@ exports[`ats-standard layout is unchanged > longSenior > custom accent, 110% tex
         },
         {
           "link": "https://www.linkedin.com/in/priya-raghavan-example",
+          "noBreak": true,
           "text": "linkedin.com/in/priya-raghavan-example",
         },
       ],
@@ -1729,18 +1737,21 @@ exports[`ats-standard layout is unchanged > longSenior > default accent and size
       "runs": [
         {
           "link": "mailto:priya.raghavan@example.com",
+          "noBreak": true,
           "text": "priya.raghavan@example.com",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "+91 99887 66554",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "Bengaluru, Karnataka, India",
         },
         {
@@ -1748,6 +1759,7 @@ exports[`ats-standard layout is unchanged > longSenior > default accent and size
         },
         {
           "link": "https://www.linkedin.com/in/priya-raghavan-example",
+          "noBreak": true,
           "text": "linkedin.com/in/priya-raghavan-example",
         },
       ],
@@ -2768,18 +2780,21 @@ exports[`ats-standard layout is unchanged > shortFresher > custom accent, 110% t
       "runs": [
         {
           "link": "mailto:aarav.mehta@example.com",
+          "noBreak": true,
           "text": "aarav.mehta@example.com",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "+91 98765 43210",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "Pune, India",
         },
         {
@@ -2787,6 +2802,7 @@ exports[`ats-standard layout is unchanged > shortFresher > custom accent, 110% t
         },
         {
           "link": "https://www.linkedin.com/in/aarav-mehta-example",
+          "noBreak": true,
           "text": "linkedin.com/in/aarav-mehta-example",
         },
         {
@@ -2794,6 +2810,7 @@ exports[`ats-standard layout is unchanged > shortFresher > custom accent, 110% t
         },
         {
           "link": "https://github.com/aarav-example",
+          "noBreak": true,
           "text": "github.com/aarav-example",
         },
       ],
@@ -3238,18 +3255,21 @@ exports[`ats-standard layout is unchanged > shortFresher > default accent and si
       "runs": [
         {
           "link": "mailto:aarav.mehta@example.com",
+          "noBreak": true,
           "text": "aarav.mehta@example.com",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "+91 98765 43210",
         },
         {
           "text": "  |  ",
         },
         {
+          "noBreak": true,
           "text": "Pune, India",
         },
         {
@@ -3257,6 +3277,7 @@ exports[`ats-standard layout is unchanged > shortFresher > default accent and si
         },
         {
           "link": "https://www.linkedin.com/in/aarav-mehta-example",
+          "noBreak": true,
           "text": "linkedin.com/in/aarav-mehta-example",
         },
         {
@@ -3264,6 +3285,7 @@ exports[`ats-standard layout is unchanged > shortFresher > default accent and si
         },
         {
           "link": "https://github.com/aarav-example",
+          "noBreak": true,
           "text": "github.com/aarav-example",
         },
       ],

@@ -51,7 +51,7 @@ The app covers the whole path from an empty page to a checked, downloadable resu
 
 ## Phases
 
-Phases 1 to 6 are done. Phase 7 (local AI writing help) is next.
+Phases 1 to 6 are done. Phase 8 (quality hardening) is in progress. Phase 7 (local AI writing help) is on hold while key decisions on AI integration are taken; its first part is kept on a separate branch.
 
 | Phase | Name | What it delivers | Status |
 | --- | --- | --- | --- |
@@ -63,8 +63,8 @@ Phases 1 to 6 are done. Phase 7 (local AI writing help) is next.
 | 4 | Templates | Live preview, 14 templates, gallery | Done |
 | 5 | Documents | Background rendering, settings matrix, visual tests | Done (Word check R10 open) |
 | 6 | ATS engine | Checks, Job match, platform notes, import | Done |
-| **7** | **Local AI** | **Writing help on your own computer, nothing invented** | **Next** |
-| 8 | QA hardening | Accessibility, performance, edge cases | Planned |
+| 7 | Local AI | Writing help on your own computer, nothing invented | On hold (AI decisions pending) |
+| **8** | **QA hardening** | **Known defects, security review, performance, coverage** | **In progress (1 of 4)** |
 | 9 | Release | Security policy, headers, final release checks | Planned |
 
 Phase 6 milestones: 1 ATS check, 2 Job match, 3 platform notes, 4 import of an existing resume (all done). Details per phase: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
@@ -168,7 +168,7 @@ Four checks need the owner, because they need real software or devices that auto
 Known work already planned:
 
 - **Phase 9:** a strict Content Security Policy and a review of all security headers, including checking that the PDF preview still works under it.
-- **Phase 8:** in the ATS Classic template, the web address in the contact line wraps awkwardly.
+- **AI decisions (Phase 7 on hold):** which AI services to allow, how consent and keys work, and how to test with a real model, before Phase 7 resumes.
 - **Platform notes:** vendor pages change, so the notes are re-checked before each release.
 
 ## Change log
@@ -177,6 +177,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-02 | Phase 8 M1 | Phase 7 put on hold, Phase 8 first. Fixed: contact items split across lines in 6 PDF templates; resumes stay accessible after the Phase 7 preview upgraded browser storage |
 | 2026-11-26 | Phase 6 M4 | Import an existing PDF or Word resume, with a review step before saving; Phase 6 complete. This overview added to the repository |
 | 2026-11-26 | Phase 6 M3 | "Where are you applying?": notes for 9 systems from vendor docs, 5 marked not verified, and a check of the real PDF and Word files against each system's limits |
 | 2026-11-26 | Phase 6 M2 | Job match panel. Owner requests: template previews show sample content on a new resume; ATS check and Job match moved below the resume sections |

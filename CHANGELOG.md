@@ -4,6 +4,16 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 8, milestone 1 — known defects and housekeeping (2026-12-02)
+
+**Changed**
+
+- **Phase 7 (AI) is on hold** while key decisions on AI integration are taken; Phase 8 comes first. The Phase 7 work so far is kept on a separate branch.
+
+**Fixed**
+
+- **Contact line no longer breaks a web address or email in the middle** (for example "github.com/aarav-" on one line and "example" on the next). Short contact items now stay whole and the line breaks between items instead. This affected 6 templates in PDF: ATS Standard, ATS Classic, Executive, Minimal, Elegant and Corporate. Word files keep the text exactly as written, because Word could only prevent the break by changing characters, which hiring systems may misread.
+- **Your saved resumes open after trying the Phase 7 preview.** Running the Phase 7 preview upgraded this browser's ApplyMate storage to version 2 (one new, empty table for AI keys); the app now understands that version, so the resumes stay accessible.
 ### Phase 6, milestone 4 — import an existing resume (2026-11-26)
 
 **Added**

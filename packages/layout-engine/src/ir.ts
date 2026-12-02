@@ -35,6 +35,12 @@ export type Run = {
   bold?: boolean;
   italic?: boolean;
   color?: Color;
+  /**
+   * Keep this run on one line when it fits (a short contact item such as an address or URL). PDF: no line break
+   * inside the run. DOCX: not applied, because Word can only do this by replacing characters (non-breaking
+   * hyphen), which applicant tracking systems may read differently; the text stays exactly as written.
+   */
+  noBreak?: boolean;
   /** http(s): or mailto: only — validated by the data model. */
   link?: string;
 };

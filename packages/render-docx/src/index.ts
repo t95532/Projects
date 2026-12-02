@@ -48,6 +48,8 @@ function styleOf(layout: LayoutDocument, id: string): TextStyle {
 }
 
 function runsToChildren(runs: Run[]): ParagraphChild[] {
+  // `noBreak` is deliberately not applied: Word can only prevent a break by swapping characters (a non-breaking
+  // hyphen), which applicant tracking systems may read as a different character. The text stays as written.
   return runs.map((r) => {
     const tr = new TextRun({
       text: r.text,

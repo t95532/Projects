@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-26 |
-| Current phase | **6 — ATS engine: complete** (ATS check, Job match, platform notes, import) |
-| Next | Phase 7: AI integration (local-first) |
+| Current phase | **8 — QA hardening**: milestone 1 in progress. Phase 7 (AI) is **on hold** pending owner decisions |
+| Next | Phase 8, milestone 2: security review |
 
 **Working rules for every phase:**
 
@@ -32,15 +32,15 @@
 | Phase | Name | Size | Status |
 |---|---|---|---|
 | 1 | Discovery and architecture | — | ✅ Approved |
-| 1.5 | Environment, repository, documentation | S | ✅ Done (2 owner decisions open) |
+| 1.5 | Environment, repository, documentation | S | ✅ Done |
 | 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
 | 2 | Project foundation | M | ✅ Done. Open items: R10 Word check, R11 Firefox/axe, R14 CI has not run (no remote) |
 | 3 | Resume engine | L | ✅ Done |
 | 4 | Template engine | L | ✅ Done |
 | 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
 | 6 | ATS engine | L | ✅ Done |
-| 7 | AI integration (local-first) | L | ⏳ |
-| 8 | Quality assurance hardening | M | ⏳ |
+| 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
+| 8 | Quality assurance hardening | M | 🔄 Milestone 1 of 4 in progress |
 | 9 | Production readiness | S–M | ⏳ |
 
 Sizes are relative effort: S < M < L < XL.
@@ -54,7 +54,7 @@ Sizes are relative effort: S < M < L < XL.
 - [x] Initialize a separate git repository with `.gitignore`, `.gitattributes`, `.editorconfig` and `.nvmrc`
 - [x] Write PRODUCT_REQUIREMENTS, SYSTEM_ARCHITECTURE, RESUME_DATA_MODEL, DEVELOPMENT_ROADMAP and TECHNICAL_DECISIONS
 - [x] Baseline commit
-- [ ] Owner decisions on TD-011 (browser embeddings) and TD-013 (Node 24)
+- [x] Owner decisions on TD-011 (browser embeddings) and TD-013 (Node 24): both approved 2026-11-21
 
 ### Phase 1.6 — Export feasibility spike (de-risk before building the editor)
 
@@ -125,7 +125,7 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 - [x] GitHub Actions workflow: audit, format, lint, types, Vitest, build and bundle check; per-engine E2E jobs; failure artifacts
 - [x] Docs: SECURITY (with planned production CSP), ACCESSIBILITY_GUIDELINES, TESTING_STRATEGY, CHANGELOG, THIRD_PARTY_NOTICES
 - [ ] CI first run: blocked, because there is no GitHub remote (R14)
-- [ ] IconButton: deferred until an icon-only action is needed (Phase 3 editor)
+- [x] IconButton: built when the editor needed icon-only actions (Phase 3)
 
 **Documentation timing for later documents:**
 
@@ -327,6 +327,16 @@ Each is written alongside the code it documents.
 
 ### Phase 8 — QA hardening
 
+**Order changed (owner, 2026-12-02):** Phase 7 is on hold while the owner takes key decisions on AI integration; Phase 8 goes first. The review of AI data flows moves to when Phase 7 resumes.
+
+**Milestones:**
+
+1. **Known defects and housekeeping:** database version 2 compatibility (the browser data touched by the parked Phase 7 preview must open on the main line), the ATS Classic contact-line wrap, stale roadmap notes.
+2. **Security review (N7, N8):** uploads (resume import, backup restore, photos), link safety, stored secrets, dependency audit, no `eval`; a browser test proving that a full journey sends no resume data off the device.
+3. **Performance (N1–N4):** measure first load, typing latency, preview refresh, export and import times against the targets on this 8 GB laptop; fix what misses.
+4. **Coverage (N5, N6, N10):** journeys at 360 px to 2560 px, durability on close and reload, and the manual accessibility checklist prepared for the owner.
+
+**Original scope:**
 - Complete the E2E journeys on desktop, tablet and mobile
 - Manual accessibility audit: keyboard, NVDA with Chrome, VoiceOver with Safari
 - Security review: uploads, CSP, secrets and the AI data flows
@@ -345,6 +355,7 @@ Each is written alongside the code it documents.
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-12-02 | Phase 7 (AI) put on hold pending key AI decisions; Phase 8 brought forward; Phase 7 milestone 1 work parked on branch `phase-7-ai-on-hold` | Yes (owner request) |
 | 2026-11-26 | Firefox testing deferred until the product is complete (R16): removed from the regular run and commit gate, tests kept, required before release; Microsoft Edge added to the regular run | Yes (owner request) |
 | 2026-11-21 | Authentication screen deferred, because v1 is local-first | Yes |
 | 2026-11-21 | AI strategy changed to local and open-weight first; paid APIs optional | Yes |

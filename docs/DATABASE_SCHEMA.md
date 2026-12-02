@@ -241,7 +241,7 @@ Undo/redo history is **in memory only**, so it doesn't survive a reload. This is
 | Dexie version | Phase | Change |
 |---|---|---|
 | 1 | 3 | Tables in §3 |
-| 2 | 7 | `secrets: 'key'`: API keys for optional external AI providers (excluded from backups) |
+| 2 | 8 (table only; used from Phase 7) | `secrets: 'key'`: API keys for optional external AI providers (excluded from backups). Declared early on 2026-12-02 so data upgraded by the Phase 7 preview keeps opening while Phase 7 is on hold |
 | (if needed) | 4+ | `resumeSummaries: 'id, updatedAt'`, if library performance requires it |
 | (if needed) | P2 | `snapshots: 'id, resumeId, createdAt'`: named versions (FR-C7) |
 | (future) | Sync | `deletedAt` tombstones; `serverRevision`; `syncState` table; `ownerId` |

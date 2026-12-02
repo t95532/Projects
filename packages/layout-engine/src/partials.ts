@@ -63,11 +63,20 @@ export function contactItems(basics: Basics): Run[][] {
   return items;
 }
 
+/** Contact items up to this length are kept on one line in an inline contact row; longer ones may wrap. */
+export const KEEP_WHOLE_MAX_CHARS = 40;
+
+/**
+ * Joins items into one wrapping line (the single-column contact row). Short items are never broken in the middle
+ * ("github.com/aarav-" / "example"); the line breaks at the separators instead. Items too long to fit a line
+ * keep normal wrapping so they cannot run off the page.
+ */
 export function joinInline(groups: Run[][], separator: string): Run[] {
   const out: Run[] = [];
   groups.forEach((g, i) => {
     if (i > 0) out.push(plain(separator));
-    out.push(...g);
+    const short = g.reduce((n, r) => n + r.text.length, 0) <= KEEP_WHOLE_MAX_CHARS;
+    out.push(...(short ? g.map((r) => ({ ...r, noBreak: true })) : g));
   });
   return out;
 }

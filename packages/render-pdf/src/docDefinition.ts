@@ -12,6 +12,7 @@ type PdfInline = {
   italics?: boolean;
   color?: string;
   link?: string;
+  noWrap?: boolean;
   wordBreak?: 'break-all';
 };
 export type PdfNode = Record<string, unknown>;
@@ -67,6 +68,8 @@ function inlines(runs: Run[]): PdfInline[] {
       ...(r.italic ? { italics: true } : {}),
       ...(r.color ? { color: r.color } : {}),
       ...(r.link ? { link: r.link } : {}),
+      // Short contact items stay on one line (joinInline only marks items short enough to fit).
+      ...(r.noBreak ? { noWrap: true } : {}),
     };
     return r.text
       .split(LONG_TOKEN)
