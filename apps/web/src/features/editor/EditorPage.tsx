@@ -136,7 +136,7 @@ export function Editor({
   const navigate = useNavigate();
   const isProfile = variant === 'profile';
   const subject = isProfile ? 'Your profile' : 'This resume';
-  const ed = useResumeEditor(repo, initial);
+  const ed = useResumeEditor(repo, initial, { emergencyCopies: !store.temporary });
   // Preview: side by side on large screens, in a dialog otherwise. One render worker per editor.
   const wide = useMediaQuery('(min-width: 1024px)');
   const [renderer] = useState(createWorkerRenderer);
@@ -253,6 +253,16 @@ export function Editor({
       notify({ tone: 'info', title: 'Updated with changes made in another tab' });
     }
   }, [ed.externalUpdates]);
+
+  useEffect(() => {
+    if (ed.restoredDraft) {
+      notify({
+        tone: 'info',
+        title: 'Restored changes that were not saved when the page closed',
+        description: 'Use Undo (Ctrl+Z) to remove them.',
+      });
+    }
+  }, [ed.restoredDraft]);
 
   const goToIssue = (issue: CheckIssue) => {
     const path = issue.code === 'no-contact' ? NO_CONTACT_FIELD : issue.path;

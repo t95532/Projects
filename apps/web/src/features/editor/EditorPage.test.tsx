@@ -7,6 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StoreProvider } from '../../app/StoreProvider.tsx';
 import { toastQueue, ToastRegion } from '../../components/ui/Toast.tsx';
+import { readDraft, writeDraft } from '../../repositories/local/draftStore.ts';
 import { openLocalStore, type LocalStore } from '../../repositories/local/store.ts';
 import { EditorPage } from './EditorPage.tsx';
 
@@ -70,6 +71,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   tab.close();
   for (const t of toastQueue.visibleToasts) toastQueue.close(t.key);
   for (const n of document.querySelectorAll('[role="log"] > [role="img"]')) n.remove();
@@ -121,6 +123,42 @@ describe('autosave', () => {
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
     await waitFor(() => expect(status()).toMatch(/^Saved/), { timeout: 500 });
     expect((await stored()).basics.fullName).toBe('Ravi');
+  });
+
+  it('keeps an emergency copy when the page is hidden, and removes it once the save completes (N6)', async () => {
+    localStorage.clear();
+    renderEditor();
+    await userEvent.type(await field(/Full name/), 'Meera');
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    // Written synchronously, before the asynchronous save could finish.
+    expect(readDraft(doc.id)?.doc.basics.fullName).toBe('Meera');
+    await waitSaved();
+    expect(readDraft(doc.id)).toBeUndefined();
+  });
+
+  it('restores edits from a page that closed before saving them, as an undoable change (N6)', async () => {
+    writeDraft(doc.id, doc.revision, { ...doc, basics: { ...doc.basics, fullName: 'Typed before closing' } });
+    renderEditor();
+    expect(await field(/Full name/)).toHaveProperty('value', 'Typed before closing');
+    expect(await screen.findByText('Restored changes that were not saved when the page closed')).toBeTruthy();
+    await waitSaved();
+    expect((await stored()).basics.fullName).toBe('Typed before closing');
+    expect(readDraft(doc.id)).toBeUndefined();
+    await userEvent.click(screen.getByRole('button', { name: /^Undo/ }));
+    expect(await field(/Full name/)).toHaveProperty('value', '');
+  });
+
+  it('ignores an emergency copy when a newer version was saved since (never overwrites newer work)', async () => {
+    writeDraft(doc.id, doc.revision, { ...doc, basics: { ...doc.basics, fullName: 'Old draft' } });
+    await tab.resumes.save({ ...doc, basics: { ...doc.basics, fullName: 'Saved later' } }, doc.revision);
+    renderEditor();
+    expect(await field(/Full name/)).toHaveProperty('value', 'Saved later');
+    expect(readDraft(doc.id)).toBeUndefined();
+    expect(screen.queryByText('Restored changes that were not saved when the page closed')).toBeNull();
   });
 
   it('never stores control characters or text over the limit', async () => {

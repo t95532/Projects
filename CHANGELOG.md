@@ -4,6 +4,18 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 8, milestone 4 — coverage; Phase 8 complete (2026-12-02)
+
+**Fixed**
+
+- **iPhone and iPad: closing the tab straight after typing no longer loses your last changes.** Mobile Safari could end the page before the save finished, so anything typed in the last second was lost. ApplyMate now keeps an emergency copy at that moment and restores it the next time you open the resume, with a message and the option to undo. The copy is removed once saved, and by "Delete everything".
+
+**Added**
+
+- Checks at 1920 and 2560 pixels wide, closing the tab right after typing, and the request to keep this site's data.
+- docs/MANUAL_RELEASE_CHECKLIST.md: the checks only a person can do before release (Word, keyboard, screen reader, real phones and tablets, Firefox, printing), step by step with time estimates.
+
+**Phase 8 (quality hardening) is complete.** Open for the owner: typing speed on slow laptops on battery (an editor restructure), the manual checklist, and the Phase 7 AI decisions.
 ### Phase 8, milestone 3 — performance (2026-12-02)
 
 **Changed**

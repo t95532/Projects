@@ -11,6 +11,7 @@
 import type { ResumeDocument } from '@applymate/resume-schema';
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { ConflictError, RecordNotFoundError } from '../../repositories/errors.ts';
+import { clearDraft, readDraft, writeDraft } from '../../repositories/local/draftStore.ts';
 import type { ResumeRepository } from '../../repositories/types.ts';
 
 /** What the editor needs from storage (a resume repository, or the profile adapter). */
@@ -35,7 +36,13 @@ const reducer: Reducer = historyReducer;
 const failureMessage = (e: unknown) =>
   e instanceof Error ? e.message : 'Your changes could not be saved. Please try again.';
 
-export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument) {
+export type EditorOptions = {
+  /** Keep an emergency copy of unsaved edits when the page is hidden or closed (off in temporary mode). */
+  emergencyCopies?: boolean;
+};
+
+export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument, options: EditorOptions = {}) {
+  const emergencyCopies = options.emergencyCopies ?? false;
   const [history, dispatch] = useReducer(reducer, initial, initHistory);
   const doc = history.present;
   const [status, setStatus] = useState<SaveStatus>({ kind: 'saved', at: initial.updatedAt });
@@ -43,6 +50,13 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
   const [externalUpdates, setExternalUpdates] = useState(0);
 
   const docRef = useRef(doc);
+  /** The newest document, updated right after each render (`docRef` catches up later, in an effect). */
+  const latestDoc = useRef(doc);
+  useLayoutEffect(() => {
+    latestDoc.current = doc;
+  }, [doc]);
+  /** Set when unsaved edits from a closed page were restored on load; the page tells the user. */
+  const [restoredDraft, setRestoredDraft] = useState(false);
   /** The working-document object last written to storage (identity comparison = "no unsaved changes"). */
   const savedDoc = useRef(initial);
   /** Revision the next save must start from. */
@@ -97,6 +111,8 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
         knownRevision.current = Math.max(knownRevision.current, record.revision);
         savedDoc.current = target;
         if (docRef.current === target) setStatus({ kind: 'saved', at: record.updatedAt });
+        // Everything is stored: the emergency copy is no longer needed.
+        if (latestDoc.current === target) clearDraft(initial.id);
       },
       (e: unknown) => {
         failed = true;
@@ -125,7 +141,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     });
     inflight.current = done;
     return done;
-  }, [repo, clearTimer]);
+  }, [repo, clearTimer, initial.id]);
   useLayoutEffect(() => {
     flushRef.current = flush;
   }, [flush]);
@@ -147,14 +163,25 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     timer.current = setTimeout(() => void flush(), AUTOSAVE_DELAY_MS);
   }, [doc, flush, clearTimer]);
 
-  // Save immediately when the page is hidden, closed or the editor is left.
+  // Save immediately when the page is hidden, closed or the editor is left. The save is asynchronous and a closing
+  // page may end before it finishes (seen in mobile Safari), so an emergency copy is written synchronously first.
   useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState === 'hidden') void flush();
+    const emergencyCopy = () => {
+      if (!emergencyCopies || paused.current || latestDoc.current === savedDoc.current) return;
+      writeDraft(initial.id, baseRevision.current, latestDoc.current);
     };
-    const onPageHide = () => void flush();
+    const onVisibility = () => {
+      if (document.visibilityState !== 'hidden') return;
+      emergencyCopy();
+      void flush();
+    };
+    const onPageHide = () => {
+      emergencyCopy();
+      void flush();
+    };
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (edits.current === editsInDoc.current && docRef.current === savedDoc.current && !inflight.current) return;
+      emergencyCopy();
       void flush(); // no-op while paused (conflict / deleted): those changes are not saved yet
       // Ask the browser to confirm leaving: the save may not finish before the page unloads.
       e.preventDefault();
@@ -168,7 +195,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
       window.removeEventListener('beforeunload', onBeforeUnload);
       void flush();
     };
-  }, [flush]);
+  }, [flush, emergencyCopies, initial.id]);
 
   /**
    * Loads the stored version. `onlyIfClean`: for changes from other tabs. If the user edits while the stored
@@ -276,6 +303,20 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
   }, []);
   const loadTheirs = useCallback(() => reloadFromStorage(), [reloadFromStorage]);
 
+  // On open: restore edits from a page that closed before saving them, if nothing newer was saved since.
+  // As a normal (undoable) change, so autosave stores it and Undo takes it back.
+  useEffect(() => {
+    if (!emergencyCopies) return;
+    const draft = readDraft(initial.id);
+    if (!draft) return;
+    clearDraft(initial.id);
+    if (draft.base !== initial.revision || JSON.stringify(draft.doc) === JSON.stringify(initial)) return;
+    change('Restore unsaved changes', () => draft.doc);
+    setRestoredDraft(true);
+    // Runs once, for the document this editor opened with.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return {
     doc,
     status,
@@ -290,5 +331,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument)
     /** Conflict: discard local changes and load the stored version. */
     loadTheirs,
     externalUpdates,
+    /** Unsaved edits from a page that closed early were restored on open. */
+    restoredDraft,
   };
 }

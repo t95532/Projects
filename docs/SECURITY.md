@@ -121,3 +121,4 @@ Scope: everything on the main line (Phases 1 to 6). The AI data flows are review
 | Secrets | API keys only exist in Phase 7 (on hold). The `secrets` table (database version 2) is never in backups | Verified by test | `dbVersion.test.ts` |
 | Photo upload | Planned control: JPEG/PNG only, re-encoded to strip metadata | **Not applicable yet:** there is no photo upload screen; photos only arrive through backups (now signature-checked) | — |
 | Content Security Policy | Production CSP and headers | Phase 9 (mandatory), unchanged | §3 |
+| Emergency copies (Phase 8 M4) | Unsaved edits written to `localStorage` when a page closes | Same device and origin as IndexedDB, so no new exposure; removed after the next save and by `Delete everything`; validated when read back; never written in temporary mode | `draftStore.ts`, `EditorPage.test.tsx`, `dataAdmin.test.ts` |

@@ -379,3 +379,7 @@ How the approved design was implemented, where the text above left a choice open
 - **Delete everything (§10)** works whether or not this tab has opened storage. The Privacy page opens storage only when one of its actions is used.
 - **Temporary mode (§6)** runs the same repositories on an in-memory IndexedDB (TD-021).
 - **Storage full.** When a save fails, the editor offers **Download this resume**: a backup file with just that resume, built without touching storage.
+
+## Emergency copies outside IndexedDB (Phase 8, 2026-12-02)
+
+When a page is hidden or closed with unsaved edits, the editor writes the unsaved document synchronously to `localStorage` under `applymate.draft:<resume id>`, because the asynchronous IndexedDB save can be cut off when a mobile browser ends the page. The copy holds the revision it started from; on the next open it is restored (as an undoable change, then saved normally) only if that revision is still the stored one, otherwise it is discarded. It is removed after every successful save and by `Delete everything`, never written in temporary mode, and validated with the resume schema when read. It is not part of backups.

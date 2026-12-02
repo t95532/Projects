@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-26 |
-| Current phase | **8 — QA hardening**: milestones 1 (defects), 2 (security review) and 3 (performance) complete. Phase 7 (AI) is **on hold** pending owner decisions |
-| Next | Phase 8, milestone 4: coverage (screen sizes, durability, manual accessibility checklist) |
+| Current phase | **8 — QA hardening: complete.** Phase 7 (AI) is **on hold** pending owner decisions |
+| Next | Phase 9 (production readiness), or Phase 7 once the AI decisions are taken |
 
 **Working rules for every phase:**
 
@@ -40,7 +40,7 @@
 | 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
-| 8 | Quality assurance hardening | M | 🔄 Milestones 1–3 of 4 done |
+| 8 | Quality assurance hardening | M | ✅ Done (open for the owner: typing speed on slow machines, manual release checklist) |
 | 9 | Production readiness | S–M | ⏳ |
 
 Sizes are relative effort: S < M < L < XL.
@@ -336,7 +336,7 @@ Each is written alongside the code it documents.
 3. **Performance (N1–N4):** measure first load, typing latency, preview refresh, export and import times against the targets on this 8 GB laptop; fix what misses.
 4. **Coverage (N5, N6, N10):** journeys at 360 px to 2560 px, durability on close and reload, and the manual accessibility checklist prepared for the owner.
 
-**Progress:** done 2026-12-02: milestone 1 (database version 2 compatibility, contact-line fix in 6 templates); milestone 2 (security review, docs/SECURITY.md section 5: backup photo signatures, zip-bomb limit, privacy test). Carried to milestone 3: run the Word reader and importer off the main thread. Milestone 3 (2026-12-02): import moved to a Web Worker; preview wait 0.3 s; dev-server watch fix; performance measured (TESTING_STRATEGY.md section 9). Open: typing latency and first load on slow machines on battery (owner decision on an editor restructure).
+**Progress:** done 2026-12-02: milestone 1 (database version 2 compatibility, contact-line fix in 6 templates); milestone 2 (security review, docs/SECURITY.md section 5: backup photo signatures, zip-bomb limit, privacy test). Carried to milestone 3: run the Word reader and importer off the main thread. Milestone 3 (2026-12-02): import moved to a Web Worker; preview wait 0.3 s; dev-server watch fix; performance measured (TESTING_STRATEGY.md section 9). Open: typing latency and first load on slow machines on battery (owner decision on an editor restructure). Milestone 4 (2026-12-02): wide screens (1920, 2560 px), close-tab durability, persistent storage tested; **data loss on close in iPhone/iPad WebKit found and fixed** (emergency copy); manual checklist in MANUAL_RELEASE_CHECKLIST.md. **Phase 8 complete.**
 
 **Original scope:**
 - Complete the E2E journeys on desktop, tablet and mobile

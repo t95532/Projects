@@ -51,7 +51,7 @@ The app covers the whole path from an empty page to a checked, downloadable resu
 
 ## Phases
 
-Phases 1 to 6 are done. Phase 8 (quality hardening) is in progress. Phase 7 (local AI writing help) is on hold while key decisions on AI integration are taken; its first part is kept on a separate branch.
+Phases 1 to 6 and 8 are done. Phase 7 (local AI writing help) is on hold while key decisions on AI integration are taken; its first part is kept on a separate branch.
 
 | Phase | Name | What it delivers | Status |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Phases 1 to 6 are done. Phase 8 (quality hardening) is in progress. Phase 7 (loc
 | 5 | Documents | Background rendering, settings matrix, visual tests | Done (Word check R10 open) |
 | 6 | ATS engine | Checks, Job match, platform notes, import | Done |
 | 7 | Local AI | Writing help on your own computer, nothing invented | On hold (AI decisions pending) |
-| **8** | **QA hardening** | **Known defects, security review, performance, coverage** | **In progress (3 of 4)** |
+| 8 | QA hardening | Known defects, security review, performance, coverage | Done |
 | 9 | Release | Security policy, headers, final release checks | Planned |
 
 Phase 6 milestones: 1 ATS check, 2 Job match, 3 platform notes, 4 import of an existing resume (all done). Details per phase: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
@@ -136,7 +136,7 @@ One resume model feeds every output: the PDF, the Word file, the preview and the
 
 ## Quality
 
-Nothing is saved to the project history until every check passes. At the last commit (Phase 8 M2, 2 December 2026), 1,293 unit and document tests and 465 browser tests passed, with none failing.
+Nothing is saved to the project history until every check passes. At the last commit (Phase 8 M4, 2 December 2026), 1,298 unit and document tests and 483 browser tests passed, with none failing.
 
 Gates before every commit:
 
@@ -152,13 +152,13 @@ Gates before every commit:
 | Visual regression | Page 1 of every template matches its approved image | 14 |
 | ATS read-back | Every template × test resume read back from the real PDF | 43 |
 | ATS engine | Formatting checks, job ad analysis, platform notes | 20 |
-| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 465 passed, 9 skipped |
+| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 483 passed, 15 skipped |
 
-The 9 skipped browser tests are known and recorded in [TESTING_STRATEGY.md](TESTING_STRATEGY.md): WebKit skips links on Tab by default (covered by manual Safari testing), and tooltips are not tested on touch screens by design. Firefox runs separately before release (R16). Test resumes are invented people; no real personal data is used.
+The 15 skipped browser tests are known and recorded in [TESTING_STRATEGY.md](TESTING_STRATEGY.md): WebKit skips links on Tab by default (covered by manual Safari testing), and tooltips are not tested on touch screens by design. Firefox runs separately before release (R16). Test resumes are invented people; no real personal data is used.
 
 ## Open items before release
 
-Four checks need the owner, because they need real software or devices that automated tests cannot stand in for.
+These checks need the owner, because they need real software or devices that automated tests cannot stand in for. Step-by-step guide: [MANUAL_RELEASE_CHECKLIST.md](MANUAL_RELEASE_CHECKLIST.md).
 
 - [ ] **Microsoft Word (R10):** open the downloaded Word files in real Word and compare them with the PDF. The automated check was blocked by a hidden Word dialog.
 - [ ] **Screen reader (R11):** a manual pass with NVDA in Firefox, because the automated accessibility scan crashes Firefox on the editor.
@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-02 | Phase 8 M4 | Phase 8 complete. Fixed: typing lost when an iPhone/iPad tab was closed right after typing. Added wide-screen and durability tests and the manual release checklist |
 | 2026-12-02 | Phase 8 M3 | Performance measured on battery: exports and import well within targets; preview waits 0.3 s instead of 0.6 s (target revised to 1.5 s); import moved to a background worker. Typing speed and first load at or over their limits on a slow laptop on battery (decision pending) |
 | 2026-12-02 | Phase 8 M2 | Security review: proven that a full journey sends nothing off the device; backup photos must be real images; Word import protected against zip bombs; no vulnerable libraries |
 | 2026-12-02 | Phase 8 M1 | Phase 7 put on hold, Phase 8 first. Fixed: contact items split across lines in 6 PDF templates; resumes stay accessible after the Phase 7 preview upgraded browser storage |

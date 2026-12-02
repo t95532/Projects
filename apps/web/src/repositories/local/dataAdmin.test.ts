@@ -13,6 +13,7 @@ import { shouldRemindBackup } from '../../features/data/backupActions.ts';
 import { bytesToBase64, hasImageSignature, parseBackupText, type ImportPreview } from '../backup.ts';
 import type { ChangeEvent } from '../types.ts';
 import { applyImport, buildBackup, deleteEverything, exportBackup } from './dataAdmin.ts';
+import { writeDraft } from './draftStore.ts';
 import { openLocalStore, openTemporaryStore, type LocalStore } from './store.ts';
 
 let seq = 0;
@@ -245,8 +246,25 @@ describe('delete everything', () => {
     const otherTab = await open(s.location.name, s.location.channelName);
     const events: ChangeEvent[] = [];
     otherTab.bus.subscribe((e) => events.push(e));
+    const items = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      get length() {
+        return items.size;
+      },
+      key: (i: number) => [...items.keys()][i] ?? null,
+      getItem: (k: string) => items.get(k) ?? null,
+      setItem: (k: string, v: string) => void items.set(k, v),
+      removeItem: (k: string) => void items.delete(k),
+      clear: () => items.clear(),
+    });
+    writeDraft('some-resume-id', 1, structuredClone(allFixtures.shortFresher));
+    localStorage.setItem('unrelated-key', 'kept');
     await deleteEverything({ store: s, ...s.location });
     expect((await deps.indexedDB.databases()).map((d) => d.name)).not.toContain(s.location.name);
+    // Emergency copies of unsaved edits live outside IndexedDB and are removed too; other keys are untouched.
+    expect(localStorage.getItem('applymate.draft:some-resume-id')).toBeNull();
+    expect(localStorage.getItem('unrelated-key')).toBe('kept');
+    vi.unstubAllGlobals();
     await vi.waitFor(() => expect(events).toContainEqual({ type: 'erased' }));
   });
 
