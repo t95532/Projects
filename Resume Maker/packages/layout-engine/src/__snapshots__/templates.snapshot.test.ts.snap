@@ -1,0 +1,7581 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ats-standard layout is unchanged > edgeCases > custom accent, 110% text 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Zoë Fernandes-Bhattacharya",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Product Analyst – Payments & Growth",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "link": "mailto:zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+          "text": "zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "+44 20 7946 0958",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "São Paulo, Brazil",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+          "text": "portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+        },
+      ],
+      "style": "contact",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Product Analyst",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jan 2023 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Café Pagamentos Ltda.",
+                },
+              ],
+              "right": [
+                {
+                  "text": "São Paulo",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Ran ",
+                  },
+                  {
+                    "bold": true,
+                    "text": "42 A/B experiments",
+                  },
+                  {
+                    "text": " on checkout; the winning variant raised conversion by 3.1% and added ₹4.2 crore in annual revenue. See the ",
+                  },
+                  {
+                    "link": "https://blog.example.com/checkout-experiments",
+                    "text": "public write-up",
+                  },
+                  {
+                    "text": ".",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Built a self-serve experimentation dashboard in Looker that product managers now use weekly; it replaced a manual spreadsheet process that previously took two analysts roughly three days every month to compile, reconcile and distribute, and it introduced consistent guardrail metrics (refund rate, latency, chargebacks) so that teams could no longer ship a variant that improved conversion while quietly harming customer trust or payment reliability in ways that only surfaced weeks later in finance reconciliation reports.",
+          },
+        ],
+        [
+          {
+            "text": "Supercalifragilisticexpialidociousunbreakabletokenwithoutanyspacesthatmustwrapsafelyinsidethecolumnwithoutoverflowingthemargin.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "SPEAKING",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Naïve Bayes in Production — “What We Got Wrong”",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Oct 2024",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "PyCon Brasil",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "TECHNICAL SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "SQL, Python, Looker, BigQuery, Statistics, A/B testing, C#, C++, .NET",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#374151",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+  },
+  "meta": {
+    "author": "Zoë Fernandes-Bhattacharya",
+    "language": "en",
+    "subject": "Product Analyst – Payments & Growth",
+    "title": "Zoë Fernandes-Bhattacharya – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 1.7,
+      "spaceBeforePt": 0,
+    },
+    "contact": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4.4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 12.7,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#111827",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 22,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.7,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 11,
+    },
+  },
+}
+`;
+
+exports[`ats-standard layout is unchanged > edgeCases > default accent and size 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Zoë Fernandes-Bhattacharya",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Product Analyst – Payments & Growth",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "link": "mailto:zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+          "text": "zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "+44 20 7946 0958",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "São Paulo, Brazil",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+          "text": "portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+        },
+      ],
+      "style": "contact",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Product Analyst",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jan 2023 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Café Pagamentos Ltda.",
+                },
+              ],
+              "right": [
+                {
+                  "text": "São Paulo",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Ran ",
+                  },
+                  {
+                    "bold": true,
+                    "text": "42 A/B experiments",
+                  },
+                  {
+                    "text": " on checkout; the winning variant raised conversion by 3.1% and added ₹4.2 crore in annual revenue. See the ",
+                  },
+                  {
+                    "link": "https://blog.example.com/checkout-experiments",
+                    "text": "public write-up",
+                  },
+                  {
+                    "text": ".",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Built a self-serve experimentation dashboard in Looker that product managers now use weekly; it replaced a manual spreadsheet process that previously took two analysts roughly three days every month to compile, reconcile and distribute, and it introduced consistent guardrail metrics (refund rate, latency, chargebacks) so that teams could no longer ship a variant that improved conversion while quietly harming customer trust or payment reliability in ways that only surfaced weeks later in finance reconciliation reports.",
+          },
+        ],
+        [
+          {
+            "text": "Supercalifragilisticexpialidociousunbreakabletokenwithoutanyspacesthatmustwrapsafelyinsidethecolumnwithoutoverflowingthemargin.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "SPEAKING",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Naïve Bayes in Production — “What We Got Wrong”",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Oct 2024",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "PyCon Brasil",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "TECHNICAL SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "SQL, Python, Looker, BigQuery, Statistics, A/B testing, C#, C++, .NET",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#374151",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+  },
+  "meta": {
+    "author": "Zoë Fernandes-Bhattacharya",
+    "language": "en",
+    "subject": "Product Analyst – Payments & Growth",
+    "title": "Zoë Fernandes-Bhattacharya – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 1.5,
+      "spaceBeforePt": 0,
+    },
+    "contact": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 9.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 11.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#111827",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 20,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#1F3A5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 11.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 10,
+    },
+  },
+}
+`;
+
+exports[`ats-standard layout is unchanged > longSenior > custom accent, 110% text 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Priya Raghavan",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Director of Data Engineering",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "link": "mailto:priya.raghavan@example.com",
+          "noBreak": true,
+          "text": "priya.raghavan@example.com",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "+91 99887 66554",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "Bengaluru, Karnataka, India",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://www.linkedin.com/in/priya-raghavan-example",
+          "noBreak": true,
+          "text": "linkedin.com/in/priya-raghavan-example",
+        },
+      ],
+      "style": "contact",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PROFESSIONAL SUMMARY",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Data engineering leader with 18 years of experience building analytics platforms for retail, payments and healthcare. Known for turning fragile pipelines into reliable, well-governed data products and for growing high-performing engineering teams.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "WORK EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Director of Data Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Apr 2021 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Contoso Retail",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Bengaluru",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineering Manager",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2017 – Mar 2021",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Fabrikam Payments",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Lead Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2014 – Mar 2017",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Tailspin Logistics",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2011 – Mar 2014",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Litware Health",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2008 – Mar 2011",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Adventure Works",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "EDUCATION",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "M.Tech, Computational Science",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2006 – 2008",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Indian Institute of Science",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "B.Tech, Computer Science",
+            },
+          ],
+          "right": [
+            {
+              "text": "2002 – 2006",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "National Institute of Technology, Tiruchirappalli",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Executive Certificate, Leadership",
+            },
+          ],
+          "right": [
+            {
+              "text": "2019",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Indian School of Business",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "TECHNICAL SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Platforms: ",
+            },
+            {
+              "text": "AWS, Snowflake, Databricks, Kafka, Airflow, dbt",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "Languages: ",
+        },
+        {
+          "text": "Python, SQL, Scala, Java",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "Practices: ",
+        },
+        {
+          "text": "Data governance, Data contracts, FinOps, Data mesh",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "SOFT SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Stakeholder management, Hiring and mentoring, Budget ownership, Executive communication",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "CERTIFICATIONS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "AWS Certified Data Engineer – Associate",
+            },
+            {
+              "text": " — Amazon Web Services, Feb 2024",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "SnowPro Core Certification",
+        },
+        {
+          "text": " — Snowflake, Sep 2022",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "ACHIEVEMENTS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Contoso Leadership Award",
+            },
+            {
+              "text": " (2023)",
+            },
+            {
+              "text": ": ",
+            },
+            {
+              "text": "Recognised for delivering the unified customer data platform ahead of schedule.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PUBLICATIONS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Practical Data Contracts at Scale",
+            },
+            {
+              "text": " — DataEngConf India, Aug 2024",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "VOLUNTEER EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Mentor",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2018 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Women in Data Bengaluru",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Mentor 6 early-career engineers per year through a structured 12-week programme.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "LANGUAGES",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "English (Fluent), Tamil (Native), Kannada (Professional)",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#374151",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+  },
+  "meta": {
+    "author": "Priya Raghavan",
+    "language": "en",
+    "subject": "Director of Data Engineering",
+    "title": "Priya Raghavan – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 1.7,
+      "spaceBeforePt": 0,
+    },
+    "contact": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4.4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 12.7,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#111827",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 22,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.7,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 11,
+    },
+  },
+}
+`;
+
+exports[`ats-standard layout is unchanged > longSenior > default accent and size 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Priya Raghavan",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Director of Data Engineering",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "link": "mailto:priya.raghavan@example.com",
+          "noBreak": true,
+          "text": "priya.raghavan@example.com",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "+91 99887 66554",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "Bengaluru, Karnataka, India",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://www.linkedin.com/in/priya-raghavan-example",
+          "noBreak": true,
+          "text": "linkedin.com/in/priya-raghavan-example",
+        },
+      ],
+      "style": "contact",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PROFESSIONAL SUMMARY",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Data engineering leader with 18 years of experience building analytics platforms for retail, payments and healthcare. Known for turning fragile pipelines into reliable, well-governed data products and for growing high-performing engineering teams.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "WORK EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Director of Data Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Apr 2021 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Contoso Retail",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Bengaluru",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineering Manager",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2017 – Mar 2021",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Fabrikam Payments",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Lead Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2014 – Mar 2017",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Tailspin Logistics",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2011 – Mar 2014",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Litware Health",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2008 – Mar 2011",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Adventure Works",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "EDUCATION",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "M.Tech, Computational Science",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2006 – 2008",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Indian Institute of Science",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "B.Tech, Computer Science",
+            },
+          ],
+          "right": [
+            {
+              "text": "2002 – 2006",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "National Institute of Technology, Tiruchirappalli",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Executive Certificate, Leadership",
+            },
+          ],
+          "right": [
+            {
+              "text": "2019",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Indian School of Business",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "TECHNICAL SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Platforms: ",
+            },
+            {
+              "text": "AWS, Snowflake, Databricks, Kafka, Airflow, dbt",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "Languages: ",
+        },
+        {
+          "text": "Python, SQL, Scala, Java",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "Practices: ",
+        },
+        {
+          "text": "Data governance, Data contracts, FinOps, Data mesh",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "SOFT SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Stakeholder management, Hiring and mentoring, Budget ownership, Executive communication",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "CERTIFICATIONS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "AWS Certified Data Engineer – Associate",
+            },
+            {
+              "text": " — Amazon Web Services, Feb 2024",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "SnowPro Core Certification",
+        },
+        {
+          "text": " — Snowflake, Sep 2022",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "ACHIEVEMENTS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Contoso Leadership Award",
+            },
+            {
+              "text": " (2023)",
+            },
+            {
+              "text": ": ",
+            },
+            {
+              "text": "Recognised for delivering the unified customer data platform ahead of schedule.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PUBLICATIONS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Practical Data Contracts at Scale",
+            },
+            {
+              "text": " — DataEngConf India, Aug 2024",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "VOLUNTEER EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Mentor",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2018 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Women in Data Bengaluru",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Mentor 6 early-career engineers per year through a structured 12-week programme.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "LANGUAGES",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "English (Fluent), Tamil (Native), Kannada (Professional)",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#374151",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+  },
+  "meta": {
+    "author": "Priya Raghavan",
+    "language": "en",
+    "subject": "Director of Data Engineering",
+    "title": "Priya Raghavan – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 1.5,
+      "spaceBeforePt": 0,
+    },
+    "contact": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 9.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 11.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#111827",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 20,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#1F3A5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 11.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 10,
+    },
+  },
+}
+`;
+
+exports[`ats-standard layout is unchanged > shortFresher > custom accent, 110% text 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Aarav Mehta",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Computer Science Graduate",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "link": "mailto:aarav.mehta@example.com",
+          "noBreak": true,
+          "text": "aarav.mehta@example.com",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "+91 98765 43210",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "Pune, India",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://www.linkedin.com/in/aarav-mehta-example",
+          "noBreak": true,
+          "text": "linkedin.com/in/aarav-mehta-example",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://github.com/aarav-example",
+          "noBreak": true,
+          "text": "github.com/aarav-example",
+        },
+      ],
+      "style": "contact",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PROFESSIONAL SUMMARY",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Computer Science graduate with internship experience building REST APIs in Java and Spring Boot. Comfortable with SQL, Git and Agile teamwork; looking for a backend engineering role.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "EDUCATION",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "B.E., Computer Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jul 2022 – May 2026",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Savitribai Phule Pune University",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune · CGPA 8.4 / 10",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "WORK EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Software Engineering Intern",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jun 2025 – Dec 2025",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Northwind Analytics",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Built three REST endpoints in Spring Boot for the reporting service, covered by JUnit tests.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Reduced a slow SQL report query from 9 s to 1.2 s by adding a composite index.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PROJECTS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Campus Event Planner",
+                },
+                {
+                  "text": " — ",
+                },
+                {
+                  "link": "https://github.com/aarav-example/event-planner",
+                  "text": "github.com/aarav-example/event-planner",
+                },
+              ],
+              "right": [],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "runs": [
+                {
+                  "bold": true,
+                  "text": "Technologies: ",
+                },
+                {
+                  "text": "React, Node.js, PostgreSQL",
+                },
+              ],
+              "style": "body",
+              "type": "paragraph",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Web app used by 4 student clubs to schedule events and track RSVPs.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "TECHNICAL SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Languages: ",
+            },
+            {
+              "text": "Java, JavaScript, SQL, Python",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "Tools: ",
+        },
+        {
+          "text": "Spring Boot, React, Git, Docker",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "LANGUAGES",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "English (Fluent), Hindi (Native), Marathi (Native)",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#374151",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+  },
+  "meta": {
+    "author": "Aarav Mehta",
+    "language": "en",
+    "subject": "Computer Science Graduate",
+    "title": "Aarav Mehta – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 1.7,
+      "spaceBeforePt": 0,
+    },
+    "contact": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4.4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 12.7,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#111827",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 22,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.7,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 11,
+    },
+  },
+}
+`;
+
+exports[`ats-standard layout is unchanged > shortFresher > default accent and size 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Aarav Mehta",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Computer Science Graduate",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "runs": [
+        {
+          "link": "mailto:aarav.mehta@example.com",
+          "noBreak": true,
+          "text": "aarav.mehta@example.com",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "+91 98765 43210",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "noBreak": true,
+          "text": "Pune, India",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://www.linkedin.com/in/aarav-mehta-example",
+          "noBreak": true,
+          "text": "linkedin.com/in/aarav-mehta-example",
+        },
+        {
+          "text": "  |  ",
+        },
+        {
+          "link": "https://github.com/aarav-example",
+          "noBreak": true,
+          "text": "github.com/aarav-example",
+        },
+      ],
+      "style": "contact",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PROFESSIONAL SUMMARY",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Computer Science graduate with internship experience building REST APIs in Java and Spring Boot. Comfortable with SQL, Git and Agile teamwork; looking for a backend engineering role.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "EDUCATION",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "B.E., Computer Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jul 2022 – May 2026",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Savitribai Phule Pune University",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune · CGPA 8.4 / 10",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "WORK EXPERIENCE",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Software Engineering Intern",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jun 2025 – Dec 2025",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Northwind Analytics",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Built three REST endpoints in Spring Boot for the reporting service, covered by JUnit tests.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Reduced a slow SQL report query from 9 s to 1.2 s by adding a composite index.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "PROJECTS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Campus Event Planner",
+                },
+                {
+                  "text": " — ",
+                },
+                {
+                  "link": "https://github.com/aarav-example/event-planner",
+                  "text": "github.com/aarav-example/event-planner",
+                },
+              ],
+              "right": [],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "runs": [
+                {
+                  "bold": true,
+                  "text": "Technologies: ",
+                },
+                {
+                  "text": "React, Node.js, PostgreSQL",
+                },
+              ],
+              "style": "body",
+              "type": "paragraph",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Web app used by 4 student clubs to schedule events and track RSVPs.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "TECHNICAL SKILLS",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Languages: ",
+            },
+            {
+              "text": "Java, JavaScript, SQL, Python",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "runs": [
+        {
+          "bold": true,
+          "text": "Tools: ",
+        },
+        {
+          "text": "Spring Boot, React, Git, Docker",
+        },
+      ],
+      "style": "body",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#9CA3AF",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "LANGUAGES",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "English (Fluent), Hindi (Native), Marathi (Native)",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#374151",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+  },
+  "meta": {
+    "author": "Aarav Mehta",
+    "language": "en",
+    "subject": "Computer Science Graduate",
+    "title": "Aarav Mehta – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 1.5,
+      "spaceBeforePt": 0,
+    },
+    "contact": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 9.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 11.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#111827",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 20,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#1F3A5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 11.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 10,
+    },
+  },
+}
+`;
+
+exports[`professional-two-column layout is unchanged > edgeCases > custom accent, 110% text 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Zoë Fernandes-Bhattacharya",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Product Analyst – Payments & Growth",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Product Analyst",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jan 2023 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Café Pagamentos Ltda.",
+                },
+              ],
+              "right": [
+                {
+                  "text": "São Paulo",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Ran ",
+                  },
+                  {
+                    "bold": true,
+                    "text": "42 A/B experiments",
+                  },
+                  {
+                    "text": " on checkout; the winning variant raised conversion by 3.1% and added ₹4.2 crore in annual revenue. See the ",
+                  },
+                  {
+                    "link": "https://blog.example.com/checkout-experiments",
+                    "text": "public write-up",
+                  },
+                  {
+                    "text": ".",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Built a self-serve experimentation dashboard in Looker that product managers now use weekly; it replaced a manual spreadsheet process that previously took two analysts roughly three days every month to compile, reconcile and distribute, and it introduced consistent guardrail metrics (refund rate, latency, chargebacks) so that teams could no longer ship a variant that improved conversion while quietly harming customer trust or payment reliability in ways that only surfaced weeks later in finance reconciliation reports.",
+          },
+        ],
+        [
+          {
+            "text": "Supercalifragilisticexpialidociousunbreakabletokenwithoutanyspacesthatmustwrapsafelyinsidethecolumnwithoutoverflowingthemargin.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Speaking",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Naïve Bayes in Production — “What We Got Wrong”",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Oct 2024",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "PyCon Brasil",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#7A1F5C",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Cambria",
+      "pdf": "Caladea",
+    },
+  },
+  "meta": {
+    "author": "Zoë Fernandes-Bhattacharya",
+    "language": "en",
+    "subject": "Product Analyst – Payments & Growth",
+    "title": "Zoë Fernandes-Bhattacharya – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "sidebar": {
+    "background": "#EEF2F7",
+    "blocks": [
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Contact",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "link": "mailto:zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+                "text": "zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "text": "+44 20 7946 0958",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "text": "São Paulo, Brazil",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+            "text": "portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Technical Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "SQL, Python, Looker, BigQuery, Statistics, A/B testing, C#, C++, .NET",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+    ],
+    "gapPt": 22,
+    "paddingPt": 10,
+    "side": "left",
+    "widthPt": 160,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 1.7,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#4B5563",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4.4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 13.2,
+      "spaceAfterPt": 6.6,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 24.2,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 13.8,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 11,
+    },
+    "sidebarBody": {
+      "color": "#1F2937",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 3.3,
+      "spaceBeforePt": 0,
+    },
+    "sidebarHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.1,
+      "spaceAfterPt": 3.3,
+      "spaceBeforePt": 11,
+    },
+  },
+}
+`;
+
+exports[`professional-two-column layout is unchanged > edgeCases > default accent and size 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Zoë Fernandes-Bhattacharya",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Product Analyst – Payments & Growth",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Product Analyst",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jan 2023 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Café Pagamentos Ltda.",
+                },
+              ],
+              "right": [
+                {
+                  "text": "São Paulo",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Ran ",
+                  },
+                  {
+                    "bold": true,
+                    "text": "42 A/B experiments",
+                  },
+                  {
+                    "text": " on checkout; the winning variant raised conversion by 3.1% and added ₹4.2 crore in annual revenue. See the ",
+                  },
+                  {
+                    "link": "https://blog.example.com/checkout-experiments",
+                    "text": "public write-up",
+                  },
+                  {
+                    "text": ".",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Built a self-serve experimentation dashboard in Looker that product managers now use weekly; it replaced a manual spreadsheet process that previously took two analysts roughly three days every month to compile, reconcile and distribute, and it introduced consistent guardrail metrics (refund rate, latency, chargebacks) so that teams could no longer ship a variant that improved conversion while quietly harming customer trust or payment reliability in ways that only surfaced weeks later in finance reconciliation reports.",
+          },
+        ],
+        [
+          {
+            "text": "Supercalifragilisticexpialidociousunbreakabletokenwithoutanyspacesthatmustwrapsafelyinsidethecolumnwithoutoverflowingthemargin.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Speaking",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Naïve Bayes in Production — “What We Got Wrong”",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Oct 2024",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "PyCon Brasil",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#1D4E5F",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Cambria",
+      "pdf": "Caladea",
+    },
+  },
+  "meta": {
+    "author": "Zoë Fernandes-Bhattacharya",
+    "language": "en",
+    "subject": "Product Analyst – Payments & Growth",
+    "title": "Zoë Fernandes-Bhattacharya – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "sidebar": {
+    "background": "#EEF2F7",
+    "blocks": [
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Contact",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "link": "mailto:zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+                "text": "zoe.fernandes.bhattacharya.long.address@example-company-domain.co.in",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "text": "+44 20 7946 0958",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "text": "São Paulo, Brazil",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+            "text": "portfolio.example.com/zoe-fernandes-bhattacharya/case-studies/payments-growth-experiments-2025?ref=resume&utm_source=applymate",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Technical Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "SQL, Python, Looker, BigQuery, Statistics, A/B testing, C#, C++, .NET",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+    ],
+    "gapPt": 22,
+    "paddingPt": 10,
+    "side": "left",
+    "widthPt": 160,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 1.5,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#4B5563",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 12,
+      "spaceAfterPt": 6,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 22,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 10,
+    },
+    "sidebarBody": {
+      "color": "#1F2937",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 9.5,
+      "spaceAfterPt": 3,
+      "spaceBeforePt": 0,
+    },
+    "sidebarHeading": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 11,
+      "spaceAfterPt": 3,
+      "spaceBeforePt": 10,
+    },
+  },
+}
+`;
+
+exports[`professional-two-column layout is unchanged > longSenior > custom accent, 110% text 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Priya Raghavan",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Director of Data Engineering",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Professional Summary",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Data engineering leader with 18 years of experience building analytics platforms for retail, payments and healthcare. Known for turning fragile pipelines into reliable, well-governed data products and for growing high-performing engineering teams.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Work Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Director of Data Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Apr 2021 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Contoso Retail",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Bengaluru",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineering Manager",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2017 – Mar 2021",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Fabrikam Payments",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Lead Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2014 – Mar 2017",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Tailspin Logistics",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2011 – Mar 2014",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Litware Health",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2008 – Mar 2011",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Adventure Works",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Education",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "M.Tech, Computational Science",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2006 – 2008",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Indian Institute of Science",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "B.Tech, Computer Science",
+            },
+          ],
+          "right": [
+            {
+              "text": "2002 – 2006",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "National Institute of Technology, Tiruchirappalli",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Executive Certificate, Leadership",
+            },
+          ],
+          "right": [
+            {
+              "text": "2019",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Indian School of Business",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Achievements",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Contoso Leadership Award",
+            },
+            {
+              "text": " (2023)",
+            },
+            {
+              "text": ": ",
+            },
+            {
+              "text": "Recognised for delivering the unified customer data platform ahead of schedule.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Publications",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Practical Data Contracts at Scale",
+            },
+            {
+              "text": " — DataEngConf India, Aug 2024",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Volunteer Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Mentor",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2018 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Women in Data Bengaluru",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Mentor 6 early-career engineers per year through a structured 12-week programme.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#7A1F5C",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Cambria",
+      "pdf": "Caladea",
+    },
+  },
+  "meta": {
+    "author": "Priya Raghavan",
+    "language": "en",
+    "subject": "Director of Data Engineering",
+    "title": "Priya Raghavan – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "sidebar": {
+    "background": "#EEF2F7",
+    "blocks": [
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Contact",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "link": "mailto:priya.raghavan@example.com",
+                "text": "priya.raghavan@example.com",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "text": "+91 99887 66554",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "text": "Bengaluru, Karnataka, India",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://www.linkedin.com/in/priya-raghavan-example",
+            "text": "linkedin.com/in/priya-raghavan-example",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Technical Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "bold": true,
+                "text": "Platforms: ",
+              },
+              {
+                "text": "AWS, Snowflake, Databricks, Kafka, Airflow, dbt",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "Languages: ",
+          },
+          {
+            "text": "Python, SQL, Scala, Java",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "Practices: ",
+          },
+          {
+            "text": "Data governance, Data contracts, FinOps, Data mesh",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Soft Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "Stakeholder management, Hiring and mentoring, Budget ownership, Executive communication",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Certifications",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "bold": true,
+                "text": "AWS Certified Data Engineer – Associate",
+              },
+              {
+                "text": " — Amazon Web Services, Feb 2024",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "SnowPro Core Certification",
+          },
+          {
+            "text": " — Snowflake, Sep 2022",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Languages",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "English (Fluent), Tamil (Native), Kannada (Professional)",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+    ],
+    "gapPt": 22,
+    "paddingPt": 10,
+    "side": "left",
+    "widthPt": 160,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 1.7,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#4B5563",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4.4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 13.2,
+      "spaceAfterPt": 6.6,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 24.2,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 13.8,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 11,
+    },
+    "sidebarBody": {
+      "color": "#1F2937",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 3.3,
+      "spaceBeforePt": 0,
+    },
+    "sidebarHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.1,
+      "spaceAfterPt": 3.3,
+      "spaceBeforePt": 11,
+    },
+  },
+}
+`;
+
+exports[`professional-two-column layout is unchanged > longSenior > default accent and size 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Priya Raghavan",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Director of Data Engineering",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Professional Summary",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Data engineering leader with 18 years of experience building analytics platforms for retail, payments and healthcare. Known for turning fragile pipelines into reliable, well-governed data products and for growing high-performing engineering teams.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Work Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Director of Data Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Apr 2021 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Contoso Retail",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Bengaluru",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineering Manager",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2017 – Mar 2021",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Fabrikam Payments",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Lead Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2014 – Mar 2017",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Tailspin Logistics",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Senior Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2011 – Mar 2014",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Litware Health",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Data Engineer",
+            },
+          ],
+          "right": [
+            {
+              "text": "Apr 2008 – Mar 2011",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Adventure Works",
+            },
+          ],
+          "right": [
+            {
+              "text": "Bengaluru",
+            },
+          ],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Led a team of 14 engineers across three squads delivering the company-wide data platform on AWS, serving 120 internal analysts.",
+              },
+            ],
+          ],
+          "style": "bullet",
+          "type": "bulletList",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Migrated 300+ legacy ETL jobs from on-premise Informatica to dbt and Airflow, cutting nightly batch time from 7 hours to 95 minutes.",
+          },
+        ],
+        [
+          {
+            "text": "Introduced data contracts and automated quality checks, reducing downstream reporting incidents by 60% year over year.",
+          },
+        ],
+        [
+          {
+            "text": "Partnered with finance and product leadership to define 40 certified business metrics with a single semantic layer.",
+          },
+        ],
+        [
+          {
+            "text": "Owned an annual cloud budget of USD 2.1M and reduced spend by 23% through storage tiering and warehouse right-sizing.",
+          },
+        ],
+        [
+          {
+            "text": "Hired and mentored 9 engineers, 4 of whom were promoted to senior or lead roles within two years.",
+          },
+        ],
+        [
+          {
+            "text": "Designed a streaming ingestion pipeline on Kafka processing 1.5 billion events per day with exactly-once delivery guarantees.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Education",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "M.Tech, Computational Science",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2006 – 2008",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Indian Institute of Science",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "B.Tech, Computer Science",
+            },
+          ],
+          "right": [
+            {
+              "text": "2002 – 2006",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "National Institute of Technology, Tiruchirappalli",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "left": [
+            {
+              "bold": true,
+              "text": "Executive Certificate, Leadership",
+            },
+          ],
+          "right": [
+            {
+              "text": "2019",
+            },
+          ],
+          "style": "entryTitle",
+          "type": "splitLine",
+        },
+        {
+          "left": [
+            {
+              "italic": true,
+              "text": "Indian School of Business",
+            },
+          ],
+          "right": [],
+          "style": "entryMeta",
+          "type": "splitLine",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Achievements",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Contoso Leadership Award",
+            },
+            {
+              "text": " (2023)",
+            },
+            {
+              "text": ": ",
+            },
+            {
+              "text": "Recognised for delivering the unified customer data platform ahead of schedule.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Publications",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "bold": true,
+              "text": "Practical Data Contracts at Scale",
+            },
+            {
+              "text": " — DataEngConf India, Aug 2024",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Volunteer Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Mentor",
+                },
+              ],
+              "right": [
+                {
+                  "text": "2018 – Present",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Women in Data Bengaluru",
+                },
+              ],
+              "right": [],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Mentor 6 early-career engineers per year through a structured 12-week programme.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#1D4E5F",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Cambria",
+      "pdf": "Caladea",
+    },
+  },
+  "meta": {
+    "author": "Priya Raghavan",
+    "language": "en",
+    "subject": "Director of Data Engineering",
+    "title": "Priya Raghavan – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "sidebar": {
+    "background": "#EEF2F7",
+    "blocks": [
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Contact",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "link": "mailto:priya.raghavan@example.com",
+                "text": "priya.raghavan@example.com",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "text": "+91 99887 66554",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "text": "Bengaluru, Karnataka, India",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://www.linkedin.com/in/priya-raghavan-example",
+            "text": "linkedin.com/in/priya-raghavan-example",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Technical Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "bold": true,
+                "text": "Platforms: ",
+              },
+              {
+                "text": "AWS, Snowflake, Databricks, Kafka, Airflow, dbt",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "Languages: ",
+          },
+          {
+            "text": "Python, SQL, Scala, Java",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "Practices: ",
+          },
+          {
+            "text": "Data governance, Data contracts, FinOps, Data mesh",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Soft Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "Stakeholder management, Hiring and mentoring, Budget ownership, Executive communication",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Certifications",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "bold": true,
+                "text": "AWS Certified Data Engineer – Associate",
+              },
+              {
+                "text": " — Amazon Web Services, Feb 2024",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "SnowPro Core Certification",
+          },
+          {
+            "text": " — Snowflake, Sep 2022",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Languages",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "English (Fluent), Tamil (Native), Kannada (Professional)",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+    ],
+    "gapPt": 22,
+    "paddingPt": 10,
+    "side": "left",
+    "widthPt": 160,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 1.5,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#4B5563",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 12,
+      "spaceAfterPt": 6,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 22,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 10,
+    },
+    "sidebarBody": {
+      "color": "#1F2937",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 9.5,
+      "spaceAfterPt": 3,
+      "spaceBeforePt": 0,
+    },
+    "sidebarHeading": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 11,
+      "spaceAfterPt": 3,
+      "spaceBeforePt": 10,
+    },
+  },
+}
+`;
+
+exports[`professional-two-column layout is unchanged > shortFresher > custom accent, 110% text 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Aarav Mehta",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Computer Science Graduate",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Professional Summary",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Computer Science graduate with internship experience building REST APIs in Java and Spring Boot. Comfortable with SQL, Git and Agile teamwork; looking for a backend engineering role.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Education",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "B.E., Computer Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jul 2022 – May 2026",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Savitribai Phule Pune University",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune · CGPA 8.4 / 10",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Work Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Software Engineering Intern",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jun 2025 – Dec 2025",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Northwind Analytics",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Built three REST endpoints in Spring Boot for the reporting service, covered by JUnit tests.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Reduced a slow SQL report query from 9 s to 1.2 s by adding a composite index.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Projects",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Campus Event Planner",
+                },
+                {
+                  "text": " — ",
+                },
+                {
+                  "link": "https://github.com/aarav-example/event-planner",
+                  "text": "github.com/aarav-example/event-planner",
+                },
+              ],
+              "right": [],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "runs": [
+                {
+                  "bold": true,
+                  "text": "Technologies: ",
+                },
+                {
+                  "text": "React, Node.js, PostgreSQL",
+                },
+              ],
+              "style": "body",
+              "type": "paragraph",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Web app used by 4 student clubs to schedule events and track RSVPs.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#7A1F5C",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Cambria",
+      "pdf": "Caladea",
+    },
+  },
+  "meta": {
+    "author": "Aarav Mehta",
+    "language": "en",
+    "subject": "Computer Science Graduate",
+    "title": "Aarav Mehta – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "sidebar": {
+    "background": "#EEF2F7",
+    "blocks": [
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Contact",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "link": "mailto:aarav.mehta@example.com",
+                "text": "aarav.mehta@example.com",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "text": "+91 98765 43210",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "text": "Pune, India",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://www.linkedin.com/in/aarav-mehta-example",
+            "text": "linkedin.com/in/aarav-mehta-example",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://github.com/aarav-example",
+            "text": "github.com/aarav-example",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Technical Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "bold": true,
+                "text": "Languages: ",
+              },
+              {
+                "text": "Java, JavaScript, SQL, Python",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "Tools: ",
+          },
+          {
+            "text": "Spring Boot, React, Git, Docker",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Languages",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "English (Fluent), Hindi (Native), Marathi (Native)",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+    ],
+    "gapPt": 22,
+    "paddingPt": 10,
+    "side": "left",
+    "widthPt": 160,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 1.7,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#4B5563",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 11.6,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4.4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 13.2,
+      "spaceAfterPt": 6.6,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 24.2,
+      "spaceAfterPt": 2.2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 13.8,
+      "spaceAfterPt": 4.4,
+      "spaceBeforePt": 11,
+    },
+    "sidebarBody": {
+      "color": "#1F2937",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 3.3,
+      "spaceBeforePt": 0,
+    },
+    "sidebarHeading": {
+      "bold": true,
+      "color": "#7A1F5C",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.1,
+      "spaceAfterPt": 3.3,
+      "spaceBeforePt": 11,
+    },
+  },
+}
+`;
+
+exports[`professional-two-column layout is unchanged > shortFresher > default accent and size 1`] = `
+{
+  "body": [
+    {
+      "level": 1,
+      "runs": [
+        {
+          "text": "Aarav Mehta",
+        },
+      ],
+      "style": "name",
+      "type": "heading",
+    },
+    {
+      "runs": [
+        {
+          "text": "Computer Science Graduate",
+        },
+      ],
+      "style": "headline",
+      "type": "paragraph",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Professional Summary",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "runs": [
+            {
+              "text": "Computer Science graduate with internship experience building REST APIs in Java and Spring Boot. Comfortable with SQL, Git and Agile teamwork; looking for a backend engineering role.",
+            },
+          ],
+          "style": "body",
+          "type": "paragraph",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Education",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "B.E., Computer Engineering",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jul 2022 – May 2026",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Savitribai Phule Pune University",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune · CGPA 8.4 / 10",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Work Experience",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Software Engineering Intern",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Jun 2025 – Dec 2025",
+                },
+              ],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "left": [
+                {
+                  "italic": true,
+                  "text": "Northwind Analytics",
+                },
+              ],
+              "right": [
+                {
+                  "text": "Pune",
+                },
+              ],
+              "style": "entryMeta",
+              "type": "splitLine",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Built three REST endpoints in Spring Boot for the reporting service, covered by JUnit tests.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+    {
+      "items": [
+        [
+          {
+            "text": "Reduced a slow SQL report query from 9 s to 1.2 s by adding a composite index.",
+          },
+        ],
+      ],
+      "style": "bullet",
+      "type": "bulletList",
+    },
+    {
+      "blocks": [
+        {
+          "level": 2,
+          "rule": {
+            "color": "#CBD5E1",
+            "gapPt": 2,
+            "thicknessPt": 0.75,
+          },
+          "runs": [
+            {
+              "text": "Projects",
+            },
+          ],
+          "style": "sectionHeading",
+          "type": "heading",
+        },
+        {
+          "blocks": [
+            {
+              "left": [
+                {
+                  "bold": true,
+                  "text": "Campus Event Planner",
+                },
+                {
+                  "text": " — ",
+                },
+                {
+                  "link": "https://github.com/aarav-example/event-planner",
+                  "text": "github.com/aarav-example/event-planner",
+                },
+              ],
+              "right": [],
+              "style": "entryTitle",
+              "type": "splitLine",
+            },
+            {
+              "runs": [
+                {
+                  "bold": true,
+                  "text": "Technologies: ",
+                },
+                {
+                  "text": "React, Node.js, PostgreSQL",
+                },
+              ],
+              "style": "body",
+              "type": "paragraph",
+            },
+            {
+              "items": [
+                [
+                  {
+                    "text": "Web app used by 4 student clubs to schedule events and track RSVPs.",
+                  },
+                ],
+              ],
+              "style": "bullet",
+              "type": "bulletList",
+            },
+          ],
+          "keepTogether": true,
+          "type": "group",
+        },
+      ],
+      "keepTogether": true,
+      "type": "group",
+    },
+  ],
+  "bulletColor": "#1D4E5F",
+  "fonts": {
+    "body": {
+      "docx": "Calibri",
+      "pdf": "Carlito",
+    },
+    "heading": {
+      "docx": "Cambria",
+      "pdf": "Caladea",
+    },
+  },
+  "meta": {
+    "author": "Aarav Mehta",
+    "language": "en",
+    "subject": "Computer Science Graduate",
+    "title": "Aarav Mehta – Resume",
+  },
+  "page": {
+    "heightPt": 841.89,
+    "margins": {
+      "bottom": 50,
+      "left": 50,
+      "right": 50,
+      "top": 50,
+    },
+    "size": "A4",
+    "widthPt": 595.28,
+  },
+  "sidebar": {
+    "background": "#EEF2F7",
+    "blocks": [
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Contact",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "link": "mailto:aarav.mehta@example.com",
+                "text": "aarav.mehta@example.com",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "text": "+91 98765 43210",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "text": "Pune, India",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://www.linkedin.com/in/aarav-mehta-example",
+            "text": "linkedin.com/in/aarav-mehta-example",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "runs": [
+          {
+            "link": "https://github.com/aarav-example",
+            "text": "github.com/aarav-example",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Technical Skills",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "bold": true,
+                "text": "Languages: ",
+              },
+              {
+                "text": "Java, JavaScript, SQL, Python",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+      {
+        "runs": [
+          {
+            "bold": true,
+            "text": "Tools: ",
+          },
+          {
+            "text": "Spring Boot, React, Git, Docker",
+          },
+        ],
+        "style": "sidebarBody",
+        "type": "paragraph",
+      },
+      {
+        "blocks": [
+          {
+            "level": 2,
+            "runs": [
+              {
+                "text": "Languages",
+              },
+            ],
+            "style": "sidebarHeading",
+            "type": "heading",
+          },
+          {
+            "runs": [
+              {
+                "text": "English (Fluent), Hindi (Native), Marathi (Native)",
+              },
+            ],
+            "style": "sidebarBody",
+            "type": "paragraph",
+          },
+        ],
+        "keepTogether": true,
+        "type": "group",
+      },
+    ],
+    "gapPt": 22,
+    "paddingPt": 10,
+    "side": "left",
+    "widthPt": 160,
+  },
+  "styles": {
+    "body": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "bullet": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 1.5,
+      "spaceBeforePt": 0,
+    },
+    "entryMeta": {
+      "color": "#4B5563",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "entryTitle": {
+      "color": "#111827",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 10.5,
+      "spaceAfterPt": 0,
+      "spaceBeforePt": 4,
+    },
+    "headline": {
+      "color": "#374151",
+      "font": "body",
+      "lineHeight": 1.1,
+      "sizePt": 12,
+      "spaceAfterPt": 6,
+      "spaceBeforePt": 0,
+    },
+    "name": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1,
+      "sizePt": 22,
+      "spaceAfterPt": 2,
+      "spaceBeforePt": 0,
+    },
+    "sectionHeading": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 12.5,
+      "spaceAfterPt": 4,
+      "spaceBeforePt": 10,
+    },
+    "sidebarBody": {
+      "color": "#1F2937",
+      "font": "body",
+      "lineHeight": 1.15,
+      "sizePt": 9.5,
+      "spaceAfterPt": 3,
+      "spaceBeforePt": 0,
+    },
+    "sidebarHeading": {
+      "bold": true,
+      "color": "#1D4E5F",
+      "font": "heading",
+      "lineHeight": 1.1,
+      "sizePt": 11,
+      "spaceAfterPt": 3,
+      "spaceBeforePt": 10,
+    },
+  },
+}
+`;

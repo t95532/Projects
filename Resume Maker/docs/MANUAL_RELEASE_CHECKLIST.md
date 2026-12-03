@@ -1,0 +1,75 @@
+# ApplyMate AI — Manual release checklist
+
+These checks need a person, real software or real devices; automated tests cannot stand in for them. All of them must be done before release (TESTING_STRATEGY.md §4). Tick each box and note the date, device and anything that went wrong; report problems and they will be fixed with a regression test.
+
+Allow about 3 hours in total. Start the app with `pnpm dev` and open http://localhost:5173, or use the release build once Phase 9 provides one.
+
+## 1. Microsoft Word (R10, about 20 minutes)
+
+The Word files have never been opened in real Word. Automation was blocked by a Word dialog.
+
+- [ ] Open Microsoft Word once by hand and close any first-run, sign-in or activation dialog.
+- [ ] In a terminal in the `Resume Maker` folder, run `pnpm test:docs`, then `pnpm verify:word`.
+- [ ] The script reports every file as opened. Page counts match the PDF, or differ by at most one page.
+- [ ] Open three of the files from `tests/documents/__output__` in Word yourself (one ATS-safe template, one two-column template, the long resume). Check:
+  - [ ] no "Word found unreadable content" or repair message;
+  - [ ] headings look like headings, and bullet points are real bullets;
+  - [ ] links open;
+  - [ ] margins and page breaks look right; no line is cut off.
+
+## 2. Keyboard only (about 20 minutes)
+
+Unplug or ignore the mouse. Use Tab, Shift+Tab, Enter, Space, the arrow keys and Escape.
+
+- [ ] On the first Tab, "Skip to main content" appears and works.
+- [ ] Create a resume, fill in your name, email, one job with two bullet points, and a skill, all without the mouse.
+- [ ] Reorder a section with its Move up / Move down buttons; focus stays on the button.
+- [ ] Undo and redo with Ctrl+Z and Ctrl+Shift+Z.
+- [ ] Open "Choose a template…", pick one, close it with Escape; focus returns to the button.
+- [ ] Download a PDF and a Word file.
+- [ ] Import a resume file (the file picker opens with Enter).
+- [ ] You can always see where the focus is (a clear outline).
+
+## 3. Screen reader: NVDA with Chrome (about 45 minutes)
+
+Install NVDA (free, nvaccess.org). The full checklist is in ACCESSIBILITY_GUIDELINES.md §2; the essentials:
+
+- [ ] Each page announces its title and one main heading.
+- [ ] Every form field announces its label, whether it is required, and its error when there is one.
+- [ ] "Saved" and other status messages are announced without moving focus.
+- [ ] Dialogs announce their title; focus stays inside until closed.
+- [ ] The ATS check and Job match results can be read item by item.
+- [ ] The import review dialog reads what was found and what to check.
+
+## 4. Real phones and tablets (about 30 minutes)
+
+On the same Wi-Fi as the computer, or with the release build once it is online.
+
+- [ ] iPhone (Safari): create a resume, type, close the tab straight away, reopen: the text is there (this was a real bug, fixed in Phase 8).
+- [ ] Android phone (Chrome): same steps.
+- [ ] A tablet: the preview opens in a full-screen dialog and downloads work.
+- [ ] Turning the device sideways and back keeps your place and your text.
+- [ ] Text is readable without zooming; buttons are easy to tap.
+
+## 5. Firefox (R11, R16, about 30 minutes plus fixes)
+
+Firefox testing was set aside during development so it would not block other work. Before release:
+
+- [ ] Run `pnpm test:e2e:firefox`. Every test must pass; failures are fixed or recorded with the reason.
+- [ ] With NVDA and Firefox, repeat the essentials of section 3 on the editor, the library and My profile (the automated accessibility scan crashes Firefox on these pages, R11).
+
+## 6. Printing and PDF viewers (about 15 minutes)
+
+- [ ] Print one PDF on paper: margins, fonts and page breaks are right.
+- [ ] Open the PDFs in Adobe Acrobat Reader and in a browser: same result, links work.
+
+## Record
+
+| Section | Date | Device / software | Result | Notes |
+|---|---|---|---|---|
+| 1 Word | | | | |
+| 2 Keyboard | | | | |
+| 3 NVDA + Chrome | | | | |
+| 4 Devices | | | | |
+| 5 Firefox | | | | |
+| 6 Printing | | | | |

@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.13): 3px ring, 2px offset. */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /*
+   * Programmatic focus targets (route headings, <main>) are not interactive controls, so they need
+   * no focus indicator (WCAG 2.4.7 covers operable components). Focus is moved there only so screen
+   * readers and the next Tab press start from the new page content.
+   */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  /*
+   * The editor has a sticky toolbar. Keep focused controls clear of it when the browser scrolls them
+   * into view (WCAG 2.4.11 Focus Not Obscured).
+   */
+  [data-sticky-toolbar-scope] :is(input, select, textarea, button, h2, h3) {
+    scroll-margin-top: 7rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

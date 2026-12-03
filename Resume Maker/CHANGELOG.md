@@ -1,0 +1,288 @@
+# Changelog
+
+All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project has not been released yet.
+
+## [Unreleased]
+
+### Phase 8, milestone 4 — coverage; Phase 8 complete (2026-12-02)
+
+**Fixed**
+
+- **iPhone and iPad: closing the tab straight after typing no longer loses your last changes.** Mobile Safari could end the page before the save finished, so anything typed in the last second was lost. ApplyMate now keeps an emergency copy at that moment and restores it the next time you open the resume, with a message and the option to undo. The copy is removed once saved, and by "Delete everything".
+
+**Added**
+
+- Checks at 1920 and 2560 pixels wide, closing the tab right after typing, and the request to keep this site's data.
+- docs/MANUAL_RELEASE_CHECKLIST.md: the checks only a person can do before release (Word, keyboard, screen reader, real phones and tablets, Firefox, printing), step by step with time estimates.
+
+**Phase 8 (quality hardening) is complete.** Open for the owner: typing speed on slow laptops on battery (an editor restructure), the manual checklist, and the Phase 7 AI decisions.
+### Phase 8, milestone 3 — performance (2026-12-02)
+
+**Changed**
+
+- **The live preview updates sooner after you pause typing:** it now waits 0.3 s instead of 0.6 s before redrawing. The target is now "within 1.5 s of pausing on a low-end laptop" (it was 0.5 s, which the real PDF preview cannot meet).
+- **Importing a resume no longer runs on the page itself:** reading a Word file and turning text into a resume now happen in a background worker, with a 20-second limit, so a large or damaged file cannot freeze the page.
+
+**Measured** (on the 8 GB development laptop, on battery): making a PDF or Word file and importing are well within their targets; first load and typing speed are at or over their limits on battery. Details: docs/TESTING_STRATEGY.md section 9.
+
+**Fixed (development only)**
+
+- The development server no longer keeps the computer busy after test runs.
+### Phase 8, milestone 2 — security review (2026-12-02)
+
+**Security**
+
+- **Proven: nothing leaves your device.** A new browser test runs a full journey (create a resume with personal details, preview, download PDF and Word, ATS check, Job match, import) and fails if any request goes anywhere except ApplyMate itself. It passes in every browser setup, and it was shown to catch a planted leak.
+- **Backups: photos must really be photos.** A changed or damaged backup could store any data labelled as a PNG or JPEG photo. Such photos are now skipped, with a message.
+- **Importing Word files: protection against "zip bombs".** A small, specially made Word file could expand to gigabytes while being read and freeze the tab. Reading now stops at 20 MB of text.
+- No known vulnerabilities in any third-party library; no `eval`, injected HTML or logging of user data in the app. Full findings: docs/SECURITY.md section 5.
+### Phase 8, milestone 1 — known defects and housekeeping (2026-12-02)
+
+**Changed**
+
+- **Phase 7 (AI) is on hold** while key decisions on AI integration are taken; Phase 8 comes first. The Phase 7 work so far is kept on a separate branch.
+
+**Fixed**
+
+- **Contact line no longer breaks a web address or email in the middle** (for example "github.com/aarav-" on one line and "example" on the next). Short contact items now stay whole and the line breaks between items instead. This affected 6 templates in PDF: ATS Standard, ATS Classic, Executive, Minimal, Elegant and Corporate. Word files keep the text exactly as written, because Word could only prevent the break by changing characters, which hiring systems may misread.
+- **Your saved resumes open after trying the Phase 7 preview.** Running the Phase 7 preview upgraded this browser's ApplyMate storage to version 2 (one new, empty table for AI keys); the app now understands that version, so the resumes stay accessible.
+### Phase 6, milestone 4 — import an existing resume (2026-11-26)
+
+**Added**
+
+- **Import a resume…** on My resumes: choose a PDF or Word (.docx) file. It is read on this device; you review what was found (name, email, phone, sections and entries, and a list of things to check) before anything is saved, then edit the new resume.
+  - Job titles, employers, dates, bullet points, education, skills and languages are recognised from common layouts, including two-column ones.
+  - Text that can't be placed is kept in an "Imported text to review" section, never dropped.
+  - Old .doc files, scanned PDFs and files over 10 MB are refused with an explanation.
+- docs/PRODUCT_OVERVIEW.md: a shareable overview of the product, its phases, design and change log, updated after every milestone.
+
+**Phase 6 (ATS engine) is complete.**
+
+### Phase 6, milestone 3 — platform notes (2026-11-26)
+
+**Added**
+
+- **Where are you applying?** in the ATS check: pick an application system to see what its vendor documents about resume files, with links to the vendor's pages and the date they were checked.
+  - 9 systems have notes (Greenhouse, Lever, Workable, SAP SuccessFactors, Breezy HR, Recruitee, Zoho Recruit, Oracle Taleo, Ashby).
+  - 5 are marked "not verified" (iCIMS, Workday, SmartRecruiters, BambooHR, Teamtailor): no vendor documentation was found, so nothing is shown and nothing is guessed.
+  - **Check my files** creates your real PDF and DOCX and checks them against the system's documented formats and size limit.
+- docs/ATS_PLATFORM_SOURCES.md: the research log behind every note.
+
+### Phase 6, milestone 2 — Job match (2026-11-26)
+
+**Added**
+
+- **Job match** panel in the editor: paste a job ad to see which of its skills your resume shows (and in which sections) and which are missing, whether the ad lists each as required or nice to have, and any years of experience it asks for.
+  - The ad stays on this device and is not saved.
+  - Missing skills come with honest advice: add one only if you really have it. Nothing is added to your resume for you, and there is no match percentage.
+  - Recognises a fixed list of common skills and their alternative names (k8s, Golang, JS…); the panel says so.
+
+**Changed**
+
+- **Template gallery on a new resume:** previews were blank because there was nothing to show yet. When a resume is still empty, the thumbnails now show sample content (an invented person), with a clear note and a "Show previews with sample content" switch. Only the template is applied; the sample text never goes into your resume.
+- **ATS check and Job match moved to the bottom of the editor**, after the resume sections: build the resume first, then check it.
+
+### Phase 6, milestone 1 — ATS check (2026-11-26)
+
+**Added**
+
+- **ATS check** panel in the editor:
+  - **Formatting checks**, each with why it matters and how to fix it: two-column layouts, missing name, email or phone, missing core sections, unusual section headings, undated jobs or qualifications, and emoji.
+  - **Read-back test** ("Check now"): creates your real PDF, reads its text the way an applicant tracking system would, and reports separately whether all text was recovered, whether the order was kept, and whether headings and contact details are readable.
+  - **No overall "ATS score"**: systems differ and vendors don't publish their parsers, so a single number would be invented.
+- docs/ATS_COMPATIBILITY.md.
+
+### Phase 5 — production document generation (2026-11-25)
+
+**Changed**
+
+- **Phones: the page no longer jumps while autosave runs.** The editor toolbar could change height when the save status switched between "Unsaved changes" and "Saved", moving everything below it by about 28 px, so a tap could miss its target. The status now has its own row on small screens.
+- The preview no longer queues up work while you type: documents are created one at a time, and an older preview that has not started yet is dropped when a newer one is requested. Downloads are never dropped.
+
+**Quality**
+
+- Every template is now also tested at the smallest and largest text size, on A4 and US Letter, with narrow and wide margins (112 checks on real PDF and Word files).
+- Visual regression: the first page of every template is compared pixel by pixel with an approved reference image, so an unintended change to the look fails the build.
+- New: docs/DOCUMENT_GENERATION.md (pipeline, guarantees, measured performance, limitations).
+
+### Phase 4, milestone 2 — 14 templates and the template gallery (2026-11-22)
+
+**Added**
+
+- **12 new templates**, 14 in all:
+  - ATS-safe: ATS Standard, **ATS Classic**, **ATS Compact**.
+  - Designed: Professional Two-Column, **Modern**, **Executive**, **Minimal**, **Elegant**, **Corporate**, **Academic**, **Right Sidebar**, **Creative**, **Technical**, **Compact Two-Column**.
+- **Template gallery** ("Choose a template…" in Design): every template shown as a real preview of *your* resume, grouped into ATS-safe and Designed, with a one-line description of each. Your choice applies straight away and can be undone.
+
+**Fixed (found by the document tests before release)**
+
+- The rupee sign (₹) disappeared from PDFs in serif-body templates, because the serif font has no ₹ character. Body text now always uses the sans font, which has it; serif is used for names and headings.
+- **Two tabs: an edit could be silently overwritten.** If another tab saved the same resume in the instant between a keystroke and the editor's next render, or while the editor was loading that tab's version, the editor treated itself as unchanged and loaded the other version over the edit. Edits are now counted as they happen, and the editor re-checks before loading: any unsaved edit leads to the "Keep my version / Load the other version" choice, never a silent overwrite. Found by the browser tests (mobile WebKit); covered by new regression tests that fail on the old code.
+
+**Quality**
+
+- Every template is checked with real PDF and Word files for all test resumes: 715 checks for text completeness, margins, overlap, page breaks, links, fonts and Word structure. Every template's text colours are checked for contrast.
+
+### Phase 4, milestone 1 — live preview and downloads (2026-11-22)
+
+**Added**
+
+- **Live preview of the real PDF** while you edit: beside the editor on wide screens, and in a full-screen dialog ("Show preview and download") on smaller screens. It updates about half a second after you stop typing. Zoom from 75% to 200%.
+- **Outline (text)** view of the preview: the same content as headings and lists, readable by screen readers.
+- **Download PDF** and **Download Word (.docx)**, named after you ("Asha Rao – Resume.pdf"). Downloads wait until the problems listed under Checks are fixed.
+- **Design** panel: choose the template (ATS Standard or Professional Two-Column), page size (A4 or US Letter), margins, text size, accent colour and date format. Changes can be undone.
+
+**Changed**
+
+- Editor panels are named regions, so screen-reader users can jump to "Design", "Personal details" and so on.
+- Font licences (SIL OFL) are now served with the app at `/licenses/`.
+
+**Notes**
+
+- PDF and Word files are created on your device in a background worker; nothing is uploaded. The PDF engine, pdf.js and the fonts load only when a preview is first shown.
+
+### Phase 3, milestone 4b — master profile (2026-11-22)
+
+**Added**
+
+- **My profile** (`/profile`, in the main navigation): enter your details, experience, education and skills once. It uses the same editor as resumes (autosave, undo, checks) and is saved on first change.
+- **Start a resume from your profile**: when a profile exists, "Copy my details from My profile" is ticked in the Create dialog. The resume gets a copy (TD-014): later profile edits never change existing resumes, and edits to a resume never change the profile.
+- Backups include the profile. "Add as copies" keeps an existing profile instead of overwriting it.
+
+### Phase 3, milestone 4a — your data: backup, restore, delete everything, temporary mode (2026-11-22)
+
+**Added** (Privacy page, "Your data")
+
+- **Download a backup**: one JSON file with all resumes, the profile, photos, preferences and any records that can't be opened. It is created on the device and never uploaded.
+- **Restore from a backup**: the file is checked first (in a background worker) and a preview shows what it contains and anything that can't be used.
+  - **Add as copies** keeps current data. Clashing titles get "(imported)", and identical photos are stored once.
+  - **Replace everything** asks for confirmation, offers to back up current data first, and writes in one step that is undone completely if anything fails.
+  - Damaged or newer-version records in a backup are kept aside, never dropped.
+- **Delete everything**: removes ApplyMate's whole database from this browser after confirmation (with a backup offer). Other open tabs stop and show "All ApplyMate data was deleted".
+- **Storage report**: space used, space available, whether the browser protects the data from automatic clean-up, and a warning at 80%.
+- **Temporary mode**: if the browser blocks storage, ApplyMate still works in memory, with a warning on every page and backup available.
+- **Backup reminder** in My resumes, 30 days after the last backup when there are changes since (never on day one); can be postponed for 30 days.
+- Editor: when saving fails, **Download this resume** keeps the unsaved work safe.
+
+**Fixed**
+
+- The bundle-size check counted only the entry script, not preloaded chunks. It under-reported once the bundler split shared code. Initial JS is now measured correctly: 124.0 KB gzip.
+- THIRD_PARTY_NOTICES now lists `dexie` and `zod` (shipped since milestone 1) and `fake-indexeddb` (temporary mode).
+
+### Phase 3, milestone 3 — resume editor (2026-11-22)
+
+**Added**
+
+- **Editor** (`/resumes/:id`), opened from the library or straight after creating a resume:
+  - personal details, links, and optional regional details (date of birth, nationality, declaration);
+  - forms for all 12 section kinds: summary, experience, education, technical and soft skills, projects, certifications, achievements, languages, publications, volunteer, custom;
+  - entries and bullet points: add, remove, Move up / Move down; Enter in a bullet starts the next one;
+  - sections: show/hide on the resume, rename, add, remove, reorder, collapse.
+- **Autosave**: 800 ms after the last change, and immediately when the tab is hidden, closed or left. Status: Saved, Unsaved changes, Saving…, Not saved (with Try again).
+- **Two tabs**: a clean tab loads the other tab's changes; a tab with unsaved changes pauses autosave and asks which version to keep; a resume deleted elsewhere can be saved as a new one.
+- **Undo and redo**: buttons and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y; 100 steps; typing in one field within 500 ms is one step.
+- **Inline checks**: problems and suggestions appear under the field after you leave it, and in a Checks list with "Go to field".
+
+**Changed**
+
+- Creating a resume opens it in the editor. Resume titles in the library link to the editor; a blank title shows as "Untitled resume".
+- `TextField` can show a non-blocking warning linked through `aria-describedby`.
+
+**Fixed (found by tests before release)**
+
+- After navigating to a page that first shows a loading state (the editor), keyboard focus was lost when the loading heading was replaced. The new page heading now takes focus (seen in WebKit).
+
+**Known issues**
+
+- R11 widened: Firefox also crashes while axe-core scans editor pages, which have no Select. Root cause not isolated; affected Firefox axe scans are `fixme`; a manual NVDA + Firefox check is required.
+
+**Decisions (owner approved)**
+
+- Reordering is buttons-only; drag-and-drop is not built (TD-016 amended).
+- Editor state uses React `useReducer`, with no new dependency (TD-015 amended).
+
+**Not done in this milestone**
+
+- Photo upload: Phase 4, when a template first renders a photo.
+
+### Phase 3, milestones 1–2 — data layer and resume library (2026-11-22)
+
+**Added**
+
+- Zod schemas as the source of truth for the data model:
+  - a migration pipeline;
+  - content checks for name, email, phone, unsafe links, date order and long bullets.
+- IndexedDB storage (Dexie):
+  - resumes, profile, photos, settings, install metadata;
+  - quarantine for damaged records;
+  - revision-based conflict protection;
+  - cross-tab notifications.
+- **Resume library** (`/resumes`):
+  - create, rename, duplicate, delete with confirmation;
+  - sort (remembered);
+  - notices for damaged records and for data saved by a newer version.
+- The browser is asked to keep ApplyMate's data persistent after the first resume is created.
+
+**Changed**
+
+- PDF and DOCX output only make links clickable for `https:`, `http:` and `mailto:`. Other targets are shown as plain text.
+- Storage and library code load on demand. Initial JS is 120.8 KB gzip (budget 200 KB).
+- Privacy and landing page text updated to describe what is stored now.
+
+**Fixed (found by tests before release)**
+
+- Dexie 4 silently opens databases created by a newer app version. These are now detected, and the app refuses to write.
+- An error-name collision with Dexie (`NotFoundError` → `RecordNotFoundError`).
+- Damaged records were not shown on the first load (query order).
+- Library cards overflowed at 320 px.
+- The name dialog did not focus its field.
+- The initial JS budget was exceeded before code-splitting.
+
+### Phase 2, milestone 2 — quality tooling, components, browser tests, CI (2026-11-22)
+
+**Added**
+
+- Linting with oxlint, including type-aware rules via oxlint-tsgolint (TypeScript 7 native), and formatting with Prettier. typescript-eslint was not used because it supports only TypeScript < 6.1 (TD-019).
+- Accessible UI components:
+  - TextField and TextArea, SelectField, ComboBoxField, Checkbox, Switch;
+  - Dialog and ConfirmDialog;
+  - MenuButton, Tabs, Tooltip;
+  - toast notifications through `notify()`;
+  - Spinner and Skeleton, and Button pending and danger variants.
+- `/design-system` showcase. It is available in development and test builds only and compiled out of production, which a bundle check verifies.
+- Playwright browser tests on Chromium, Firefox and WebKit, across desktop, tablet and mobile profiles plus 320 px reflow, with axe WCAG 2.2 AA checks and keyboard-only journeys.
+- GitHub Actions CI:
+  - audit, format, lint, types, unit and document tests, build and bundle check;
+  - per-engine browser jobs;
+  - failure artifacts.
+- Docs: SECURITY.md (with the planned production CSP), ACCESSIBILITY_GUIDELINES.md, TESTING_STRATEGY.md, THIRD_PARTY_NOTICES.md and this changelog.
+
+**Fixed**
+
+- The accent colour is now validated with a type guard instead of an unsafe cast.
+- The pdfmake module shape is checked at runtime.
+- A checkbox validation error no longer stays attached to the checkbox (via `aria-describedby`) after it is fixed.
+- Confirmation dialogs focus Cancel first.
+
+**Known issues**
+
+- R10: automated Microsoft Word verification is blocked by a hidden Word dialog on the development machine.
+- R11: Firefox crashes when axe-core computes the Select trigger's accessible name. The affected scans are marked `fixme` in Firefox, and a manual screen-reader check is required.
+
+### Phase 2, milestone 1 — application shell (2026-11-21)
+
+- Vite 8, React 19, React Router 8, Tailwind v4, React Aria app at `http://localhost:5173`.
+- Landing, My resumes (empty state), Privacy and 404 pages.
+- Design tokens with contrast tests.
+- Accessible shell: skip link, landmarks, route focus and announcements, reduced motion.
+
+### Phase 1.6 — export feasibility spike (2026-11-21)
+
+- Layout IR, plus two templates (ATS Standard and Professional Two-Column).
+- A pdfmake PDF renderer and a `docx` DOCX renderer sharing one IR.
+- A 97-check document test matrix on real files.
+
+### Phase 1.5 — environment and documentation (2026-11-21)
+
+- Separate git repository, Node 24 LTS, pnpm.
+- Product requirements, architecture, data model, roadmap and technical decisions.

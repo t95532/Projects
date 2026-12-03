@@ -1,0 +1,177 @@
+/**
+ * Live PDF preview and downloads in real browsers: the preview is the actual PDF (pdfmake in a worker,
+ * drawn by pdf.js); downloads are real PDF/DOCX files; problems block downloads; template switching.
+ */
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+import { dismissNotifications, expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
+
+// First preview of a session loads pdfmake, pdf.js and the fonts (several MB); with two browsers running in
+// parallel that alone can take 10–20 s on the 8 GB dev machine. 90 s budget per test, no retries.
+test.describe.configure({ timeout: 90_000 });
+
+const pages = (page: Page) => page.locator('[data-pdf-pages] canvas');
+const status = (page: Page) => page.getByTestId('preview-status');
+
+async function newResume(page: Page, title = 'Preview test') {
+  await page.goto('/resumes');
+  await page.getByRole('button', { name: 'Create resume' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+  await dialog.getByRole('textbox', { name: /Resume name/ }).fill(title);
+  await dialog.getByRole('button', { name: 'Create resume' }).click();
+  await expect(page.getByRole('textbox', { name: /Full name/ })).toBeVisible();
+  await dismissNotifications(page);
+}
+
+async function fillBasics(page: Page) {
+  await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
+  await page.getByRole('textbox', { name: /^Email/ }).fill('asha@example.com');
+  await page
+    .getByRole('region', { name: 'Professional Summary' })
+    .getByRole('textbox', { name: 'Summary' })
+    .fill('Data analyst with four years of experience in retail analytics.');
+}
+
+test.describe('wide screens: preview beside the editor', () => {
+  test.use({ viewport: { width: 1366, height: 900 } });
+
+  test('shows the real PDF, updates as you type, and offers an outline as text', async ({ page }) => {
+    await newResume(page);
+    await fillBasics(page);
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    await expect(pages(page)).toHaveCount(1);
+    await expect(pages(page).first()).toHaveAttribute('aria-label', 'Page 1 of 1');
+    const box = await pages(page).first().boundingBox();
+    expect(box?.width).toBeGreaterThan(200);
+
+    // Zoom enlarges the drawn page.
+    await preview.getByRole('combobox', { name: 'Zoom' }).selectOption('1.5');
+    await expect
+      .poll(async () => (await pages(page).first().boundingBox())?.width ?? 0)
+      .toBeGreaterThan((box?.width ?? 0) * 1.3);
+
+    // The outline is the same content as text.
+    await preview.getByText('Outline (text)').click();
+    await expect(preview.getByRole('heading', { level: 3, name: 'Asha Rao' })).toBeVisible();
+    await expect(preview.getByRole('heading', { level: 4, name: 'PROFESSIONAL SUMMARY' })).toBeVisible();
+  });
+
+  test('downloads real PDF and Word files', async ({ page }) => {
+    await newResume(page);
+    await fillBasics(page);
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+
+    const [pdf] = await Promise.all([
+      page.waitForEvent('download'),
+      preview.getByRole('button', { name: 'Download PDF' }).click(),
+    ]);
+    expect(pdf.suggestedFilename()).toBe('Asha Rao – Resume.pdf');
+    expect((await readFile(await pdf.path())).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+
+    const [docx] = await Promise.all([
+      page.waitForEvent('download'),
+      preview.getByRole('button', { name: 'Download Word' }).click(),
+    ]);
+    expect(docx.suggestedFilename()).toBe('Asha Rao – Resume.docx');
+    expect((await readFile(await docx.path())).subarray(0, 2).toString('latin1')).toBe('PK'); // DOCX is a ZIP package
+  });
+
+  test('problems flagged by the checks block downloads until fixed', async ({ page }) => {
+    await newResume(page);
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await expect(preview.getByRole('button', { name: 'Download PDF' })).toBeDisabled();
+    await expect(preview.getByText('Fix the problem listed under Checks before downloading.')).toBeVisible();
+    await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
+    await expect(preview.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
+  });
+
+  test('switching template and page size updates the preview and is saved', async ({ page }) => {
+    await newResume(page);
+    await fillBasics(page);
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    const design = page.getByRole('region', { name: 'Design' });
+    await design.getByRole('button', { name: 'Choose a template…' }).click();
+    const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+    // Thumbnails are real PDFs of this resume in each template.
+    await expect(gallery.locator('[data-thumbnail] canvas').first()).toBeVisible({ timeout: 60_000 });
+    await gallery.getByText('Professional Two-Column', { exact: true }).click();
+    await expect(gallery.getByRole('radio', { name: /Professional Two-Column/ })).toBeChecked();
+    await gallery.getByRole('button', { name: 'Done' }).click();
+    await design.getByRole('combobox', { name: 'Page size' }).selectOption('Letter');
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await preview.getByText('Outline (text)').click();
+    await expect(preview.getByText('Side column')).toBeVisible();
+
+    await expect(page.getByTestId('save-status')).toHaveText(/^Saved/, { timeout: 5000 });
+    await page.reload();
+    await expect(
+      page.getByRole('region', { name: 'Design' }).getByText('Professional Two-Column', { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Design' }).getByRole('combobox', { name: 'Page size' })).toHaveValue(
+      'Letter',
+    );
+  });
+});
+
+test.describe('template gallery', () => {
+  test.use({ viewport: { width: 1366, height: 900 } });
+
+  test('lists every template with real thumbnails and has no axe violations', async ({ page, browserName }) => {
+    test.fixme(browserName === 'firefox', 'R11: Firefox content process crashes while axe-core runs on the editor');
+    await newResume(page);
+    await fillBasics(page);
+    await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
+    const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+    await expect(gallery.getByRole('radio')).toHaveCount(14);
+    await expect(gallery.getByRole('heading', { name: 'ATS-safe templates' })).toBeVisible();
+    await expect(gallery.locator('[data-thumbnail] canvas')).toHaveCount(14, { timeout: 80_000 });
+    await expectNoAxeViolations(page);
+  });
+
+  test('a brand-new resume shows sample content in the thumbnails; only the template is applied', async ({ page }) => {
+    await newResume(page);
+    await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
+    const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+    await expect(gallery.getByRole('checkbox', { name: 'Show previews with sample content' })).toBeChecked();
+    await expect(gallery.getByText(/invented example person/)).toBeVisible();
+    await expect(gallery.locator('[data-thumbnail] canvas').first()).toBeVisible({ timeout: 60_000 });
+    await gallery.getByText('Modern', { exact: true }).click();
+    await gallery.getByRole('button', { name: 'Done' }).click();
+    // The sample is never copied into the resume.
+    await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('');
+  });
+});
+
+test.describe('small screens: preview in a dialog', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('content does not jump while autosave runs (the status text changes length)', async ({ page }) => {
+    await newResume(page);
+    const button = page.getByRole('button', { name: 'Show preview and download' });
+    await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
+    await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
+    const before = (await button.boundingBox())?.y;
+    await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
+    const after = (await button.boundingBox())?.y;
+    expect(after).toBe(before);
+  });
+
+  test('opens full-screen, shows the PDF, and closes back to the editor', async ({ page, hasTouch }) => {
+    await newResume(page);
+    await fillBasics(page);
+    await expectNoHorizontalOverflow(page);
+    const open = page.getByRole('button', { name: 'Show preview and download' });
+    // Phones are used with touch: tap where the device has touch (React Aria handles touch and mouse separately).
+    if (hasTouch) await open.tap();
+    else await open.click();
+    const dialog = page.getByRole('dialog', { name: 'Preview and download' });
+    await expect(dialog.getByTestId('preview-status')).toHaveText('1 page', { timeout: 30_000 });
+    await expect(dialog.locator('[data-pdf-pages] canvas')).toHaveCount(1);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+});

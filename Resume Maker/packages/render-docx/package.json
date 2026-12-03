@@ -1,0 +1,13 @@
+{
+  "name": "@applymate/render-docx",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@applymate/layout-engine": "workspace:*",
+    "docx": "^9.16.0"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "applymate-ai",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @applymate/web dev",
+    "build": "pnpm --filter @applymate/web build",
+    "preview": "pnpm --filter @applymate/web preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json && tsc -p e2e/tsconfig.json",
+    "check:bundle": "node scripts/check-prod-bundle.mjs",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:golden": "node scripts/update-golden.mjs",
+    "test:docs": "vitest run --project documents",
+    "test:e2e": "playwright test",
+    "test:e2e:firefox": "playwright test --project=desktop-firefox",
+    "test:perf": "playwright test e2e/performance.spec.ts --project=desktop-chromium --workers=1",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "verify:word": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-docx-in-word.ps1"
+  },
+  "devDependencies": {
+    "@applymate/ats-engine": "workspace:*",
+    "@applymate/layout-engine": "workspace:*",
+    "@applymate/render-docx": "workspace:*",
+    "@applymate/render-pdf": "workspace:*",
+    "@applymate/resume-schema": "workspace:*",
+    "@axe-core/playwright": "^4.14.0",
+    "@napi-rs/canvas": "^1.2.0",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "fflate": "^0.8.3",
+    "mammoth": "^1.13.0",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "^7.0.2008",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

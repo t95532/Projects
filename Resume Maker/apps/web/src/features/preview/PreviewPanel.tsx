@@ -1,0 +1,217 @@
+/**
+ * Live preview of the actual PDF, plus downloads (PDF and Word).
+ * - Regenerated 600 ms after the last change, in the render worker; out-of-date results are ignored.
+ * - "Pages" shows the PDF pages; "Outline" shows the same content as accessible text.
+ * - Downloads are blocked while content checks report problems (errors, not suggestions).
+ */
+import type { ResumeDocument } from '@applymate/resume-schema';
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Button } from '../../components/ui/Button.tsx';
+import { Spinner } from '../../components/ui/Spinner.tsx';
+import { notify } from '../../components/ui/Toast.tsx';
+import { downloadBlob } from '../../lib/download.ts';
+import { OutlineView } from './OutlineView.tsx';
+import { documentFileName, RenderCancelledError, type DocumentRenderer } from './renderClient.ts';
+
+const PdfPages = lazy(async () => ({ default: (await import('./PdfPages.tsx')).PdfPages }));
+
+/**
+ * Pause after the last edit before the preview redraws. 300 ms (was 600 until Phase 8): the redraw itself takes
+ * about 0.8 s for two pages on a low-end laptop, so this keeps the refresh within the 1.5 s target (N2, owner
+ * decision 2026-12-02). Redraws that are still waiting when you type again are cancelled, so a shorter pause does
+ * not pile up work.
+ */
+export const PREVIEW_DELAY_MS = 300;
+
+const ZOOMS = [
+  { value: '0.75', label: '75%' },
+  { value: '1', label: 'Fit width' },
+  { value: '1.25', label: '125%' },
+  { value: '1.5', label: '150%' },
+  { value: '2', label: '200%' },
+];
+
+type View = 'pages' | 'outline';
+/** The latest finished render, and which version of the document it shows. */
+type Result =
+  | { for: ResumeDocument; bytes: Uint8Array; error?: undefined }
+  | { for: ResumeDocument; bytes?: undefined; error: string };
+
+const MIME = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+} as const;
+
+export function PreviewPanel({
+  doc,
+  renderer,
+  blockingProblems,
+}: {
+  doc: ResumeDocument;
+  renderer: DocumentRenderer;
+  /** Number of content-check errors; downloads are disabled while > 0. */
+  blockingProblems: number;
+}) {
+  const ids = useId();
+  const [view, setView] = useState<View>('pages');
+  const [zoom, setZoom] = useState(1);
+  /** Pages on screen, and for which PDF (status says "Updating…" until the current PDF is drawn). */
+  const [drawn, setDrawn] = useState<{ bytes: Uint8Array; pages: number } | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [downloading, setDownloading] = useState<'pdf' | 'docx' | null>(null);
+  const latest = useRef(0);
+
+  // Regenerate after a pause in editing; only the newest result is shown.
+  useEffect(() => {
+    const seq = ++latest.current;
+    const timer = setTimeout(() => {
+      renderer.render(doc, 'pdf', { key: 'preview' }).then(
+        (bytes) => {
+          if (seq === latest.current) setResult({ for: doc, bytes });
+        },
+        (e: unknown) => {
+          if (e instanceof RenderCancelledError) return; // a newer preview is on its way
+          if (seq === latest.current) {
+            setResult({ for: doc, error: e instanceof Error ? e.message : 'The preview could not be created.' });
+          }
+        },
+      );
+    }, PREVIEW_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [doc, renderer]);
+
+  const onPageCount = useCallback((pages: number, bytes: Uint8Array) => setDrawn({ bytes, pages }), []);
+  const onDrawError = useCallback((message: string) => setResult((r) => (r ? { for: r.for, error: message } : r)), []);
+
+  const download = async (format: 'pdf' | 'docx') => {
+    setDownloading(format);
+    try {
+      const bytes = await renderer.render(doc, format);
+      downloadBlob(new Blob([bytes.slice()], { type: MIME[format] }), documentFileName(doc, format));
+    } catch (e) {
+      notify({
+        tone: 'danger',
+        title: `The ${format === 'pdf' ? 'PDF' : 'Word'} file could not be created`,
+        description: e instanceof Error ? e.message : '',
+      });
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const blocked = blockingProblems > 0;
+  // Still showing the previous version while the new one is created.
+  const updating =
+    result === null ||
+    result.for !== doc ||
+    (result.bytes !== undefined && view === 'pages' && drawn?.bytes !== result.bytes);
+  const pageCount = drawn?.pages ?? 0;
+
+  return (
+    <section aria-labelledby={`${ids}-h`} className="flex flex-col gap-3" data-preview-panel>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id={`${ids}-h`} className="text-xl font-semibold text-ink">
+          Preview
+        </h2>
+        <p className="flex items-center gap-2 text-sm text-ink-muted" data-testid="preview-status">
+          {updating ? <Spinner label="Updating preview" size="sm" /> : null}
+          {updating
+            ? 'Updating…'
+            : result.error
+              ? 'Preview unavailable'
+              : `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button onPress={() => void download('pdf')} isDisabled={blocked} isPending={downloading === 'pdf'}>
+          Download PDF
+        </Button>
+        <Button
+          variant="secondary"
+          onPress={() => void download('docx')}
+          isDisabled={blocked}
+          isPending={downloading === 'docx'}
+        >
+          Download Word
+        </Button>
+      </div>
+      {blocked ? (
+        <p className="text-sm text-danger">
+          <span aria-hidden="true">× </span>
+          Fix the {blockingProblems === 1 ? 'problem' : `${blockingProblems} problems`} listed under Checks before
+          downloading.
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <fieldset className="flex flex-col gap-1">
+          <legend className="text-sm font-semibold text-ink">Show</legend>
+          <div className="flex gap-1">
+            {(['pages', 'outline'] as const).map((v) => (
+              <label
+                key={v}
+                className={`flex min-h-11 cursor-pointer items-center rounded-control px-3 text-sm font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-focus ${
+                  view === v ? 'bg-primary-subtle text-primary' : 'text-ink hover:bg-surface-sunken'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`${ids}-view`}
+                  value={v}
+                  checked={view === v}
+                  onChange={() => setView(v)}
+                  className="sr-only"
+                />
+                {v === 'pages' ? 'Pages' : 'Outline (text)'}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {view === 'pages' ? (
+          <div className="flex flex-col gap-1">
+            <label htmlFor={`${ids}-zoom`} className="text-sm font-semibold text-ink">
+              Zoom
+            </label>
+            <select
+              id={`${ids}-zoom`}
+              value={String(zoom)}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              className="min-h-11 rounded-control border border-line-strong bg-canvas px-3 text-base text-ink focus:outline-3 focus:outline-solid focus:outline-focus"
+            >
+              {ZOOMS.map((z) => (
+                <option key={z.value} value={z.value}>
+                  {z.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+      </div>
+
+      {!updating && result.error ? (
+        <p role="alert" className="rounded-control bg-danger-subtle p-3 text-sm text-danger">
+          <span aria-hidden="true">× </span>
+          <span className="sr-only">Error: </span>
+          The preview could not be created. {result.error}
+        </p>
+      ) : null}
+
+      {view === 'pages' ? (
+        <div className={`overflow-auto rounded-card bg-surface-sunken p-3 ${updating ? 'opacity-70' : ''}`}>
+          {result?.bytes ? (
+            <Suspense fallback={<Spinner label="Loading the preview" />}>
+              <PdfPages bytes={result.bytes} zoom={zoom} onPageCount={onPageCount} onError={onDrawError} />
+            </Suspense>
+          ) : (
+            <div className="flex min-h-40 items-center justify-center">
+              {updating ? <Spinner label="Creating the preview" /> : null}
+            </div>
+          )}
+        </div>
+      ) : (
+        <OutlineView resume={doc} />
+      )}
+    </section>
+  );
+}

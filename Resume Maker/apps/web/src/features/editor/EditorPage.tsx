@@ -1,0 +1,639 @@
+import {
+  checkResume,
+  createSection,
+  DEFAULT_SECTION_TITLES,
+  newId,
+  SECTION_KINDS,
+  type CheckIssue,
+  type ResumeDocument,
+} from '@applymate/resume-schema';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { Loading, StorageNotice } from '../../app/StorageNotice.tsx';
+import { useStoreState } from '../../app/StoreProvider.tsx';
+import { APP_NAME, Page } from '../../components/Page.tsx';
+import { Button, ButtonLink } from '../../components/ui/Button.tsx';
+import { icons } from '../../components/ui/IconButton.tsx';
+import { Notice } from '../../components/ui/Notice.tsx';
+import { MenuButton } from '../../components/ui/Overlay.tsx';
+import { Spinner } from '../../components/ui/Spinner.tsx';
+import { notify } from '../../components/ui/Toast.tsx';
+import { downloadBlob, formatDateTime } from '../../lib/download.ts';
+import { NewerDataError, RecordQuarantinedError } from '../../repositories/errors.ts';
+import type { LocalStore } from '../../repositories/local/store.ts';
+import { BasicsForm } from './BasicsForm.tsx';
+import { EditorContext, type EditorServices } from './context.ts';
+import { moveById, removeById, replaceById, sectionTitle } from './docOps.ts';
+import { EditorTextField } from './fields.tsx';
+import { createIssueTracker, describeLocation, displayKey, fieldDomId, NO_CONTACT_FIELD } from './issues.ts';
+import { SectionPanel, sectionToggleId, type SectionCommands } from './SectionPanel.tsx';
+import { useResumeEditor, type EditorRepository, type SaveStatus } from './useResumeEditor.ts';
+import { docToProfile, PROFILE_TITLE } from '../profile/profileDocument.ts';
+import { PreviewDialog } from '../preview/PreviewDialog.tsx';
+import { PreviewPanel } from '../preview/PreviewPanel.tsx';
+import { createWorkerRenderer } from '../preview/renderClient.ts';
+import { useMediaQuery } from '../../lib/useMediaQuery.ts';
+import { DesignPanel } from './DesignPanel.tsx';
+import { AtsPanel } from '../ats/AtsPanel.tsx';
+import { JobMatchPanel } from '../ats/JobMatchPanel.tsx';
+
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+const SECTIONS_MAX = 30;
+const ADD_SECTION_ID = 'add-section';
+
+// ── Route ───────────────────────────────────────────────────────────
+export function EditorPage() {
+  const { id = '' } = useParams();
+  const storeState = useStoreState();
+  if (storeState.status === 'ready') return <EditorLoader key={id} store={storeState.store} id={id} />;
+  return (
+    <Page title="Edit resume">
+      <StorageNotice state={storeState} />
+    </Page>
+  );
+}
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'ready'; doc: ResumeDocument }
+  | { status: 'missing' }
+  | { status: 'failed'; title: string; message: string };
+
+function EditorLoader({ store, id }: { store: LocalStore; id: string }) {
+  const validId = ID_PATTERN.test(id);
+  const [loaded, setState] = useState<LoadState>({ status: 'loading' });
+  const state: LoadState = validId ? loaded : { status: 'missing' };
+  useEffect(() => {
+    let cancelled = false;
+    if (!validId) return;
+    store.resumes.get(id).then(
+      (doc) => {
+        if (!cancelled) setState(doc ? { status: 'ready', doc } : { status: 'missing' });
+      },
+      (e: unknown) => {
+        if (cancelled) return;
+        const title =
+          e instanceof RecordQuarantinedError
+            ? 'This resume could not be opened'
+            : e instanceof NewerDataError
+              ? 'This resume was saved by a newer version of ApplyMate'
+              : 'This resume could not be loaded';
+        setState({ status: 'failed', title, message: e instanceof Error ? e.message : 'Please try again.' });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [store, id, validId]);
+
+  if (state.status === 'ready') return <Editor store={store} repo={store.resumes} initial={state.doc} />;
+  return (
+    <Page title="Edit resume">
+      {state.status === 'loading' ? <Loading label="Loading your resume" /> : null}
+      {state.status === 'missing' ? (
+        <div className="flex flex-col items-start gap-4">
+          <Notice tone="warning" title="Resume not found">
+            It may have been deleted, or the link is incomplete.
+          </Notice>
+          <ButtonLink href="/resumes">Go to My resumes</ButtonLink>
+        </div>
+      ) : null}
+      {state.status === 'failed' ? (
+        <div className="flex flex-col items-start gap-4">
+          <Notice tone="danger" title={state.title}>
+            {state.message}
+          </Notice>
+          <ButtonLink href="/resumes">Go to My resumes</ButtonLink>
+        </div>
+      ) : null}
+    </Page>
+  );
+}
+
+// ── Editor ──────────────────────────────────────────────────────────
+function focusElement(el: HTMLElement) {
+  const focusable = el.matches('input, select, textarea, button, [tabindex]')
+    ? el
+    : el.querySelector<HTMLElement>('input, select, textarea, button');
+  focusable?.focus();
+}
+
+/**
+ * The editor. With variant="profile" it edits the master profile through an adapter (features/profile): same
+ * forms, autosave, undo and checks; no resume name, and profile wording.
+ */
+export function Editor({
+  store,
+  repo,
+  initial,
+  variant = 'resume',
+}: {
+  store: LocalStore;
+  repo: EditorRepository;
+  initial: ResumeDocument;
+  variant?: 'resume' | 'profile';
+}) {
+  const navigate = useNavigate();
+  const isProfile = variant === 'profile';
+  const subject = isProfile ? 'Your profile' : 'This resume';
+  const ed = useResumeEditor(repo, initial, { emergencyCopies: !store.temporary });
+  // Preview: side by side on large screens, in a dialog otherwise. One render worker per editor.
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const [renderer] = useState(createWorkerRenderer);
+  useEffect(() => () => renderer.dispose(), [renderer]);
+  const { doc, change } = ed;
+  const docRef = useRef(doc);
+  useLayoutEffect(() => {
+    docRef.current = doc;
+  });
+
+  // Content checks. Returning resumes show existing problems straight away; new ones only after a field is left.
+  const [trackIssues] = useState(createIssueTracker);
+  const checks = trackIssues(doc);
+  const blockingProblems = checks.issues.filter((i) => i.severity === 'error').length;
+  const [touched, setTouched] = useState<ReadonlySet<string>>(() =>
+    initial.revision > 1 ? new Set(checkResume(initial).map(displayKey)) : new Set(),
+  );
+  const touch = useCallback((key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key))), []);
+
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const [message, setMessage] = useState({ text: '', n: 0 });
+  const announce = useCallback((text: string) => setMessage((m) => ({ text, n: m.n + 1 })), []);
+  const focusLater = useCallback((ids: readonly string[]) => {
+    requestAnimationFrame(() => {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && !el.matches(':disabled') && !el.closest('[hidden]')) {
+          focusElement(el);
+          return;
+        }
+      }
+    });
+  }, []);
+
+  const services = useMemo<EditorServices>(
+    () => ({ issues: checks.index, touched, touch, focusLater, announce }),
+    [checks.index, touched, touch, focusLater, announce],
+  );
+
+  const commands = useMemo<SectionCommands>(
+    () => ({
+      editSection: (id, meta, fn) =>
+        change(meta.label, (d) => ({ ...d, sections: replaceById(d.sections, id, fn) }), meta.key),
+      move: (id, delta) => {
+        const sections = docRef.current.sections;
+        const from = sections.findIndex((s) => s.id === id);
+        const section = sections[from];
+        const to = from + delta;
+        if (!section || to < 0 || to >= sections.length) return;
+        const title = sectionTitle(section);
+        change(`Move ${title}`, (d) => ({ ...d, sections: moveById(d.sections, id, delta) }));
+        announce(`Moved ${title} to position ${to + 1} of ${sections.length}.`);
+        const base = fieldDomId(['sections', id]);
+        focusLater(delta < 0 ? [`${base}-up`, `${base}-down`] : [`${base}-down`, `${base}-up`]);
+      },
+      remove: (id) => {
+        const sections = docRef.current.sections;
+        const index = sections.findIndex((s) => s.id === id);
+        const section = sections[index];
+        if (!section) return;
+        const title = sectionTitle(section);
+        change(`Remove ${title}`, (d) => ({ ...d, sections: removeById(d.sections, id) }));
+        notify({ tone: 'info', title: `Removed “${title}”`, description: 'Use Undo (Ctrl+Z) to bring it back.' });
+        const neighbour = sections[index + 1] ?? sections[index - 1];
+        focusLater(neighbour ? [sectionToggleId(neighbour.id)] : [ADD_SECTION_ID]);
+      },
+      toggleCollapsed: (id) =>
+        setCollapsed((c) => {
+          const next = new Set(c);
+          if (!next.delete(id)) next.add(id);
+          return next;
+        }),
+    }),
+    [change, announce, focusLater],
+  );
+
+  const addSection = (kind: (typeof SECTION_KINDS)[number]) => {
+    const section = createSection(kind);
+    change(`Add ${DEFAULT_SECTION_TITLES[kind]}`, (d) => ({ ...d, sections: [...d.sections, section] }));
+    focusLater([sectionToggleId(section.id)]);
+  };
+
+  const { undoLabel, redoLabel, undo: undoChange, redo: redoChange } = ed;
+  const undo = useCallback(() => {
+    if (!undoLabel) return;
+    announce(`Undone: ${undoLabel}.`);
+    undoChange();
+  }, [undoLabel, undoChange, announce]);
+  const redo = useCallback(() => {
+    if (!redoLabel) return;
+    announce(`Redone: ${redoLabel}.`);
+    redoChange();
+  }, [redoLabel, redoChange, announce]);
+
+  // Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y act on the whole resume (also inside text fields).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      const isUndo = k === 'z' && !e.shiftKey;
+      const isRedo = (k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey);
+      if (!isUndo && !isRedo) return;
+      if (e.target instanceof Element && e.target.closest('[role="dialog"], [role="alertdialog"]')) return;
+      e.preventDefault();
+      if (isUndo) undo();
+      else redo();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [undo, redo]);
+
+  useEffect(() => {
+    if (ed.externalUpdates > 0) {
+      notify({ tone: 'info', title: 'Updated with changes made in another tab' });
+    }
+  }, [ed.externalUpdates]);
+
+  useEffect(() => {
+    if (ed.restoredDraft) {
+      notify({
+        tone: 'info',
+        title: 'Restored changes that were not saved when the page closed',
+        description: 'Use Undo (Ctrl+Z) to remove them.',
+      });
+    }
+  }, [ed.restoredDraft]);
+
+  const goToIssue = (issue: CheckIssue) => {
+    const path = issue.code === 'no-contact' ? NO_CONTACT_FIELD : issue.path;
+    if (path[0] === 'sections' && path[1] !== undefined) {
+      const sectionId = path[1];
+      setCollapsed((c) => {
+        if (!c.has(sectionId)) return c;
+        const next = new Set(c);
+        next.delete(sectionId);
+        return next;
+      });
+    }
+    touch(displayKey(issue));
+    focusLater([fieldDomId(path)]);
+  };
+
+  /** A backup file containing just this resume (restorable with "Restore from a backup"). */
+  const downloadCopy = async () => {
+    const [{ buildBackup }, { backupFileName }] = await Promise.all([
+      import('../../repositories/local/dataAdmin.ts'),
+      import('../../repositories/backup.ts'),
+    ]);
+    const now = new Date();
+    const file = isProfile
+      ? buildBackup({ resumes: [], profile: docToProfile(doc), now })
+      : buildBackup({ resumes: [doc], now });
+    downloadBlob(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), backupFileName(now));
+  };
+
+  const saveAsNew = async () => {
+    const copy: ResumeDocument = { ...doc, id: newId() };
+    const created = await store.resumes.create(copy);
+    notify({ tone: 'success', title: 'Saved as a new resume' });
+    void navigate(`/resumes/${created.id}`);
+  };
+
+  const title = isProfile ? PROFILE_TITLE : doc.title.trim() || 'Untitled resume';
+  const addable = SECTION_KINDS.filter((k) => k === 'custom' || !doc.sections.some((s) => s.kind === k));
+
+  return (
+    <EditorContext.Provider value={services}>
+      <Page
+        width={isProfile ? 'normal' : 'wide'}
+        title={title}
+        documentTitle={isProfile ? `My profile · ${APP_NAME}` : `Editing ${title} · ${APP_NAME}`}
+        intro={
+          isProfile ? (
+            <p>
+              Enter your details once. New resumes can start from them; editing your profile never changes resumes you
+              already made. Saved automatically in this browser.
+            </p>
+          ) : (
+            <p>Changes are saved automatically in this browser.</p>
+          )
+        }
+      >
+        <div data-sticky-toolbar-scope className="flex flex-col gap-6">
+          <Toolbar
+            status={ed.status}
+            onRetry={() => void ed.flush()}
+            undoLabel={ed.undoLabel}
+            redoLabel={ed.redoLabel}
+            onUndo={undo}
+            onRedo={redo}
+            onDownloadCopy={() => void downloadCopy()}
+          />
+
+          {ed.status.kind === 'conflict' ? (
+            <div role="alert">
+              <Notice tone="warning" title={`${subject} was changed in another tab`}>
+                <p>Autosave is paused so neither version is lost. Choose which version to keep.</p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <Button onPress={() => void ed.keepMine()}>Keep my version</Button>
+                  <Button variant="secondary" onPress={() => void ed.loadTheirs()}>
+                    Load the other version
+                  </Button>
+                </div>
+              </Notice>
+            </div>
+          ) : null}
+          {ed.status.kind === 'deleted' ? (
+            <div role="alert">
+              <Notice tone="danger" title={`${subject} was deleted in another tab`}>
+                <p>Your changes on this page are not saved.</p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {isProfile ? null : <Button onPress={() => void saveAsNew()}>Save as a new resume</Button>}
+                  <ButtonLink variant="secondary" href="/resumes">
+                    Go to My resumes
+                  </ButtonLink>
+                </div>
+              </Notice>
+            </div>
+          ) : null}
+
+          <div
+            className={
+              isProfile
+                ? 'flex flex-col gap-6'
+                : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
+            }
+          >
+            <div className="flex min-w-0 flex-col gap-6">
+              {!isProfile && !wide ? (
+                <PreviewDialog doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
+              ) : null}
+              <ChecksSummary doc={doc} issues={checks.issues} onGo={goToIssue} />
+
+              {isProfile ? null : (
+                <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <EditorTextField
+                      path={['title']}
+                      label="Resume name"
+                      value={doc.title}
+                      max={120}
+                      onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
+                    />
+                    <EditorTextField
+                      path={['targetRole']}
+                      label="Target role (optional)"
+                      value={doc.targetRole}
+                      max={120}
+                      onChange={(v, m) =>
+                        change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
+                      }
+                    />
+                  </div>
+                </Panel>
+              )}
+
+              {isProfile ? null : (
+                <Panel
+                  title="Design"
+                  description="Template, page size and style. The preview updates as you change them."
+                >
+                  <DesignPanel doc={doc} renderer={renderer} change={(m, fn) => change(m.label, fn, m.key)} />
+                </Panel>
+              )}
+
+              <Panel title="Personal details">
+                <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} />
+              </Panel>
+
+              {doc.sections.map((s, i) => (
+                <SectionPanel
+                  key={s.id}
+                  section={s}
+                  index={i}
+                  count={doc.sections.length}
+                  collapsed={collapsed.has(s.id)}
+                  commands={commands}
+                />
+              ))}
+
+              <div className="flex flex-wrap items-center gap-3">
+                {doc.sections.length < SECTIONS_MAX ? (
+                  <div id={ADD_SECTION_ID} className="contents">
+                    <MenuButton
+                      label="Add section"
+                      actions={addable.map((k) => ({
+                        id: k,
+                        label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
+                        onAction: () => addSection(k),
+                      }))}
+                    >
+                      {icons.plus}
+                      Add section
+                    </MenuButton>
+                  </div>
+                ) : (
+                  <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
+                )}
+              </div>
+
+              {/* Review tools come after the content: build the resume first, then check it. */}
+              {isProfile ? null : (
+                <Panel
+                  title="ATS check"
+                  description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
+                >
+                  <AtsPanel doc={doc} renderer={renderer} />
+                </Panel>
+              )}
+
+              {isProfile ? null : (
+                <Panel
+                  title="Job match"
+                  description="Paste a job ad to see which of its skills your resume shows. Nothing is added for you."
+                >
+                  <JobMatchPanel doc={doc} />
+                </Panel>
+              )}
+            </div>
+            {!isProfile && wide ? (
+              <aside aria-label="Preview and download" className="min-w-0">
+                <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto pr-1">
+                  <PreviewPanel doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
+                </div>
+              </aside>
+            ) : null}
+          </div>
+        </div>
+      </Page>
+      <div aria-live="polite" className="sr-only">
+        <span key={message.n}>{message.text}</span>
+      </div>
+    </EditorContext.Provider>
+  );
+}
+
+/** A titled panel. Named by its heading, so it is a region landmark screen-reader users can jump to. */
+function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  const headingId = useId();
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-4 rounded-card border border-line-strong bg-surface p-3 sm:p-4"
+    >
+      <div>
+        <h2 id={headingId} className="text-xl font-semibold text-ink">
+          {title}
+        </h2>
+        {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+// ── Toolbar ─────────────────────────────────────────────────────────
+function Toolbar({
+  status,
+  onRetry,
+  undoLabel,
+  redoLabel,
+  onUndo,
+  onRedo,
+  onDownloadCopy,
+}: {
+  status: SaveStatus;
+  onRetry: () => void;
+  onDownloadCopy: () => void;
+  undoLabel: string | undefined;
+  redoLabel: string | undefined;
+  onUndo: () => void;
+  onRedo: () => void;
+}) {
+  return (
+    <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 border-b border-line-subtle bg-canvas px-4 py-2 sm:-mx-6 sm:px-6">
+      {/* The status text changes length as autosave runs ("Unsaved changes" / "Saved"). On small screens it gets
+          its own row, so the toolbar's height never changes and nothing below it jumps under the user's finger. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <SaveIndicator status={status} />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            isDisabled={!undoLabel}
+            onPress={onUndo}
+            aria-label={undoLabel ? `Undo: ${undoLabel}` : 'Undo'}
+          >
+            {icons.undo}
+            Undo
+          </Button>
+          <Button
+            variant="secondary"
+            isDisabled={!redoLabel}
+            onPress={onRedo}
+            aria-label={redoLabel ? `Redo: ${redoLabel}` : 'Redo'}
+          >
+            {icons.redo}
+            Redo
+          </Button>
+          <ButtonLink variant="ghost" href="/resumes">
+            My resumes
+          </ButtonLink>
+        </div>
+      </div>
+      {status.kind === 'error' ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-danger-subtle p-3 text-sm">
+          <span className="font-medium text-danger">
+            <span aria-hidden="true">× </span>
+            <span className="sr-only">Error: </span>
+            Your latest changes are not saved. {status.message}
+          </span>
+          <Button variant="secondary" onPress={onRetry}>
+            Try again
+          </Button>
+          {/* Keeps the unsaved work safe even when storage is full or failing. */}
+          <Button variant="secondary" onPress={onDownloadCopy}>
+            Download this resume
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Save status as plain text, deliberately not a live region: it changes on almost every keystroke and
+ * would interrupt screen-reader users. Failures are announced through role="alert" instead.
+ */
+function SaveIndicator({ status }: { status: SaveStatus }) {
+  const text: Record<SaveStatus['kind'], string> = {
+    saved: 'Saved',
+    unsaved: 'Unsaved changes',
+    saving: 'Saving…',
+    error: 'Not saved',
+    conflict: 'Autosave paused',
+    deleted: 'Not saved',
+  };
+  return (
+    <p className="flex items-center gap-2 text-sm font-medium text-ink-muted" data-testid="save-status">
+      {status.kind === 'saving' ? <Spinner label="Saving" size="sm" /> : null}
+      <span>{text[status.kind]}</span>
+      {status.kind === 'saved' ? (
+        <span className="hidden sm:inline">
+          · <time dateTime={status.at}>{formatDateTime(status.at)}</time>
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+// ── Checks ──────────────────────────────────────────────────────────
+function ChecksSummary({
+  doc,
+  issues,
+  onGo,
+}: {
+  doc: ResumeDocument;
+  issues: readonly CheckIssue[];
+  onGo: (issue: CheckIssue) => void;
+}) {
+  const errors = issues.filter((i) => i.severity === 'error').length;
+  const warnings = issues.length - errors;
+  if (issues.length === 0) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-success">
+        <span aria-hidden="true">✓</span> No problems found by the checks.
+      </p>
+    );
+  }
+  const parts = [
+    errors ? `${errors} ${errors === 1 ? 'problem' : 'problems'} to fix` : null,
+    warnings ? `${warnings} ${warnings === 1 ? 'suggestion' : 'suggestions'}` : null,
+  ].filter(Boolean);
+  return (
+    <details className="rounded-card border border-line-strong bg-canvas">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 font-semibold text-ink">
+        Checks: {parts.join(', ')}
+      </summary>
+      <ul className="flex flex-col gap-2 border-t border-line-subtle p-4">
+        {issues.map((issue) => {
+          const where = describeLocation(doc, issue.path);
+          const severity = issue.severity === 'error' ? 'Problem' : 'Suggestion';
+          return (
+            <li key={`${issue.code}-${issue.path.join('.')}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className={`text-sm ${issue.severity === 'error' ? 'text-danger' : 'text-warning'}`}>
+                <span className="font-semibold">{severity}:</span> {where}: {issue.message}
+              </span>
+              <Button
+                variant="ghost"
+                onPress={() => onGo(issue)}
+                aria-label={`Go to field: ${where}, ${issue.message}`}
+              >
+                Go to field
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
