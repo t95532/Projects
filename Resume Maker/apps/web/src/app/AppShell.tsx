@@ -64,7 +64,7 @@ export function AppShell() {
               to="/"
               className="flex min-h-11 items-center gap-2 rounded-control font-bold text-ink no-underline"
             >
-              <img src="/favicon.svg" alt="" width={28} height={28} />
+              <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
               <span>{APP_NAME}</span>
             </NavLink>
             <nav aria-label="Main">

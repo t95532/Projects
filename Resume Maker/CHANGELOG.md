@@ -4,6 +4,16 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 9 start — test site on GitHub Pages (2026-12-03)
+
+**Added**
+
+- **Automatic checks and a test site on GitHub.** Every push to `main` that changes ApplyMate runs all checks and the Chromium and WebKit browser tests on GitHub, and, only if they pass, publishes the app to https://t95532.github.io/Projects/ for testing. Cloudflare Pages remains the planned production host.
+- The app can now be served from a sub-address such as `/Projects/` (links, direct addresses and the header logo follow it).
+
+**Changed**
+
+- The workflow moved to the top of the `t95532/Projects` repository; the old one inside `Resume Maker/.github` never ran (GitHub only reads workflows at the repository root).
 ### Phase 8, milestone 4 — coverage; Phase 8 complete (2026-12-02)
 
 **Fixed**

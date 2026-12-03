@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // Where the app is served. '/' locally and on Cloudflare Pages; '/Projects/' for the GitHub Pages test site
+  // (set by the deploy workflow through APPLYMATE_BASE).
+  base: process.env['APPLYMATE_BASE'] ?? '/',
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,

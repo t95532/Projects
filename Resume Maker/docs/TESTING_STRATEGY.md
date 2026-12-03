@@ -150,21 +150,17 @@ Automated checks cannot establish these:
 
 Windows note: running Playwright through `cmd /c` with a quoted, space-containing `-g "…"` filter hung once locally (root cause not established). Use a filter without spaces, or a file path.
 
-## 7. Continuous integration
+## 7. Continuous integration and the GitHub Pages test site
 
-`.github/workflows/ci.yml` runs on every push and pull request.
+The workflow lives at the top of the owner's repository, `t95532/Projects`: `.github/workflows/applymate.yml` (GitHub only runs workflows from the repository root, so the old `Resume Maker/.github/workflows/ci.yml` never ran and was removed on 2026-12-03). It runs on every push to `main` that changes `Resume Maker/` (or the workflow), and on demand.
 
-**Job `checks`:**
+1. **Job `checks`:** install with `--frozen-lockfile`; `pnpm audit --audit-level high`; `pnpm check` (format, lint, types, Vitest, build); `pnpm check:bundle`. The generated PDF and DOCX files (and any visual-regression diffs) are uploaded as an artifact.
+2. **Job `e2e`** (needs `checks`): Chromium and WebKit projects must pass; Firefox runs and reports but cannot fail the workflow (deferred, R16). On failure the HTML report and traces are uploaded. Edge is not available on the Linux runners and runs only locally.
+3. **Job `deploy`** (needs both): builds the app for `https://t95532.github.io/Projects/` (`APPLYMATE_BASE`), copies `index.html` to `404.html` so direct links open the app, and publishes it with GitHub Pages.
 
-1. Install with `--frozen-lockfile`.
-2. `pnpm audit --audit-level high`.
-3. Format → lint → type check → Vitest → build → bundle check.
-4. Upload the generated PDF and DOCX files as an artifact.
+**GitHub Pages is the test host, not the production host:** it cannot send the mandatory security headers (Phase 9), and every GitHub Pages site of the same account shares one browser origin (`t95532.github.io`), so their storage is not isolated from each other. Production is planned on Cloudflare Pages once the test site passes (owner decision, 2026-12-03).
 
-**Job `e2e`** (needs `checks`): three parallel jobs, one per engine (Chromium, Firefox, WebKit), each installing its browser with system dependencies. On failure, the HTML report and traces are uploaded. Playwright annotates failures inline on the PR.
-
-Any failing step fails the workflow, and the failure is shown on the commit or PR. **The workflow has not run yet: the repository has no GitHub remote.**
-
+**Expected first-run risk (R14):** the PDF reference images were made on Windows; the Linux runner may draw text slightly differently and fail the visual tests. If so, the diffs are in the uploaded artifact and the references are regenerated for Linux deliberately, not loosened.
 ## 8. Next additions
 
 | Phase | Addition |

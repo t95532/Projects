@@ -65,7 +65,7 @@ Phases 1 to 6 and 8 are done. Phase 7 (local AI writing help) is on hold while k
 | 6 | ATS engine | Checks, Job match, platform notes, import | Done |
 | 7 | Local AI | Writing help on your own computer, nothing invented | On hold (AI decisions pending) |
 | 8 | QA hardening | Known defects, security review, performance, coverage | Done |
-| 9 | Release | Security policy, headers, final release checks | Planned |
+| **9** | **Release** | **Test site on GitHub Pages, security policy, offline, deployment, release checks** | **In progress** |
 
 Phase 6 milestones: 1 ATS check, 2 Job match, 3 platform notes, 4 import of an existing resume (all done). Details per phase: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-03 | Phase 9 start | Project moved into the `t95532/Projects` GitHub repository (folder `Resume Maker`); automatic checks and a GitHub Pages test site at https://t95532.github.io/Projects/ |
 | 2026-12-02 | Phase 8 M4 | Phase 8 complete. Fixed: typing lost when an iPhone/iPad tab was closed right after typing. Added wide-screen and durability tests and the manual release checklist |
 | 2026-12-02 | Phase 8 M3 | Performance measured on battery: exports and import well within targets; preview waits 0.3 s instead of 0.6 s (target revised to 1.5 s); import moved to a background worker. Typing speed and first load at or over their limits on a slow laptop on battery (decision pending) |
 | 2026-12-02 | Phase 8 M2 | Security review: proven that a full journey sends nothing off the device; backup photos must be real images; Word import protected against zip bombs; no vulnerable libraries |

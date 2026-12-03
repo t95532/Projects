@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Last updated | 2026-11-26 |
-| Current phase | **8 — QA hardening: complete.** Phase 7 (AI) is **on hold** pending owner decisions |
-| Next | Phase 9 (production readiness), or Phase 7 once the AI decisions are taken |
+| Current phase | **9 — Production readiness**: milestone 0 (GitHub Pages test site) in progress. Phase 7 (AI) is **on hold** |
+| Next | Phase 9, milestone 1: security policy and headers |
 
 **Working rules for every phase:**
 
@@ -41,7 +41,7 @@
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
 | 8 | Quality assurance hardening | M | ✅ Done (open for the owner: typing speed on slow machines, manual release checklist) |
-| 9 | Production readiness | S–M | ⏳ |
+| 9 | Production readiness | S–M | 🔄 Milestone 0 (test site) in progress |
 
 Sizes are relative effort: S < M < L < XL.
 
@@ -349,6 +349,7 @@ Each is written alongside the code it documents.
 
 **Milestones (planned 2026-12-03):**
 
+0. **Test site on GitHub Pages (owner decision, 2026-12-03):** a workflow at the root of `t95532/Projects` runs every check and the browser tests on GitHub, then publishes the app to https://t95532.github.io/Projects/ for testing. Production moves to Cloudflare Pages once the test site passes.
 1. **Security policy and headers (mandatory):** the Content-Security-Policy and other headers from SECURITY.md §3, served with the production build and checked by a test that fails on any policy violation during the full browser run. While Phase 7 is on hold the app makes no outside requests at all, so `connect-src` can be just `'self'`; the local and HTTPS AI entries of TD-024 are added only when Phase 7 ships.
 2. **Works offline (N11):** after the first visit, the app loads and works without a connection (service worker caching the app's own files only; resumes are already on the device).
 3. **Deployment setup:** hosting configuration (headers file, single-page routing, caching), a release build check, and the release process. Publishing needs the owner (see below).
@@ -373,6 +374,7 @@ Each is written alongside the code it documents.
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-12-03 | Test hosting on GitHub Pages first (from `main`, after checks and browser tests pass on GitHub); Cloudflare Pages for production once the test site passes | Yes (owner) |
 | 2026-12-02 | N2 preview refresh target revised from 0.5 s to 1.5 s after typing stops (low-end laptop); preview wait cut from 0.6 s to 0.3 s; performance recorded on battery as the worst case | Yes (owner) |
 | 2026-12-02 | Phase 7 (AI) put on hold pending key AI decisions; Phase 8 brought forward; Phase 7 milestone 1 work parked on branch `phase-7-ai-on-hold` | Yes (owner request) |
 | 2026-11-26 | Firefox testing deferred until the product is complete (R16): removed from the regular run and commit gate, tests kept, required before release; Microsoft Edge added to the regular run | Yes (owner request) |
