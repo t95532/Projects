@@ -78,6 +78,15 @@ Content-Security-Policy:
 | `style-src` | **No** `'unsafe-inline'` planned | React and React Aria set styles through the CSSOM (`element.style`), which CSP does not block. Must be verified against the production build. | Verify in Phase 9 |
 | Trusted Types | `require-trusted-types-for 'script'` desirable | Must confirm React, pdf.js and the docx library are compatible | Evaluate in Phase 9 |
 
+### Feasibility probe (2026-12-03, before Phase 9)
+
+The production build was served with the planned policy (with `connect-src 'self'`, since Phase 7 is on hold) and a full journey was run in Chromium and WebKit. Results, to be fixed in Phase 9 milestone 1:
+
+| Finding | Effect | Likely cause, to confirm |
+|---|---|---|
+| **ATS read-back ("Check now") and resume import fail** | Both features stop working under the policy; the live preview (also pdf.js) and PDF download work | pdf.js text extraction needs something the policy blocks; first suspect is WebAssembly (`'wasm-unsafe-eval'`) |
+| `script-src` blocks an `eval` in the `errors-*.js` chunk | Reported violation; the app continues | A library probing whether it may generate code (probably Zod; it has a "jitless" setting) |
+| `style-src` blocks one inline `<style>` element (`Notice-*.js` chunk) | Reported violation; styling may be missing in one component | A UI library injecting a style element; fix with a hash or by avoiding the injection |
 ### Other production headers
 
 ```

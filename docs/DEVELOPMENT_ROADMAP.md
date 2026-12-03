@@ -347,6 +347,22 @@ Each is written alongside the code it documents.
 
 ### Phase 9 — Production readiness
 
+**Milestones (planned 2026-12-03):**
+
+1. **Security policy and headers (mandatory):** the Content-Security-Policy and other headers from SECURITY.md §3, served with the production build and checked by a test that fails on any policy violation during the full browser run. While Phase 7 is on hold the app makes no outside requests at all, so `connect-src` can be just `'self'`; the local and HTTPS AI entries of TD-024 are added only when Phase 7 ships.
+2. **Works offline (N11):** after the first visit, the app loads and works without a connection (service worker caching the app's own files only; resumes are already on the device).
+3. **Deployment setup:** hosting configuration (headers file, single-page routing, caching), a release build check, and the release process. Publishing needs the owner (see below).
+4. **Release documentation and checks:** a user guide (getting started, backups and recovery, privacy), the release checklist, and the owner's manual checks (MANUAL_RELEASE_CHECKLIST.md), including the Word check (R10) and the Firefox pass (R16).
+
+**Owner decisions needed before publishing:**
+
+- Hosting provider (Cloudflare Pages is the planned free option) and the domain name.
+- Error reporting: none (recommended for v1, nothing leaves the device) or optional, consent-based reporting.
+- Privacy policy and terms of service: drafts can be prepared, but they need the owner's review (and ideally legal advice) before publishing.
+- Monetization model, if any.
+- GitHub: the push into `t95532/Projects` after all phases (agreed 2026-11-26), and whether that repository stays public.
+
+**Original scope:**
 - Cloudflare Pages deployment, security headers, PWA and offline support
 - Optional, consent-based error reporting with user values scrubbed
 - Release documentation, a backup and recovery guide for users, and the CHANGELOG
