@@ -67,14 +67,16 @@ test.describe('wide screens: preview beside the editor', () => {
       page.waitForEvent('download'),
       preview.getByRole('button', { name: 'Download PDF' }).click(),
     ]);
-    expect(pdf.suggestedFilename()).toBe('Asha Rao – Resume.pdf');
+    // The app names the file "Asha Rao – Resume.pdf". Some browsers replace spaces in downloaded file names with
+    // underscores (WebKit on Linux, seen on GitHub on 2026-12-03); that is the browser's choice, not the app's.
+    expect(pdf.suggestedFilename()).toMatch(/^Asha[ _]Rao[ _]–[ _]Resume\.pdf$/);
     expect((await readFile(await pdf.path())).subarray(0, 5).toString('latin1')).toBe('%PDF-');
 
     const [docx] = await Promise.all([
       page.waitForEvent('download'),
       preview.getByRole('button', { name: 'Download Word' }).click(),
     ]);
-    expect(docx.suggestedFilename()).toBe('Asha Rao – Resume.docx');
+    expect(docx.suggestedFilename()).toMatch(/^Asha[ _]Rao[ _]–[ _]Resume\.docx$/);
     expect((await readFile(await docx.path())).subarray(0, 2).toString('latin1')).toBe('PK'); // DOCX is a ZIP package
   });
 

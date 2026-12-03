@@ -7,12 +7,16 @@ const CI = Boolean(process.env['CI']);
  * axe scans (R11, R16) must not block development or commits. Its tests are kept and run on request with
  * `pnpm test:e2e:firefox`; all of them must pass before release (docs/TESTING_STRATEGY.md section 5).
  */
-const FIREFOX = process.env['E2E_FIREFOX'] === '1' || process.argv.some((a) => a.includes('desktop-firefox'));
+// Decided once in the main process and passed on through the environment: Playwright's worker processes load this
+// config again with a different command line, and must see the same projects (seen on GitHub, 2026-12-03).
+if (process.argv.some((a) => a.includes('desktop-firefox'))) process.env['E2E_FIREFOX'] = '1';
+const FIREFOX = process.env['E2E_FIREFOX'] === '1';
 /**
  * Performance measurements (e2e/performance.spec.ts) run on their own, one test at a time (`pnpm test:perf`):
  * measured alongside other browsers they mostly measure the competition for the CPU (TESTING_STRATEGY.md section 9).
  */
-const PERF = process.argv.some((a) => a.includes('performance.spec'));
+if (process.argv.some((a) => a.includes('performance.spec'))) process.env['E2E_PERF'] = '1';
+const PERF = process.env['E2E_PERF'] === '1';
 /** Microsoft Edge (Chromium engine, the installed browser) where it exists: Windows dev machines, not CI. */
 const EDGE =
   !CI &&

@@ -67,7 +67,7 @@ jobs:
           retention-days: 14
 
   e2e:
-    name: Browser tests (${{ matrix.engine }})
+    name: Browser tests (${{ matrix.engine }}${{ matrix.device && format(' {0}', matrix.device) || '' }})
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -78,8 +78,17 @@ jobs:
         include:
           - engine: chromium
             projects: --project=desktop-chromium --project=mobile-chromium
+          # WebKit is the slowest engine on the Linux runners (40 min for all three in one job, 2026-12-03):
+          # one job per device, run in parallel.
           - engine: webkit
-            projects: --project=desktop-webkit --project=tablet-webkit --project=mobile-webkit
+            device: desktop
+            projects: --project=desktop-webkit
+          - engine: webkit
+            device: tablet
+            projects: --project=tablet-webkit
+          - engine: webkit
+            device: mobile
+            projects: --project=mobile-webkit
           - engine: firefox
             projects: --project=desktop-firefox
     steps:
@@ -108,7 +117,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ matrix.engine }}
+          name: playwright-report-${{ matrix.engine }}${{ matrix.device && format('-{0}', matrix.device) || '' }}
           path: |
             Resume Maker/playwright-report/
             Resume Maker/test-results/

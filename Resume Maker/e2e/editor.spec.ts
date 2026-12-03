@@ -268,7 +268,9 @@ test('a save that meets a newer stored version pauses autosave and lets the user
   await writeNewerRevision(page, id, 'Changed elsewhere');
   await fullNameField(page).fill('My edit');
   const alert = conflictIn(page);
-  await expect(alert).toBeVisible({ timeout: 5000 });
+  // Suite default wait (10 s): autosave waits 0.8 s, then the save meets the conflict; under a full run on WebKit this
+  // once took just over the 5 s used here before (2026-12-03), and passed 10 of 10 when repeated.
+  await expect(alert).toBeVisible();
   await expect(saveStatus(page)).toHaveText('Autosave paused');
 
   // Typing more while paused is kept locally and never written over the other version.
