@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-04 | Phone fix | The preview and download button floats on phones and tablets, so it can be reached from anywhere in the editor (reported on Android) |
 | 2026-12-03 | Phase 9 start | Project moved into the `t95532/Projects` GitHub repository (folder `Resume Maker`); automatic checks and a GitHub Pages test site at https://t95532.github.io/Projects/ |
 | 2026-12-02 | Phase 8 M4 | Phase 8 complete. Fixed: typing lost when an iPhone/iPad tab was closed right after typing. Added wide-screen and durability tests and the manual release checklist |
 | 2026-12-02 | Phase 8 M3 | Performance measured on battery: exports and import well within targets; preview waits 0.3 s instead of 0.6 s (target revised to 1.5 s); import moved to a background worker. Typing speed and first load at or over their limits on a slow laptop on battery (decision pending) |

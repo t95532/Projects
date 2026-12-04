@@ -364,7 +364,8 @@ export function Editor({
                 : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
             }
           >
-            <div className="flex min-w-0 flex-col gap-6">
+            {/* On smaller screens the preview button floats at the bottom: leave room so it never covers the last field. */}
+            <div className={`flex min-w-0 flex-col gap-6 ${!isProfile && !wide ? 'pb-20' : ''}`}>
               {!isProfile && !wide ? (
                 <PreviewDialog doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
               ) : null}

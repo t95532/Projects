@@ -4,6 +4,12 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fix: preview and download on phones (2026-12-04)
+
+**Fixed**
+
+- **On phones and tablets, the "Show preview and download" button is always reachable.** It appeared only at the very top of the long editor, so on an Android phone it could not be found after scrolling (reported by the owner). It now floats at the bottom-right of the screen; the editor leaves room for it, and its place in the keyboard order is unchanged. A new test scrolls to the bottom of the editor on phone-sized screens, opens the preview and downloads the PDF and Word files.
+
 ### Phase 9 start — test site on GitHub Pages (2026-12-03)
 
 **Added**

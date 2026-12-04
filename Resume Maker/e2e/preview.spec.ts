@@ -152,13 +152,40 @@ test.describe('small screens: preview in a dialog', () => {
 
   test('content does not jump while autosave runs (the status text changes length)', async ({ page }) => {
     await newResume(page);
-    const button = page.getByRole('button', { name: 'Show preview and download' });
-    await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
+    // An element in the page flow (the preview button floats, so it cannot show a jump).
+    const name = page.getByRole('textbox', { name: /Full name/ });
+    await name.fill('Asha Rao');
     await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes');
-    const before = (await button.boundingBox())?.y;
+    const before = (await name.boundingBox())?.y;
     await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
-    const after = (await button.boundingBox())?.y;
+    const after = (await name.boundingBox())?.y;
     expect(after).toBe(before);
+  });
+
+  test('the preview button can be reached from anywhere in the editor, and downloads work from the dialog', async ({
+    page,
+    hasTouch,
+  }) => {
+    // Reported on an Android phone (2026-12-04): the button was only at the top of the long editor.
+    await newResume(page);
+    await fillBasics(page);
+    await page.getByRole('region', { name: 'Job match' }).scrollIntoViewIfNeeded();
+    const open = page.getByRole('button', { name: 'Show preview and download' });
+    await expect(open).toBeInViewport();
+    if (hasTouch) await open.tap();
+    else await open.click();
+    const dialog = page.getByRole('dialog', { name: 'Preview and download' });
+    await expect(dialog.getByTestId('preview-status')).toHaveText('1 page', { timeout: 30_000 });
+    const [pdf] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('button', { name: 'Download PDF' }).click(),
+    ]);
+    expect((await readFile(await pdf.path())).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    const [docx] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('button', { name: 'Download Word' }).click(),
+    ]);
+    expect((await readFile(await docx.path())).subarray(0, 2).toString('latin1')).toBe('PK');
   });
 
   test('opens full-screen, shows the PDF, and closes back to the editor', async ({ page, hasTouch }) => {
