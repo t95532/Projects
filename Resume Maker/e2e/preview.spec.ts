@@ -188,6 +188,31 @@ test.describe('small screens: preview in a dialog', () => {
     expect((await readFile(await docx.path())).subarray(0, 2).toString('latin1')).toBe('PK');
   });
 
+  test('the preview works on phones whose browser lacks the newest features (Chrome before 140)', async ({
+    page,
+    hasTouch,
+  }) => {
+    // Reported on an Android phone (2026-12-04): "The preview could not be created. a.toHex is not a function".
+    // Uint8Array.prototype.toHex only exists from Chrome 140; remove it from the page and from pdf.js's worker.
+    const removeToHex = 'delete Uint8Array.prototype.toHex; delete Uint8Array.fromHex;\n';
+    await page.addInitScript(removeToHex);
+    let workerPatched = false;
+    await page.route(/pdf\.worker[^/]*\.mjs/, async (route) => {
+      const response = await route.fetch();
+      workerPatched = true;
+      await route.fulfill({ response, body: removeToHex + (await response.text()) });
+    });
+    await newResume(page);
+    await fillBasics(page);
+    const open = page.getByRole('button', { name: 'Show preview and download' });
+    if (hasTouch) await open.tap();
+    else await open.click();
+    const dialog = page.getByRole('dialog', { name: 'Preview and download' });
+    await expect(dialog.getByTestId('preview-status')).toHaveText('1 page', { timeout: 30_000 });
+    await expect(dialog.locator('[data-pdf-pages] canvas')).toHaveCount(1);
+    expect(workerPatched).toBe(true);
+  });
+
   test('opens full-screen, shows the PDF, and closes back to the editor', async ({ page, hasTouch }) => {
     await newResume(page);
     await fillBasics(page);

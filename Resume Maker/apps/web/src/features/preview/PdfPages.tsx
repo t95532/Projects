@@ -5,7 +5,9 @@
  *
  * Canvases are images to assistive technology; the Outline view presents the same content as text.
  */
-import type * as PdfJsModule from 'pdfjs-dist';
+// The legacy build: it includes what older browsers lack (Uint8Array.toHex arrived only in Chrome 140; an
+// Android phone failed with "a.toHex is not a function", 2026-12-04). The modern build assumes the newest browsers.
+import type * as PdfJsModule from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { useEffect, useRef, useState } from 'react';
 
 type PdfJs = typeof PdfJsModule;
@@ -14,12 +16,13 @@ let pdfjsPromise: Promise<PdfJs> | undefined;
 let drawQueue: Promise<void> = Promise.resolve();
 
 function loadPdfJs(): Promise<PdfJs> {
-  pdfjsPromise ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]).then(
-    ([pdfjs, worker]) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-      return pdfjs;
-    },
-  );
+  pdfjsPromise ??= Promise.all([
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+  ]).then(([pdfjs, worker]) => {
+    pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+    return pdfjs;
+  });
   return pdfjsPromise;
 }
 

@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 **Fixed**
 
+- **The preview works in browsers that are not the very newest.** On an Android phone the preview showed "The preview could not be created. a.toHex is not a function": the PDF viewer library (pdf.js 6) assumed a feature that arrived only in Chrome 140 (September 2025). The app now loads pdf.js's "legacy" build, which supplies such features itself; the ATS read-back and resume import use it too. A new test removes the feature from the browser and checks that the preview still appears; it failed with the reported message before the fix.
 - **On phones and tablets, the "Show preview and download" button is always reachable.** It appeared only at the very top of the long editor, so on an Android phone it could not be found after scrolling (reported by the owner). It now floats at the bottom-right of the screen; the editor leaves room for it, and its place in the keyboard order is unchanged. A new test scrolls to the bottom of the editor on phone-sized screens, opens the preview and downloads the PDF and Word files.
 
 ### Phase 9 start — test site on GitHub Pages (2026-12-03)

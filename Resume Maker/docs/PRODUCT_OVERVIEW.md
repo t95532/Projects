@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-04 | Older-browser fix | The preview failed on an Android phone with "a.toHex is not a function" (a feature only in Chrome 140 and later); the app now uses pdf.js's legacy build, with a test that removes the feature |
 | 2026-12-04 | Phone fix | The preview and download button floats on phones and tablets, so it can be reached from anywhere in the editor (reported on Android) |
 | 2026-12-03 | Phase 9 start | Project moved into the `t95532/Projects` GitHub repository (folder `Resume Maker`); automatic checks and a GitHub Pages test site at https://t95532.github.io/Projects/ |
 | 2026-12-02 | Phase 8 M4 | Phase 8 complete. Fixed: typing lost when an iPhone/iPad tab was closed right after typing. Added wide-screen and durability tests and the manual release checklist |
