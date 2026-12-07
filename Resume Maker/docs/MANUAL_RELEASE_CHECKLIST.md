@@ -50,6 +50,7 @@ On the same Wi-Fi as the computer, or with the release build once it is online.
 - [ ] A tablet: the preview opens in a full-screen dialog and downloads work.
 - [ ] Turning the device sideways and back keeps your place and your text.
 - [ ] Text is readable without zooming; buttons are easy to tap.
+- [ ] Android phone (Chrome): scroll to the bottom of the editor, tap "Show preview and download": the preview appears and both downloads work (two real bugs reported on 2026-12-04: the button could not be found, then "a.toHex is not a function" on an older Chrome). If possible, also on a phone whose Chrome has not been updated recently.
 
 ## 5. Firefox (R11, R16, about 30 minutes plus fixes)
 
@@ -63,6 +64,14 @@ Firefox testing was set aside during development so it would not block other wor
 - [ ] Print one PDF on paper: margins, fonts and page breaks are right.
 - [ ] Open the PDFs in Adobe Acrobat Reader and in a browser: same result, links work.
 
+## 7. Production security policy and headers (mandatory, about 15 minutes)
+
+Not yet in place: Phase 9 milestone 1 adds the Content-Security-Policy and the other headers (SECURITY.md §3), with an automated check. A person still confirms it on the live site before release.
+
+- [ ] On the deployed site, open the browser's developer tools (Network tab), reload, select the page: the response has `Content-Security-Policy` and the other headers listed in SECURITY.md §3, with the reviewed values.
+- [ ] With the Console open, do a full journey (create, type, preview, "Check now", import a file, download PDF and Word, back up and restore): no "Refused to … Content Security Policy" message appears.
+- [ ] Each header has been reviewed against SECURITY.md §3 and the review is noted below.
+
 ## Record
 
 | Section | Date | Device / software | Result | Notes |
@@ -73,3 +82,4 @@ Firefox testing was set aside during development so it would not block other wor
 | 4 Devices | | | | |
 | 5 Firefox | | | | |
 | 6 Printing | | | | |
+| 7 Security policy | | | | |

@@ -56,22 +56,46 @@ test('closing the tab right after typing loses nothing (N6)', async ({ page, con
 });
 
 test('persistent storage is requested once the first resume exists (N6)', async ({ page }) => {
+  // Count the real requests. Firefox answers through a prompt to the user, so its promise stays pending here
+  // (nobody answers); Chromium and WebKit answer at once. The app must ask exactly once either way.
+  await page.addInitScript(() => {
+    // On the prototype: WebKit ignores a replacement set on the navigator.storage object itself.
+    // oxlint-disable-next-line typescript/unbound-method -- called below with the right `this`
+    const original = StorageManager.prototype.persist;
+    Reflect.set(globalThis, '__persistCalls', 0);
+    StorageManager.prototype.persist = function persist(this: StorageManager) {
+      Reflect.set(globalThis, '__persistCalls', Number(Reflect.get(globalThis, '__persistCalls')) + 1);
+      return original.call(this);
+    };
+  });
+  const persistCalls = () => page.evaluate(() => Number(Reflect.get(globalThis, '__persistCalls')));
+  const askedAt = () =>
+    page.evaluate(
+      () =>
+        new Promise<unknown>((resolve, reject) => {
+          const open = indexedDB.open('applymate');
+          open.onerror = () => reject(new Error('open failed'));
+          open.onsuccess = () => {
+            const get = open.result.transaction('settings').objectStore('settings').get('storage.persistRequestedAt');
+            get.onsuccess = () => {
+              const row: unknown = get.result;
+              resolve(typeof row === 'object' && row !== null ? Reflect.get(row, 'value') : undefined);
+              open.result.close();
+            };
+            get.onerror = () => reject(new Error('read failed'));
+          };
+        }),
+    );
+
   await createResume(page, 'Persist test');
   // The app records when it asked the browser to keep this site's data (settings table, DATABASE_SCHEMA.md §3.4).
-  const askedAt = await page.evaluate(
-    () =>
-      new Promise<unknown>((resolve, reject) => {
-        const open = indexedDB.open('applymate');
-        open.onerror = () => reject(new Error('open failed'));
-        open.onsuccess = () => {
-          const get = open.result.transaction('settings').objectStore('settings').get('storage.persistRequestedAt');
-          get.onsuccess = () => {
-            const row: unknown = get.result;
-            resolve(typeof row === 'object' && row !== null ? Reflect.get(row, 'value') : undefined);
-          };
-          get.onerror = () => reject(new Error('read failed'));
-        };
-      }),
-  );
-  expect(typeof askedAt).toBe('string');
+  // The request runs in the background after the save, so the record may follow a moment later.
+  await expect.poll(async () => typeof (await askedAt())).toBe('string');
+  expect(await persistCalls()).toBe(1);
+
+  // A later visit (the page loads again, the counter starts at 0) creating another resume: not asked again, even
+  // though Firefox never answered the first request.
+  await createResume(page, 'Second');
+  await expect(page.getByRole('heading', { level: 1, name: 'Second' })).toBeVisible();
+  expect(await persistCalls()).toBe(0);
 });

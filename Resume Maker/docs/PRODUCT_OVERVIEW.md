@@ -136,7 +136,7 @@ One resume model feeds every output: the PDF, the Word file, the preview and the
 
 ## Quality
 
-Nothing is saved to the project history until every check passes. At the last commit (Phase 8 M4, 2 December 2026), 1,298 unit and document tests and 483 browser tests passed, with none failing.
+Nothing is saved to the project history until every check passes. At the last commit (7 December 2026), 1,302 unit and document tests and 495 browser tests passed, with none failing; the separate Firefox run passed 78 (7 skipped, R11).
 
 Gates before every commit:
 
@@ -152,7 +152,7 @@ Gates before every commit:
 | Visual regression | Page 1 of every template matches its approved image | 14 |
 | ATS read-back | Every template × test resume read back from the real PDF | 43 |
 | ATS engine | Formatting checks, job ad analysis, platform notes | 20 |
-| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 483 passed, 15 skipped |
+| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 495 passed, 15 skipped |
 
 The 15 skipped browser tests are known and recorded in [TESTING_STRATEGY.md](TESTING_STRATEGY.md): WebKit skips links on Tab by default (covered by manual Safari testing), and tooltips are not tested on touch screens by design. Firefox runs separately before release (R16). Test resumes are invented people; no real personal data is used.
 
@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-04 | GitHub test failures | Firefox: the request to keep site data is recorded when made (it was asked again on every new resume); the backup/restore test checks the real stored data and backup contents at each step (one unexplained WebKit tablet failure on GitHub, under watch); CSP check added to the release checklist |
 | 2026-12-04 | Older-browser fix | The preview failed on an Android phone with "a.toHex is not a function" (a feature only in Chrome 140 and later); the app now uses pdf.js's legacy build, with a test that removes the feature |
 | 2026-12-04 | Phone fix | The preview and download button floats on phones and tablets, so it can be reached from anywhere in the editor (reported on Android) |
 | 2026-12-03 | Phase 9 start | Project moved into the `t95532/Projects` GitHub repository (folder `Resume Maker`); automatic checks and a GitHub Pages test site at https://t95532.github.io/Projects/ |

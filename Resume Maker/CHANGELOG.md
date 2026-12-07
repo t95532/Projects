@@ -4,6 +4,17 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fix: GitHub test failures (2026-12-04)
+
+**Fixed**
+
+- **Firefox: asked to keep this site's data only once.** The app noted the request only after the browser answered; Firefox asks the user with a prompt, so if they ignored it the app asked again on every new resume (and the Firefox test failed on GitHub). The request is now noted when it is made, and a refusal or browser error is ignored. New unit tests and a browser test that counts the real requests; passes in all 7 browser setups including Firefox.
+
+**Changed**
+
+- **The backup-and-restore test checks the real data at every step:** what the database holds when the screen says "Saved", what the backup file contains, and what the database holds after the restore. It failed once on GitHub (WebKit tablet: the restored resume had no name) and passed on the next run; the cause is not yet found, and if it happens again the failing step will show where the name went missing.
+- The release checklist now includes the production security policy (CSP) check on the live site and a phone check of the preview.
+
 ### Fix: preview and download on phones (2026-12-04)
 
 **Fixed**

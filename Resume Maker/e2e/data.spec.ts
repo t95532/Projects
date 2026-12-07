@@ -9,6 +9,27 @@ import { expectNoAxeViolations } from './helpers.ts';
 const titles = (page: Page) => page.getByRole('list', { name: 'Resumes' }).getByRole('heading', { level: 2 });
 const databases = (page: Page) => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
 
+/** What IndexedDB really holds: [title, full name] of every stored resume (read directly, not through the app). */
+const storedResumes = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<[string, string][]>((resolve, reject) => {
+        const open = indexedDB.open('applymate');
+        open.onerror = () => reject(new Error('open failed'));
+        open.onsuccess = () => {
+          const all = open.result.transaction('resumes').objectStore('resumes').getAll();
+          all.onsuccess = () => {
+            // JSON keeps it simple: records are plain data; a missing value shows as undefined.
+            const rows: unknown = JSON.parse(JSON.stringify(all.result));
+            const list: { title?: unknown; basics?: { fullName?: unknown } }[] = Array.isArray(rows) ? rows : [];
+            resolve(list.map((r) => [String(r.title), String(r.basics?.fullName)]));
+            open.result.close();
+          };
+          all.onerror = () => reject(new Error('read failed'));
+        };
+      }),
+  );
+
 async function createResume(page: Page, title: string) {
   await page.goto('/resumes');
   await page.getByRole('button', { name: 'Create resume' }).first().click();
@@ -38,9 +59,18 @@ test('download a backup, then restore it as copies in a fresh browser', async ({
   await createResume(page, 'Data Analyst');
   await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
   await expect(page.getByTestId('save-status')).toHaveText(/^Saved/, { timeout: 5000 });
+  // Each step checks the real data, so a failure shows where a value went missing (GitHub WebKit tablet,
+  // 2026-12-04: the restored resume opened without the name once, and passed on the next run).
+  // 1. Stored in this browser. Checked once, not retried: "Saved" on screen must mean it is stored.
+  expect(await storedResumes(page), 'IndexedDB when the screen says Saved').toEqual([['Data Analyst', 'Asha Rao']]);
+  // 2. In the backup file.
   const backup = await downloadBackup(page);
   const parsed: unknown = JSON.parse(backup.toString('utf8'));
-  expect(parsed).toMatchObject({ format: 'applymate-backup', formatVersion: 1 });
+  expect(parsed).toMatchObject({
+    format: 'applymate-backup',
+    formatVersion: 1,
+    resumes: [{ title: 'Data Analyst', basics: { fullName: 'Asha Rao' } }],
+  });
 
   // A different browser profile (empty storage).
   const context = await browser.newContext();
@@ -51,6 +81,9 @@ test('download a backup, then restore it as copies in a fresh browser', async ({
   await expect(dialog.getByRole('radio', { name: /Add as copies/ })).toBeChecked();
   await dialog.getByRole('button', { name: 'Add 1 resume' }).click();
   await expect(dialog).toHaveCount(0);
+  // 3. Stored in the fresh browser after the restore.
+  expect(await storedResumes(fresh), 'IndexedDB after the restore').toEqual([['Data Analyst', 'Asha Rao']]);
+  // 4. Shown by the editor.
   await fresh.goto('/resumes');
   await expect(titles(fresh)).toHaveText(['Data Analyst']);
   await titles(fresh).getByRole('link').click();

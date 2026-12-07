@@ -167,14 +167,16 @@ export function useStoreControl(): ContextValue {
 /**
  * Asks the browser to keep ApplyMate's data under storage pressure (DATABASE_SCHEMA.md §6).
  * Called after the first successful save; recorded so it is asked only once.
+ *
+ * Recorded when asked, not when answered: Firefox shows the user a prompt and the answer may never come (the tab
+ * is closed, or the prompt ignored), so recording afterwards asked again on every new resume (2026-12-04).
+ * Chromium and WebKit decide at once. A refusal or error is not an app error: the data is still stored normally.
  */
 export async function requestPersistenceOnce(store: LocalStore): Promise<void> {
   if (store.temporary) return;
-  if (!('storage' in navigator) || typeof navigator.storage.persist !== 'function') return;
+  const storage = (navigator as Partial<Navigator>).storage;
+  if (typeof storage?.persist !== 'function') return;
   if ((await store.settings.get('storage.persistRequestedAt')) !== null) return;
-  try {
-    await navigator.storage.persist();
-  } finally {
-    await store.settings.set('storage.persistRequestedAt', new Date().toISOString());
-  }
+  await store.settings.set('storage.persistRequestedAt', new Date().toISOString());
+  await storage.persist().catch(() => false);
 }
