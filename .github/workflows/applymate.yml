@@ -153,6 +153,8 @@ jobs:
       - name: Production build for https://<owner>.github.io/<repo>/
         env:
           APPLYMATE_BASE: /${{ github.event.repository.name }}/
+          # GitHub Pages cannot send headers: the security policy goes into the page (apps/web/vite.config.ts).
+          APPLYMATE_CSP_META: '1'
         run: pnpm build
 
       - name: Direct links (e.g. /resumes) open the app instead of GitHub's 404 page

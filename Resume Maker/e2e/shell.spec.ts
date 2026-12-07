@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo, WEBKIT_LINK_TAB_REASON } from './helpers.ts';
 
 const PAGES = [

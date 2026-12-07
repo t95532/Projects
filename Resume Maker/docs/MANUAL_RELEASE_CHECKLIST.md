@@ -66,7 +66,7 @@ Firefox testing was set aside during development so it would not block other wor
 
 ## 7. Production security policy and headers (mandatory, about 15 minutes)
 
-Not yet in place: Phase 9 milestone 1 adds the Content-Security-Policy and the other headers (SECURITY.md §3), with an automated check. A person still confirms it on the live site before release.
+In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs under the policy and an automated test checks the headers on the served build. The live site is served differently (Cloudflare headers file; on the GitHub Pages test site the policy is inside the page), so a person confirms it there before release.
 
 - [ ] On the deployed site, open the browser's developer tools (Network tab), reload, select the page: the response has `Content-Security-Policy` and the other headers listed in SECURITY.md §3, with the reviewed values.
 - [ ] With the Console open, do a full journey (create, type, preview, "Check now", import a file, download PDF and Word, back up and restore): no "Refused to … Content Security Policy" message appears.

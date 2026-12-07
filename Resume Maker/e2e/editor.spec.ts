@@ -2,7 +2,7 @@
  * Resume editor in real browsers: autosave to IndexedDB, persistence across reloads, undo/redo
  * shortcuts, keyboard reordering, inline checks, multiple tabs, accessibility and reflow.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
 
 // Long journeys: WebKit projects get a 90 s budget per test in playwright.config.ts (not a retry).

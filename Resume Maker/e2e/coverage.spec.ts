@@ -3,7 +3,7 @@
  *  - N10 responsive up to 2560 px: every page and the editor at 1920 and 2560 px wide.
  *  - N6 durability: closing the tab right after typing loses nothing; persistent storage is requested.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { dismissNotifications, expectNoHorizontalOverflow } from './helpers.ts';
 
 async function createResume(page: Page, title: string) {

@@ -136,7 +136,7 @@ One resume model feeds every output: the PDF, the Word file, the preview and the
 
 ## Quality
 
-Nothing is saved to the project history until every check passes. At the last commit (7 December 2026), 1,302 unit and document tests and 495 browser tests passed, with none failing; the separate Firefox run passed 78 (7 skipped, R11).
+Nothing is saved to the project history until every check passes. At the last commit (Phase 9 M1, 7 December 2026), 1,304 unit and document tests and 496 browser tests passed, with none failing, all under the production security policy; the separate Firefox run passed 78 (8 skipped).
 
 Gates before every commit:
 
@@ -152,9 +152,9 @@ Gates before every commit:
 | Visual regression | Page 1 of every template matches its approved image | 14 |
 | ATS read-back | Every template × test resume read back from the real PDF | 43 |
 | ATS engine | Formatting checks, job ad analysis, platform notes | 20 |
-| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 495 passed, 15 skipped |
+| Browser tests | Whole flows, accessibility scans, keyboard use, reflow, in every browser setup | 496 passed, 20 skipped |
 
-The 15 skipped browser tests are known and recorded in [TESTING_STRATEGY.md](TESTING_STRATEGY.md): WebKit skips links on Tab by default (covered by manual Safari testing), and tooltips are not tested on touch screens by design. Firefox runs separately before release (R16). Test resumes are invented people; no real personal data is used.
+The 20 skipped browser tests are known and recorded in [TESTING_STRATEGY.md](TESTING_STRATEGY.md): WebKit skips links on Tab by default (covered by manual Safari testing), and tooltips are not tested on touch screens by design. Firefox runs separately before release (R16). Test resumes are invented people; no real personal data is used.
 
 ## Open items before release
 
@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-07 | Phase 9 M1: security policy | Strict Content-Security-Policy, Trusted Types and security headers; every browser test runs under them and fails on a violation; header test; policy inside the page on the GitHub Pages test site |
 | 2026-12-04 | GitHub test failures | Firefox: the request to keep site data is recorded when made (it was asked again on every new resume); the backup/restore test checks the real stored data and backup contents at each step (one unexplained WebKit tablet failure on GitHub, under watch); CSP check added to the release checklist |
 | 2026-12-04 | Older-browser fix | The preview failed on an Android phone with "a.toHex is not a function" (a feature only in Chrome 140 and later); the app now uses pdf.js's legacy build, with a test that removes the feature |
 | 2026-12-04 | Phone fix | The preview and download button floats on phones and tablets, so it can be reached from anywhere in the editor (reported on Android) |

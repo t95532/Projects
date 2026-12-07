@@ -3,7 +3,7 @@
  * delete everything (database really gone, other tabs told), temporary mode when IndexedDB is blocked.
  */
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { expectNoAxeViolations } from './helpers.ts';
 
 const titles = (page: Page) => page.getByRole('list', { name: 'Resumes' }).getByRole('heading', { level: 2 });

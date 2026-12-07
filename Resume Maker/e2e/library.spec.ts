@@ -2,7 +2,7 @@
  * Resume library in real browsers: persistence in IndexedDB, keyboard journeys, multiple tabs,
  * damaged-data handling, accessibility and reflow.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo } from './helpers.ts';
 
 const FIREFOX_AXE_SELECT_CRASH = 'R11: Firefox crashes in axe-core accessible-name computation on the Select trigger';

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-11-26 |
-| Current phase | **9 — Production readiness**: milestone 0 (GitHub Pages test site) in progress. Phase 7 (AI) is **on hold** |
-| Next | Phase 9, milestone 1: security policy and headers |
+| Last updated | 2026-12-07 |
+| Current phase | **9 — Production readiness**: milestones 0 (GitHub Pages test site) and 1 (security policy) done. Phase 7 (AI) is **on hold** |
+| Next | Phase 9, milestone 2: import accuracy |
 
 **Working rules for every phase:**
 
@@ -41,7 +41,7 @@
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
 | 8 | Quality assurance hardening | M | ✅ Done (open for the owner: typing speed on slow machines, manual release checklist) |
-| 9 | Production readiness | S–M | 🔄 Milestone 0 (test site) in progress |
+| 9 | Production readiness | M–L | 🔄 Milestone 1 (security policy) done 2026-12-07; next: milestone 2 (import accuracy). Order revised 2026-12-07 |
 
 Sizes are relative effort: S < M < L < XL.
 
@@ -347,13 +347,18 @@ Each is written alongside the code it documents.
 
 ### Phase 9 — Production readiness
 
-**Milestones (planned 2026-12-03):**
+**Milestones (order revised and approved by the owner, 2026-12-07, after an external audit):** reliability, accurate import, meaningful ATS analysis and the user experience come before new features. Each milestone is measured on real files and reported with numbers.
 
-0. **Test site on GitHub Pages (owner decision, 2026-12-03):** a workflow at the root of `t95532/Projects` runs every check and the browser tests on GitHub, then publishes the app to https://t95532.github.io/Projects/ for testing. Production moves to Cloudflare Pages once the test site passes.
-1. **Security policy and headers (mandatory):** the Content-Security-Policy and other headers from SECURITY.md §3, served with the production build and checked by a test that fails on any policy violation during the full browser run. While Phase 7 is on hold the app makes no outside requests at all, so `connect-src` can be just `'self'`; the local and HTTPS AI entries of TD-024 are added only when Phase 7 ships.
-2. **Works offline (N11):** after the first visit, the app loads and works without a connection (service worker caching the app's own files only; resumes are already on the device).
-3. **Deployment setup:** hosting configuration (headers file, single-page routing, caching), a release build check, and the release process. Publishing needs the owner (see below).
-4. **Release documentation and checks:** a user guide (getting started, backups and recovery, privacy), the release checklist, and the owner's manual checks (MANUAL_RELEASE_CHECKLIST.md), including the Word check (R10) and the Firefox pass (R16).
+0. **Test site on GitHub Pages (done 2026-12-03):** a workflow at the root of `t95532/Projects` runs every check and the browser tests on GitHub, then publishes the app to https://t95532.github.io/Projects/ for testing. Production moves to Cloudflare Pages once the test site passes.
+1. **Security policy and headers (mandatory):** fix the three findings of the 2026-12-03 probe (ATS read-back and import fail under the policy; an `eval` in the errors chunk; an inline style in the Notice chunk), then serve the Content-Security-Policy and other headers from SECURITY.md §3 with the production build, checked by a test that fails on any policy violation during the browser run. While Phase 7 is on hold the app makes no outside requests, so `connect-src` is just `'self'`. GitHub Pages cannot send headers: the test site can only carry the policy in the page itself; the full set of headers needs Cloudflare (milestone 5).
+2. **Import accuracy:** a test set of resumes made in other tools (Word, Google Docs, two-column PDFs such as Canva, LaTeX; invented people only), accuracy measured per field (name, contact details, jobs, dates, education, skills) and recorded; then fix two-column PDFs, institution names in education, and certificate lists. Probe 2026-12-04: Word and Google Docs layouts good except the institution; a two-column PDF placed both jobs as unstructured text.
+3. **Job match:** fix the importance bug (inline "Required:" read as preferred); extend the skills list beyond technology (healthcare, sales, finance, education, operations); measure recognition on sample ads per field; tell the user plainly when an ad is mostly outside what the list covers. Probe 2026-12-04: nurse ad 2 of about 14 requirements recognised, sales ad 3 of about 12.
+4. **Reliability:** a time limit and a clear error for preview drawing (one stalled draw blocks every later preview); timing tests that fail under load; the Word check (R10, needs the owner to open Word once); a real-phone check; the browser support range (N9 says the last 2 versions, but real phones lag behind).
+5. **Offline, deployment and release:** works offline after the first visit (N11, service worker caching the app's own files only); Cloudflare Pages setup (headers file, single-page routing, caching, release build check); user guide, release checklist and the owner's manual checks (MANUAL_RELEASE_CHECKLIST.md), including the Word check (R10), the security policy check on the live site and the Firefox pass (R16).
+
+**Progress:** milestone 1 done 2026-12-07: the policy and headers are served with the production build and every browser test fails on a violation; Zod runs without generated code; React Aria's one style allowed by hash; Trusted Types on, with a policy that approves only the app's own worker files; header test; the policy inside the page on the GitHub Pages test site. The 2026-12-03 "Check now"/import failure was not reproduced and its cause is not established (SECURITY.md §3).
+
+**Not in Phase 9 (owner, 2026-12-07):** AI features (Phase 7, on hold) and job application tracking (not in the v1 requirements).
 
 **Owner decisions needed before publishing:**
 
@@ -374,6 +379,7 @@ Each is written alongside the code it documents.
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-12-07 | Phase 9 order revised after an external audit: security policy, import accuracy, job match, reliability, then offline, deployment and release. AI and job tracking stay out of Phase 9 | Yes (owner) |
 | 2026-12-03 | Test hosting on GitHub Pages first (from `main`, after checks and browser tests pass on GitHub); Cloudflare Pages for production once the test site passes | Yes (owner) |
 | 2026-12-02 | N2 preview refresh target revised from 0.5 s to 1.5 s after typing stops (low-end laptop); preview wait cut from 0.6 s to 0.3 s; performance recorded on battery as the worst case | Yes (owner) |
 | 2026-12-02 | Phase 7 (AI) put on hold pending key AI decisions; Phase 8 brought forward; Phase 7 milestone 1 work parked on branch `phase-7-ai-on-hold` | Yes (owner request) |

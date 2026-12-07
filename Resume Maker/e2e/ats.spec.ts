@@ -2,7 +2,7 @@
  * ATS check in real browsers (Phase 6): explained formatting checks, and the read-back test on the real PDF
  * (generated in the browser, text extracted with pdf.js). No overall score is ever shown.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { dismissNotifications, expectNoAxeViolations } from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });

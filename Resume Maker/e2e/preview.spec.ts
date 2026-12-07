@@ -3,7 +3,7 @@
  * drawn by pdf.js); downloads are real PDF/DOCX files; problems block downloads; template switching.
  */
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { dismissNotifications, expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
 
 // First preview of a session loads pdfmake, pdf.js and the fonts (several MB); with two browsers running in

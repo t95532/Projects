@@ -2,7 +2,7 @@
  * Privacy (N7, Phase 8 security review): a full journey with personal details sends no request anywhere except
  * the app's own origin. Every request the page and its workers make is recorded; anything to another origin fails.
  */
-import { expect, test, type Request } from '@playwright/test';
+import { expect, test, type Request } from './fixtures.ts';
 import { dismissNotifications } from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });

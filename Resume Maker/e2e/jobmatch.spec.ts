@@ -2,7 +2,7 @@
  * Job match in real browsers (Phase 6 M2): paste a job ad, see which of its skills the resume shows and which are
  * missing, with honest advice. The ad is never stored.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { dismissNotifications, expectNoAxeViolations } from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });

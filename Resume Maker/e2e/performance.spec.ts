@@ -4,7 +4,7 @@
  * CPU and network throttling and the Event Timing API. Numbers are printed so every run leaves evidence.
  */
 import { allFixtures } from '@applymate/resume-schema/fixtures';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { dismissNotifications } from './helpers.ts';
 
 test.describe.configure({ timeout: 120_000, mode: 'default' });

@@ -1,12 +1,35 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { META_CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from './securityHeaders.ts';
+
+/**
+ * For hosting that cannot send headers (the GitHub Pages test site): the security policy goes into the page itself,
+ * as the first element of <head>, before any script. Switched on by APPLYMATE_CSP_META=1 in the deploy workflow.
+ */
+const securityPolicyInPage = (): Plugin => ({
+  name: 'applymate-csp-meta',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: () =>
+      process.env['APPLYMATE_CSP_META'] === '1'
+        ? [
+            {
+              tag: 'meta',
+              attrs: { 'http-equiv': 'Content-Security-Policy', content: META_CONTENT_SECURITY_POLICY },
+              injectTo: 'head-prepend',
+            },
+          ]
+        : [],
+  },
+});
 
 export default defineConfig({
   // Where the app is served. '/' locally and on Cloudflare Pages; '/Projects/' for the GitHub Pages test site
   // (set by the deploy workflow through APPLYMATE_BASE).
   base: process.env['APPLYMATE_BASE'] ?? '/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), securityPolicyInPage()],
   server: {
     port: 5173,
     strictPort: true, // fail loudly instead of silently moving to another port
@@ -15,7 +38,8 @@ export default defineConfig({
     // dev server and the open app tab busy for hours (Phase 8 M3).
     watch: { ignored: ['**/dist/**', '**/dist-e2e/**', '**/test-results/**', '**/playwright-report/**', '**/*.log'] },
   },
-  preview: { port: 4173, strictPort: true, host: 'localhost' },
+  // The production build is served with the production security headers, so every browser test runs under them.
+  preview: { port: 4173, strictPort: true, host: 'localhost', headers: { ...SECURITY_HEADERS } },
   build: {
     target: 'es2023',
     sourcemap: true,

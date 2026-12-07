@@ -8,6 +8,14 @@
  */
 import { z } from 'zod';
 
+/**
+ * `jitless`, applied wherever the schemas are loaded (the page, every worker, Node tests). Zod otherwise tries
+ * `new Function('')` once to see whether it may compile faster validators. The production security policy forbids
+ * that (SECURITY.md §3: no 'unsafe-eval'), and browsers report the attempt as a policy violation even though Zod
+ * catches the error (CSP probes 2026-12-03 and 2026-12-07). Validation is the same, without generated code.
+ */
+z.config({ jitless: true });
+
 // ── Primitives ──────────────────────────────────────────────────────
 /** Control characters other than tab and newline are never valid in stored text. */
 // oxlint-disable-next-line eslint/no-control-regex -- intentional: this pattern exists to reject control characters

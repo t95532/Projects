@@ -1,5 +1,5 @@
 /** Master profile in real browsers: create, persist, start a resume from it, accessibility, reflow. */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
 
 const FIREFOX_AXE_CRASH = 'R11: Firefox content process crashes while axe-core runs on the editor (cause not isolated)';

@@ -2,7 +2,7 @@
  * Real-browser tests for forms, validation, dialogs, menus, notifications and focus management,
  * driven by keyboard where the behaviour is keyboard-specific.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

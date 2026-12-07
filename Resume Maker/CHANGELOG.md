@@ -4,6 +4,22 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 9, milestone 1 — security policy (2026-12-07)
+
+**Added**
+
+- **A strict security policy (Content-Security-Policy) and security headers** for the production app: only the app's own files may run, nothing can be loaded from or sent to other sites, the app cannot be embedded in other pages, and Trusted Types stops any code from writing raw HTML or starting scripts that are not the app's own worker files. One source (`apps/web/securityHeaders.ts`) feeds the test server, the GitHub Pages test site (inside the page, as Pages cannot send headers) and, later, Cloudflare.
+- **Every browser test runs under the policy and fails on any violation**, and a new test checks every header on the page, deep links, scripts and worker files.
+
+**Fixed**
+
+- The data-checking library (Zod) no longer tries to generate code at run time, which the policy forbids and browsers reported.
+- A small style React Aria needs for touch scrolling on iPhones was blocked by the policy; it is now allowed by its exact fingerprint.
+
+**Not reproduced**
+
+- The 2026-12-03 trial reported that "Check now" and resume import failed under the policy. They work under it now in Chromium, WebKit and Firefox; the cause of the earlier result was not established (SECURITY.md §3).
+
 ### Fix: GitHub test failures (2026-12-04)
 
 **Fixed**

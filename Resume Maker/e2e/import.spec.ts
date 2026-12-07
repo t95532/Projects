@@ -2,7 +2,7 @@
  * Importing an existing resume in real browsers (Phase 6 M4): a PDF and a DOCX made by ApplyMate itself are
  * downloaded, then imported back through the library page's file picker, reviewed, and opened in the editor.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import { dismissNotifications, expectNoAxeViolations } from './helpers.ts';
 
 // Creates real PDF and DOCX files. The tests in this file run one after another (not 'serial': a failure does not

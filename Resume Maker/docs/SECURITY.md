@@ -43,66 +43,73 @@ The main threats are therefore client-side:
 | 3–6 | File import: size ≤ 10 MB; extension, MIME and magic-byte checks; DOCX zip entry-count and uncompressed-size caps (zip bombs); parsing only in a Web Worker with a timeout; mammoth HTML → DOMPurify → parsed, **never injected**. |
 | 3 | Photo upload: JPEG/PNG only, re-encoded to strip EXIF/GPS metadata. |
 | 7 | AI: explicit consent before any external call, showing exactly what will be sent; optional redaction; local/external badge; API keys stored only locally; never in source, logs, backups or error reports. |
-| 9 | Production CSP and security headers (§3); optional, consent-based error reporting with all user values scrubbed. |
+| 9 | Production CSP and security headers (§3, in place 2026-12-07); optional, consent-based error reporting with all user values scrubbed. |
 
-## 3. Planned production Content Security Policy (Phase 9 — mandatory)
+## 3. Production Content Security Policy and headers (Phase 9 milestone 1, in place 2026-12-07)
 
-The development server needs inline scripts for hot-module reload, so CSP is enforced **only in production**. It is delivered as an HTTP header, via Cloudflare Pages `_headers`.
+The single source is `apps/web/securityHeaders.ts`. The development server does not use it (hot reload needs inline scripts); everything else does:
+
+- **Browser tests:** `vite preview` serves the production build with these headers, so every browser test runs under the real policy. The shared fixture `e2e/fixtures.ts` fails any test during which the browser reports a violation (the page's `securitypolicyviolation` event and the browser's own console message, which also covers workers). Proven by removing one allowance: the tests failed and named the blocked style and its file.
+- **Header check:** `e2e/security-headers.spec.ts` checks every header on the page, a deep link, an unknown address, a script and a worker file.
+- **GitHub Pages test site:** Pages cannot send headers, so the deploy build (`APPLYMATE_CSP_META=1`) puts the same policy into the page as the first element of `<head>`, without `frame-ancestors` (browsers ignore it in a meta tag). Checked in a Pages-like setup (files only, 404 fallback): preview and "Check now" work, no violations.
+- **Production (Cloudflare Pages, milestone 5):** the same values as real headers, plus `Strict-Transport-Security`.
 
 ```
 Content-Security-Policy:
   default-src 'self';
   script-src 'self';
-  style-src 'self';
+  style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o=';
   img-src 'self' data: blob:;
   font-src 'self';
-  worker-src 'self' blob:;
-  connect-src 'self' http://localhost:11434 http://127.0.0.1:11434 http://localhost:1234 http://127.0.0.1:1234 <external AI allowlist>;
+  worker-src 'self';
+  connect-src 'self';
   object-src 'none';
   base-uri 'none';
   form-action 'self';
   frame-ancestors 'none';
-  upgrade-insecure-requests
+  require-trusted-types-for 'script';
+  trusted-types default
 ```
 
-### Required exceptions and open questions
+### Allowances and decisions
 
-| Directive | Exception | Reason | Status |
+| Directive | Allowance | Reason | Status |
 |---|---|---|---|
-| `img-src data: blob:` | Data and blob URLs | Resume photos (re-encoded locally), PDF preview canvas exports | Required |
-| `worker-src 'self'` (render and pdf.js workers) | Same-origin workers | Phase 4: documents are generated in `renderWorker.ts` and pdf.js draws the preview with its own bundled worker. Fonts and the pdf.js worker are same-origin files (`connect-src 'self'`). pdfmake runs with URL access denied. pdf.js under the production CSP to be verified in Phase 9. | Required |
-| `worker-src 'self'` | Same-origin module worker | Used since Phase 3 M4: backup files are parsed and validated in `backupWorker.ts` (bundled, same origin). If a policy blocks it, the app parses on the main thread instead. | Required |
-| `worker-src blob:` | Blob workers | Only if a bundled library spawns workers from blobs (pdf.js, pdfmake); remove if unneeded | Verify in Phase 4 |
-| `connect-src http://localhost:11434` and `:1234` | Plain HTTP to localhost | Ollama and LM Studio run locally over HTTP (TD-010). Browsers treat localhost as potentially trustworthy. | Required for local AI |
-| `connect-src <external AI allowlist>` | Specific HTTPS origins | CSP is static, so user-entered endpoints cannot be added at runtime. **Decision needed in Phase 7:** a fixed allowlist of supported OpenAI-compatible providers (recommended), *or* `https:` (weaker). | Open |
-| `style-src` | **No** `'unsafe-inline'` planned | React and React Aria set styles through the CSSOM (`element.style`), which CSP does not block. Must be verified against the production build. | Verify in Phase 9 |
-| Trusted Types | `require-trusted-types-for 'script'` desirable | Must confirm React, pdf.js and the docx library are compatible | Evaluate in Phase 9 |
+| `script-src 'self'` | None: no `'unsafe-inline'`, no `'unsafe-eval'` | Zod tried `new Function('')` once to test whether it may generate code; browsers report that even though Zod catches it. Zod now runs with `jitless` (`packages/resume-schema/src/schema.ts`), so it never tries | Done |
+| `style-src` hash | One fixed `<style>` element | React Aria's `usePress` adds `@layer { [data-react-aria-pressable] { touch-action: pan-x pan-y pinch-zoom; } }` (id `react-aria-pressable-style`) so that scrolling on iPhones still cancels a press. Without the hash the rule was blocked. Hash measured from the element's text in Chromium, WebKit and Firefox (identical). If a React Aria update changes the text, the browser tests fail | Done; recheck on React Aria updates |
+| `style-src` | No `'unsafe-inline'` | React and React Aria set other styles through `element.style`, which the policy does not block. Verified on the production build | Done |
+| `img-src data: blob:` | Data and blob URLs | Resume photos (re-encoded on the device) | Required |
+| `worker-src 'self'` | Same-origin workers only | Render, import and backup workers and pdf.js's worker are files of the app. `blob:` is not needed (verified): removed | Done |
+| `connect-src 'self'` | Nothing outside the app | Phase 7 (AI) is on hold. The local AI entries (`http://localhost:11434`, `:1234`) and an HTTPS allowlist are added only when Phase 7 ships; the allowlist-or-`https:` decision is still open for Phase 7 | Open for Phase 7 |
+| Trusted Types | `require-trusted-types-for 'script'`, `trusted-types default` | The only dangerous-API use is starting the app's own workers. A "default" policy (`src/app/trustedTypes.ts`, installed first in `main.tsx`) approves a script URL only when it is one of the app's own `.js`/`.mjs` files under its address; HTML and script strings are never approved. Enforced in Chromium-based browsers; others ignore it | Done |
+| `upgrade-insecure-requests` | Left out | Every resource is same-origin, so it would change nothing; HTTPS is enforced by the host and HSTS | Decided |
 
-### Feasibility probe (2026-12-03, before Phase 9)
+### The 2026-12-03 probe findings
 
-The production build was served with the planned policy (with `connect-src 'self'`, since Phase 7 is on hold) and a full journey was run in Chromium and WebKit. Results, to be fixed in Phase 9 milestone 1:
+| Finding (2026-12-03) | Result (2026-12-07) |
+|---|---|
+| `eval` reported in the `errors-*.js` chunk | Cause confirmed through the source map: Zod's code-generation probe. Fixed with `jitless`; no longer reported |
+| Inline `<style>` blocked in the `Notice-*.js` chunk | Cause confirmed through the source map: React Aria `usePress`. Fixed with the hash |
+| "Check now" and resume import failed under the policy | **Not reproduced, cause not established.** Under the policy both work in Chromium, WebKit and Firefox, with the legacy and with the modern pdf.js build, and with `upgrade-insecure-requests` added. The 2026-12-03 probe used a home-made test server that had already caused false failures; that is the likeliest explanation but is not proven. The ATS and import browser tests now run under the policy on every run, so a real recurrence would fail them |
 
-| Finding | Effect | Likely cause, to confirm |
-|---|---|---|
-| **ATS read-back ("Check now") and resume import fail** | Both features stop working under the policy; the live preview (also pdf.js) and PDF download work | pdf.js text extraction needs something the policy blocks; first suspect is WebAssembly (`'wasm-unsafe-eval'`) |
-| `script-src` blocks an `eval` in the `errors-*.js` chunk | Reported violation; the app continues | A library probing whether it may generate code (probably Zod; it has a "jitless" setting) |
-| `style-src` blocks one inline `<style>` element (`Notice-*.js` chunk) | Reported violation; styling may be missing in one component | A UI library injecting a style element; fix with a hash or by avoiding the injection |
 ### Other production headers
 
 ```
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+Strict-Transport-Security: max-age=63072000; includeSubDomains   # by the host, HTTPS only
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
-Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-origin
 X-Frame-Options: DENY            # legacy; frame-ancestors is authoritative
 ```
 
-**Release gate (Phase 9):**
+`preload` was dropped from HSTS: joining the browsers' preload list is a separate, hard-to-undo decision for the owner once the domain is chosen. `interest-cohort` was dropped from Permissions-Policy: browsers no longer recognise it and log a warning.
 
-- Headers are verified on the deployed preview URL with an automated test: a Playwright request checks every header.
-- No CSP violations are reported during the full E2E suite run against the production build.
+**Release gate:**
+
+- Every browser test runs under the policy and fails on a violation (in place).
+- The header test checks every header on the served build (in place); on the live site, the owner checks them by hand (MANUAL_RELEASE_CHECKLIST.md §7).
 - Every header is reviewed against this document before launch.
 
 ## 4. Secure development practices
