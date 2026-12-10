@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { Section } from '@applymate/resume-schema';
 import { describe, expect, it } from 'vitest';
 import { importResumeFromLines, REVIEW_SECTION_TITLE } from './importResume.ts';
 import {
@@ -140,6 +141,112 @@ describe('resume importer', () => {
     expect(summary?.kind === 'summary' && summary.content[0]?.type === 'text' && summary.content[0].text.length).toBe(
       2000,
     );
+  });
+});
+
+/** The first section of a kind, typed. */
+const section = <K extends 'experience' | 'technicalSkills' | 'certifications' | 'languages'>(
+  doc: ReturnType<typeof run>['doc'],
+  kind: K,
+) => {
+  const s = doc.sections.find((x): x is Extract<Section, { kind: K }> => x.kind === kind);
+  if (!s) throw new Error(`no ${kind} section`);
+  return s;
+};
+
+describe('other tools’ layouts (Phase 9 M2; measured on real files in tests/documents/import-accuracy.test.ts)', () => {
+  it('a line that only partly looks like contact details is kept, never dropped', () => {
+    const { doc } = run([
+      L('Marco Bianchi'),
+      L('marco@example.com | +1 312 555 0176 | Chicago, IL'),
+      L('Head Chef, Lakeshore Trattoria', 'Chicago, IL'),
+      L('EXPERIENCE', '+1 312 555 0176'),
+      L('EXPERIENCE'),
+      L('Sous Chef, The Copper Pot', 'Apr 2015 – May 2019'),
+    ]);
+    const review = doc.sections.find((s) => s.kind === 'custom' && s.title === REVIEW_SECTION_TITLE);
+    expect(JSON.stringify(review)).toContain('Head Chef, Lakeshore Trattoria');
+    expect(JSON.stringify(review)).toContain('EXPERIENCE');
+    expect(doc.basics).toMatchObject({ email: 'marco@example.com', phone: '+1 312 555 0176' });
+  });
+
+  it('capitals inside a skills or certificates list are items, not headings', () => {
+    const { doc } = run([
+      L('Grace Mensah'),
+      L('SKILLS'),
+      L('IFRS'),
+      L('SQL'),
+      L('Payroll'),
+      L('CERTIFICATIONS'),
+      L('ACCA'),
+    ]);
+    expect(section(doc, 'technicalSkills').groups.flatMap((g) => g.skills)).toEqual(['IFRS', 'SQL', 'Payroll']);
+    expect(section(doc, 'certifications').items.map((c) => c.name)).toEqual(['ACCA']);
+  });
+
+  it('a certificate list on one line is split; a certificate and its issuer are not', () => {
+    const { doc } = run([
+      L('Wei Zhang'),
+      L('CERTIFICATIONS'),
+      L('AWS Certified Developer, Azure Fundamentals, PMP'),
+      L('Certified Scrum Master, Scrum Alliance'),
+    ]);
+    expect(section(doc, 'certifications').items.map((c) => c.name)).toEqual([
+      'AWS Certified Developer',
+      'Azure Fundamentals',
+      'PMP',
+      'Certified Scrum Master, Scrum Alliance',
+    ]);
+  });
+
+  it('the job title and employer are recognised whichever comes first, with the place split off', () => {
+    const { doc } = run([
+      L('Maria Lopez'),
+      L('EXPERIENCE'),
+      L('Brightleaf Apps — Product Designer', 'Mar 2021 - Present'),
+      L('- Led the redesign of onboarding.'),
+      L('Cascade Cloud', 'Seattle, WA'),
+      L('Software Engineer', 'July 2021 – Present'),
+      L('- Built a TypeScript service.'),
+      L('Registered Nurse', 'Jun 2020 – Present'),
+      L('Hillcrest Medical Center, Austin, TX'),
+      L('- Cared for patients.'),
+    ]);
+    expect(section(doc, 'experience').items.map((i) => [i.role, i.organization, i.location ?? ''])).toEqual([
+      ['Product Designer', 'Brightleaf Apps', ''],
+      ['Software Engineer', 'Cascade Cloud', 'Seattle, WA'],
+      ['Registered Nurse', 'Hillcrest Medical Center', 'Austin, TX'],
+    ]);
+  });
+
+  it('labelled fields ("Company:", "Designation:", "Duration:") fill the right fields', () => {
+    const { doc } = run([
+      L('Ravi Kumar'),
+      L('PROFESSIONAL EXPERIENCE'),
+      L('Company: Infotrek Solutions Pvt Ltd'),
+      L('Designation: Software Engineer'),
+      L('Duration: June 2019 – Present'),
+      L('• Developed REST APIs.'),
+    ]);
+    expect(section(doc, 'experience').items[0]).toMatchObject({
+      role: 'Software Engineer',
+      organization: 'Infotrek Solutions Pvt Ltd',
+      dates: { start: { year: 2019, month: 6 }, end: 'present' },
+      bullets: [expect.objectContaining({ content: [{ type: 'text', text: 'Developed REST APIs.' }] })],
+    });
+  });
+
+  it('spoken languages listed under Skills move to Languages; programming languages stay', () => {
+    const { doc } = run([
+      L('Sofia Romano'),
+      L('SKILLS'),
+      L('Languages: Italian, English'),
+      L('Languages: TypeScript, Go'),
+    ]);
+    expect(section(doc, 'languages').items.map((l) => l.language)).toEqual(['Italian', 'English']);
+    expect(section(doc, 'technicalSkills').groups).toEqual([
+      expect.objectContaining({ name: 'Languages', skills: ['TypeScript', 'Go'] }),
+    ]);
   });
 });
 

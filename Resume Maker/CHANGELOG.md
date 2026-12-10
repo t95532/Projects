@@ -4,6 +4,23 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 9, milestone 2 — import accuracy (2026-12-10)
+
+**Added**
+
+- **An accuracy test on resumes from other tools' layouts.** 24 test resumes for invented people are built as real Word and PDF files in layouts typical of Word templates, Google Docs, Canva, LaTeX, Europass, academic and Indian CVs, imported the way an upload is, and scored field by field. Held-out files, which the importer was not tuned on, give the honest figure: before this milestone's fixes, jobs were recognised in 7 of 16 cases; after the first round of fixes, in 10 of 12 on new layouts. The test fails if any measure gets worse.
+
+**Fixed**
+
+- **Text was lost:** a line before the first heading that only partly looked like contact details (a place, a phone number) was dropped. Such lines are now kept for review.
+- **Two-column PDFs** written row by row (Canva-style) mixed the sidebar into the jobs; each column is now read on its own, with the sidebar on either side.
+- **Word:** the page header and footer are read (name and contact details in templates), text boxes once instead of twice, and a name taken from a job title when the real name was in the header no longer happens.
+- **Jobs:** the title and employer are recognised whichever comes first ("Company — Role", LaTeX layouts); the place after an employer goes into the location; descriptions without bullet symbols, wrapped descriptions, labelled fields ("Company:", "Designation:", "Duration:"), dates in brackets and a location cell in a job table are handled.
+- **Education:** the school is found anywhere in the line; more degree names (BA, BFA, MA, Laurea, Licence and others); "BSc Accounting and Finance" and "BCom (Accounting)" split into degree and field.
+- **Headings and lists:** capitals inside a skills or certificates list are items (IFRS, SQL, ACCA), not headings; a styled sub-heading under Education is an entry; "Career history", "Academic appointments", "Language skills" and common extra sections (Interests, References) are recognised; one skill per line becomes one group; a one-line certificate list is split.
+- **Contact details:** labels ("Address", "Phone") are removed; more phone formats; a town on its own beside the email; icon characters as separators; a place under the name is not taken as the headline; a name in capitals or in a "NAME — JOB TITLE" banner is read properly.
+- **Languages:** spoken languages listed under Skills move to Languages (programming languages stay), and Europass labels ("Mother tongue") are understood.
+
 ### Phase 9, milestone 1 — security policy (2026-12-07)
 
 **Added**

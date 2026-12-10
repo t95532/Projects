@@ -136,7 +136,7 @@ One resume model feeds every output: the PDF, the Word file, the preview and the
 
 ## Quality
 
-Nothing is saved to the project history until every check passes. At the last commit (Phase 9 M1, 7 December 2026), 1,304 unit and document tests and 496 browser tests passed, with none failing, all under the production security policy; the separate Firefox run passed 78 (8 skipped).
+Nothing is saved to the project history until every check passes. At the last commit (Phase 9 M2, 10 December 2026), 1,311 unit and document tests and 496 browser tests passed, with none failing, all under the production security policy; the separate Firefox run passed 78 (8 skipped).
 
 Gates before every commit:
 
@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-10 | Phase 9 M2: import accuracy | Accuracy test on 24 resumes in other tools' layouts (honest held-out first runs: jobs 7/16 before the fixes, 10/12 on new layouts after the first round); text loss fixed; two-column PDFs, Word headers, footers and text boxes, title/employer order, education, headings, contact details and languages improved |
 | 2026-12-07 | Phase 9 M1: security policy | Strict Content-Security-Policy, Trusted Types and security headers; every browser test runs under them and fails on a violation; header test; policy inside the page on the GitHub Pages test site |
 | 2026-12-04 | GitHub test failures | Firefox: the request to keep site data is recorded when made (it was asked again on every new resume); the backup/restore test checks the real stored data and backup contents at each step (one unexplained WebKit tablet failure on GitHub, under watch); CSP check added to the release checklist |
 | 2026-12-04 | Older-browser fix | The preview failed on an Android phone with "a.toHex is not a function" (a feature only in Chrome 140 and later); the app now uses pdf.js's legacy build, with a test that removes the feature |

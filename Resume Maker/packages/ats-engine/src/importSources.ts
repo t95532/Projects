@@ -38,10 +38,65 @@ export class ImportFileError extends Error {
   }
 }
 
+// ── PDF columns ───────────────────────────────────────────────────────
+
+const DATE_LIKE = /\b(19|20)\d{2}\b|\b(present|current)\b/i;
+const PLACE_LIKE = /^[\p{L} .'-]{2,25},\s*[\p{L} .'-]{2,25}$/u;
+const LABEL_LIKE =
+  /^(e-?mail|phone|tel(ephone)?|mobile|address|location|website|nationality|date of birth|mother tongues?|other languages?)\s*:?$/i;
+const chars = (items: PdfTextItemLike[]) => items.reduce((n, it) => n + it.str.trim().length, 0);
+
+/**
+ * Two-column pages (a sidebar beside the main text): some tools write the text row by row across both columns,
+ * which mixes a skill with a job title on one line. When a page has a clear column gap, each column is read on its
+ * own: text across both columns above them first (a name banner), then the left column, the right column, and text
+ * across both below them. A narrow column of dates, places or labels beside the text (dates on the right, a
+ * Europass label column) is one layout, not two columns, and is left as it is.
+ */
+function orderColumns(items: PdfTextItemLike[]): PdfTextItemLike[] {
+  const text = items.filter((it) => it.str.trim() !== '');
+  if (text.length < 12) return items;
+  const pageRight = Math.max(...text.map((it) => it.x + it.width));
+  const total = chars(text);
+  const starts = new Map<number, number>();
+  for (const it of text) {
+    const k = Math.round(it.x / 4) * 4;
+    starts.set(k, (starts.get(k) ?? 0) + 1);
+  }
+  let best: { left: PdfTextItemLike[]; right: PdfTextItemLike[]; share: number } | undefined;
+  for (const [c, n] of starts) {
+    // A sidebar may be on either side: the gap can be anywhere between 15% and 85% of the text's width.
+    if (n < 4 || c < pageRight * 0.15 || c > pageRight * 0.85) continue;
+    const left = text.filter((it) => it.x < c - 4 && it.x + it.width <= c + 1);
+    const right = text.filter((it) => it.x >= c - 4);
+    if (text.length - left.length - right.length > text.length * 0.1) continue; // too much text crosses the gap
+    const [l, r] = [chars(left), chars(right)];
+    const share = Math.min(l, r) / total;
+    if (share < 0.2) continue;
+    const smaller = l < r ? left : right;
+    const prose = smaller.filter((it) => {
+      const s = it.str.trim();
+      return !DATE_LIKE.test(s) && !PLACE_LIKE.test(s) && !LABEL_LIKE.test(s);
+    });
+    if (chars(prose) < chars(smaller) * 0.6) continue;
+    if (!best || share > best.share) best = { left, right, share };
+  }
+  if (!best) return items;
+  const inColumns = new Set([...best.left, ...best.right]);
+  const across = text.filter((it) => !inColumns.has(it));
+  const columnsTop = Math.max(...[...inColumns].map((it) => it.y));
+  return [
+    ...across.filter((it) => it.y > columnsTop),
+    ...best.left,
+    ...best.right,
+    ...across.filter((it) => it.y <= columnsTop),
+  ];
+}
+
 /** Lines in content order. A new line starts when the baseline moves or the text jumps back to the left. */
 export function linesFromPdfItems(pages: PdfTextItemLike[][]): ImportLine[] {
   const out: ImportLine[] = [];
-  pages.forEach((items, pageIndex) => {
+  pages.map(orderColumns).forEach((items, pageIndex) => {
     let line: ImportLine | undefined;
     let baseline = 0;
     let lastEnd = 0;
@@ -194,9 +249,15 @@ function styleChain(id: string, styles: Map<string, DocxStyle>): DocxStyle[] {
   return chain;
 }
 
-/** Paragraphs of word/document.xml as lines (tables are read row by row, cell by cell). */
+/**
+ * Paragraphs of word/document.xml (or a header or footer part) as lines (tables are read row by row, cell by cell).
+ * Text boxes: Word saves each one twice (the current drawing and an older fallback copy), so the fallback copy is
+ * skipped; the box's paragraphs sit inside another paragraph, so they are lifted out and read in place.
+ */
 export function linesFromDocumentXml(xml: string, styles = new Map<string, DocxStyle>()): ImportLine[] {
-  const body = xml.match(/<w:body[\s>][\s\S]*<\/w:body>/)?.[0] ?? xml;
+  const body = (xml.match(/<w:body[\s>][\s\S]*<\/w:body>/)?.[0] ?? xml)
+    .replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/g, '')
+    .replace(/<w:txbxContent>([\s\S]*?)<\/w:txbxContent>/g, '</w:p>$1<w:p>');
   const lines: ImportLine[] = [];
   for (const p of body.matchAll(/<w:p[\s>][\s\S]*?<\/w:p>/g)) {
     const para = p[0];
@@ -223,10 +284,31 @@ export function linesFromDocumentXml(xml: string, styles = new Map<string, DocxS
   return lines;
 }
 
+/**
+ * All the text of a Word file: the page header and footer first (templates put the name and contact details
+ * there), then the body. Identical header or footer parts (first page and other pages) are read once.
+ */
 export async function linesFromDocx(bytes: Uint8Array): Promise<ImportLine[]> {
   const xml = await readZipEntry(bytes, 'word/document.xml');
   if (!xml) throw new ImportFileError('not-docx', 'This file is not a Word document (.docx).');
   const stylesXml = await readZipEntry(bytes, 'word/styles.xml');
   const styles = stylesXml ? stylesFromXml(new TextDecoder().decode(stylesXml)) : undefined;
-  return linesFromDocumentXml(new TextDecoder().decode(xml), styles);
+  const part = async (prefix: 'header' | 'footer') => {
+    const seen = new Set<string>();
+    const lines: ImportLine[] = [];
+    for (let n = 1; n <= 3; n++) {
+      const raw = await readZipEntry(bytes, `word/${prefix}${n}.xml`);
+      if (!raw) continue;
+      const found = linesFromDocumentXml(new TextDecoder().decode(raw), styles);
+      const key = found.map((l) => l.parts.join(' ')).join('\n');
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        lines.push(...found);
+      }
+    }
+    return lines;
+  };
+  const body = linesFromDocumentXml(new TextDecoder().decode(xml), styles);
+  const pageNumber = (l: ImportLine) => /^(page\s*)?\d+(\s*(of|\/)\s*\d+)?$/i.test(l.parts.join(' ').trim());
+  return [...(await part('header')), ...(await part('footer')).filter((l) => !pageNumber(l)), ...body];
 }
