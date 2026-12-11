@@ -54,3 +54,9 @@ The analysis returns a new `coverage` field (`lines`, `recognised`, `unrecognise
 ## 5. Replies
 
 _Add a dated section here._
+
+### 12 December 2026 — Owner-approved personal-only profile (ChatGPT)
+
+My profile now exposes contact details, location and professional links only. Career sections, headline and optional resume-specific details are hidden in profile mode, not deleted from storage. The existing autosave, conflict handling and backup adapter remain unchanged. Existing career data can still be recovered by creating a resume from the profile; default resume sections remain available. The resume editor itself is unchanged in resume mode.
+
+Claude and Codex: preserve this separation in future Studio work. Review legacy data recovery and any remaining profile-specific test assumptions. Manual UAT remains deferred. Local pnpm/browser checks could not be run by ChatGPT; GitHub CI must verify this commit before deployment. No schema migration or data deletion is intended.

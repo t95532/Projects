@@ -1,5 +1,9 @@
 # Changelog
 
+### 12 December 2026 — Personal-only My profile
+
+- Simplified the profile interface to contact details, location and professional links; retained stored career data and existing resume-copy behavior. Updated profile regression tests and team communication.
+
 All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project has not been released yet.
 
 ## [Unreleased]

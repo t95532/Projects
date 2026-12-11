@@ -9,9 +9,8 @@ test('fill in My profile once, then start a resume from it', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1, name: 'My profile' })).toBeVisible();
   await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
   await page.getByRole('textbox', { name: /^Email/ }).fill('asha@example.com');
-  const experience = page.getByRole('region', { name: 'Work Experience' });
-  await experience.getByRole('button', { name: 'Add position' }).click();
-  await experience.getByRole('textbox', { name: 'Job title' }).fill('Data Analyst');
+  await expect(page.getByRole('region', { name: 'Work Experience' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add section' })).toHaveCount(0);
   await expect(page.getByTestId('save-status')).toHaveText(/^Saved/, { timeout: 5000 });
 
   await page.reload();
@@ -26,9 +25,8 @@ test('fill in My profile once, then start a resume from it', async ({ page }) =>
 
   await expect(page.getByRole('heading', { level: 1, name: 'Analyst – Flipkart' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('Asha Rao');
-  await expect(
-    page.getByRole('region', { name: 'Work Experience' }).getByRole('textbox', { name: 'Job title' }),
-  ).toHaveValue('Data Analyst');
+  await expect(page.getByRole('textbox', { name: /^Email/ })).toHaveValue('asha@example.com');
+  await expect(page.getByRole('region', { name: 'Work Experience' })).toBeVisible();
 });
 
 test('My profile has no axe violations', async ({ page, browserName }) => {

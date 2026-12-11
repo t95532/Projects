@@ -85,6 +85,9 @@ describe('My profile page', () => {
     const { container } = renderAt('/profile');
     expect(await screen.findByRole('heading', { level: 1, name: 'My profile' })).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Resume name' })).toBeNull(); // no resume-only fields
+    expect(screen.queryByRole('region', { name: 'Work Experience' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add section' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: /Headline/ })).toBeNull();
     await userEvent.type(await screen.findByRole('textbox', { name: /Full name/ }), 'Asha Rao');
     await waitFor(() => expect(screen.getByTestId('save-status').textContent).toMatch(/^Saved/), SAVE_WAIT);
     expect((await tab.profiles.get())?.basics.fullName).toBe('Asha Rao');

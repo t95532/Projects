@@ -17,7 +17,15 @@ function withLocation(b: Basics, part: keyof Location, value: string): Basics {
   return { ...b, location: empty ? undefined : next };
 }
 
-export function BasicsForm({ basics, edit }: { basics: Basics; edit: Edit<ResumeDocument> }) {
+export function BasicsForm({
+  basics,
+  edit,
+  personalOnly = false,
+}: {
+  basics: Basics;
+  edit: Edit<ResumeDocument>;
+  personalOnly?: boolean;
+}) {
   const set: Edit<Basics> = (meta, fn) => edit(meta, (d) => ({ ...d, basics: fn(d.basics) }));
   const p = ['basics'];
   const hasExtra = Boolean(basics.dateOfBirth || basics.nationality || basics.declaration);
@@ -36,14 +44,16 @@ export function BasicsForm({ basics, edit }: { basics: Basics; edit: Edit<Resume
           max={100}
           onChange={(v, m) => set(m, (b) => ({ ...b, fullName: v }))}
         />
-        <EditorTextField
-          path={[...p, 'headline']}
-          label="Headline (optional)"
-          description="For example: Data Analyst | SQL, Python, Power BI"
-          value={basics.headline}
-          max={200}
-          onChange={(v, m) => set(m, (b) => ({ ...b, headline: optional(v) }))}
-        />
+        {personalOnly ? null : (
+          <EditorTextField
+            path={[...p, 'headline']}
+            label="Headline (optional)"
+            description="For example: Data Analyst | SQL, Python, Power BI"
+            value={basics.headline}
+            max={200}
+            onChange={(v, m) => set(m, (b) => ({ ...b, headline: optional(v) }))}
+          />
+        )}
         <EditorTextField
           path={[...p, 'email']}
           label="Email"
@@ -139,50 +149,52 @@ export function BasicsForm({ basics, edit }: { basics: Basics; edit: Edit<Resume
         </ItemList>
       </section>
 
-      <div className="flex flex-col gap-4">
-        <Button
-          variant="ghost"
-          className="self-start"
-          aria-expanded={showExtra}
-          aria-controls={`${extraId}-extra`}
-          onPress={() => setShowExtra((v) => !v)}
-        >
-          {showExtra ? icons.chevronDown : icons.chevronRight}
-          More personal details (optional)
-        </Button>
-        <div id={`${extraId}-extra`} hidden={!showExtra} className="flex flex-col gap-4">
-          <p className="text-sm text-ink-muted">
-            Only add these where they are customary for the jobs you apply to. Many countries advise against including
-            your date of birth.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+      {personalOnly ? null : (
+        <div className="flex flex-col gap-4">
+          <Button
+            variant="ghost"
+            className="self-start"
+            aria-expanded={showExtra}
+            aria-controls={`${extraId}-extra`}
+            onPress={() => setShowExtra((v) => !v)}
+          >
+            {showExtra ? icons.chevronDown : icons.chevronRight}
+            More personal details (optional)
+          </Button>
+          <div id={`${extraId}-extra`} hidden={!showExtra} className="flex flex-col gap-4">
+            <p className="text-sm text-ink-muted">
+              Only add these where they are customary for the jobs you apply to. Many countries advise against including
+              your date of birth.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <EditorTextField
+                path={[...p, 'dateOfBirth']}
+                label="Date of birth"
+                value={basics.dateOfBirth}
+                max={40}
+                onChange={(v, m) => set(m, (b) => ({ ...b, dateOfBirth: optional(v) }))}
+              />
+              <EditorTextField
+                path={[...p, 'nationality']}
+                label="Nationality"
+                value={basics.nationality}
+                max={60}
+                onChange={(v, m) => set(m, (b) => ({ ...b, nationality: optional(v) }))}
+              />
+            </div>
             <EditorTextField
-              path={[...p, 'dateOfBirth']}
-              label="Date of birth"
-              value={basics.dateOfBirth}
-              max={40}
-              onChange={(v, m) => set(m, (b) => ({ ...b, dateOfBirth: optional(v) }))}
-            />
-            <EditorTextField
-              path={[...p, 'nationality']}
-              label="Nationality"
-              value={basics.nationality}
-              max={60}
-              onChange={(v, m) => set(m, (b) => ({ ...b, nationality: optional(v) }))}
+              path={[...p, 'declaration']}
+              label="Declaration"
+              description="For example: I hereby declare that the information above is true to the best of my knowledge."
+              multiline
+              rows={3}
+              value={basics.declaration}
+              max={1000}
+              onChange={(v, m) => set(m, (b) => ({ ...b, declaration: optional(v) }))}
             />
           </div>
-          <EditorTextField
-            path={[...p, 'declaration']}
-            label="Declaration"
-            description="For example: I hereby declare that the information above is true to the best of my knowledge."
-            multiline
-            rows={3}
-            value={basics.declaration}
-            max={1000}
-            onChange={(v, m) => set(m, (b) => ({ ...b, declaration: optional(v) }))}
-          />
         </div>
-      </div>
+      )}
     </div>
   );
 }

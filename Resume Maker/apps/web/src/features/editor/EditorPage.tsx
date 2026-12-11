@@ -311,8 +311,8 @@ export function Editor({
         intro={
           isProfile ? (
             <p>
-              Enter your details once. New resumes can start from them; editing your profile never changes resumes you
-              already made. Saved automatically in this browser.
+              Save your contact details and professional links once. New resumes can start from them; editing your
+              profile never changes resumes you already made. Saved automatically in this browser.
             </p>
           ) : (
             <p>Changes are saved automatically in this browser.</p>
@@ -369,7 +369,11 @@ export function Editor({
               {!isProfile && !wide ? (
                 <PreviewDialog doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
               ) : null}
-              <ChecksSummary doc={doc} issues={checks.issues} onGo={goToIssue} />
+              <ChecksSummary
+                doc={doc}
+                issues={isProfile ? checks.issues.filter((issue) => issue.path[0] === 'basics') : checks.issues}
+                onGo={goToIssue}
+              />
 
               {isProfile ? null : (
                 <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
@@ -404,39 +408,48 @@ export function Editor({
               )}
 
               <Panel title="Personal details">
-                <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} />
+                <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} personalOnly={isProfile} />
               </Panel>
 
-              {doc.sections.map((s, i) => (
-                <SectionPanel
-                  key={s.id}
-                  section={s}
-                  index={i}
-                  count={doc.sections.length}
-                  collapsed={collapsed.has(s.id)}
-                  commands={commands}
-                />
-              ))}
+              {isProfile ? (
+                <Notice tone="info" title="Build your career history in My resumes">
+                  Education, experience, skills and other resume content belong in individual resumes. Previously saved
+                  profile content is preserved and can still be copied into a new resume.
+                </Notice>
+              ) : (
+                <>
+                  {doc.sections.map((s, i) => (
+                    <SectionPanel
+                      key={s.id}
+                      section={s}
+                      index={i}
+                      count={doc.sections.length}
+                      collapsed={collapsed.has(s.id)}
+                      commands={commands}
+                    />
+                  ))}
 
-              <div className="flex flex-wrap items-center gap-3">
-                {doc.sections.length < SECTIONS_MAX ? (
-                  <div id={ADD_SECTION_ID} className="contents">
-                    <MenuButton
-                      label="Add section"
-                      actions={addable.map((k) => ({
-                        id: k,
-                        label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
-                        onAction: () => addSection(k),
-                      }))}
-                    >
-                      {icons.plus}
-                      Add section
-                    </MenuButton>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {doc.sections.length < SECTIONS_MAX ? (
+                      <div id={ADD_SECTION_ID} className="contents">
+                        <MenuButton
+                          label="Add section"
+                          actions={addable.map((k) => ({
+                            id: k,
+                            label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
+                            onAction: () => addSection(k),
+                          }))}
+                        >
+                          {icons.plus}
+                          Add section
+                        </MenuButton>
+                      </div>
+                    ) : (
+                      <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
+                    )}
                   </div>
-                ) : (
-                  <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
-                )}
-              </div>
+                </>
+              )}
 
               {/* Review tools come after the content: build the resume first, then check it. */}
               {isProfile ? null : (
