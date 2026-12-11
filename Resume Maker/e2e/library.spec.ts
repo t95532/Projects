@@ -3,7 +3,7 @@
  * damaged-data handling, accessibility and reflow.
  */
 import { expect, test, type Page } from './fixtures.ts';
-import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo } from './helpers.ts';
+import { dismissNotifications, expectNoAxeViolations, expectNoHorizontalOverflow, tabTo } from './helpers.ts';
 
 const FIREFOX_AXE_SELECT_CRASH = 'R11: Firefox crashes in axe-core accessible-name computation on the Select trigger';
 
@@ -109,6 +109,9 @@ test('rename, duplicate and delete (with confirmation) persist', async ({ page }
   await expect(titles(page)).toHaveCount(2);
   await expect(titles(page).filter({ hasText: 'Copy of Senior Backend Engineer' })).toHaveCount(1);
 
+  // On phones the "Duplicated" toast can cover this row's Actions button, and the pointer resting on the
+  // toast pauses its timer, so the click would wait forever (GitHub, 2026-12-11, mobile Chromium and WebKit).
+  await dismissNotifications(page);
   await page.getByRole('button', { name: 'Actions for Senior Backend Engineer' }).click();
   await page.getByRole('menuitem', { name: 'Delete…' }).click();
   const confirm = page.getByRole('alertdialog', { name: 'Delete this resume?' });
