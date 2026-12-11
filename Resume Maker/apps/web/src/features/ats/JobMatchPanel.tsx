@@ -6,6 +6,7 @@
 import { analyzeJobDescription, type SkillMatch } from '@applymate/ats-engine';
 import type { ResumeDocument } from '@applymate/resume-schema';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { Notice } from '../../components/ui/Notice.tsx';
 import { TextField } from '../../components/ui/TextField.tsx';
 
 const IMPORTANCE_LABEL: Record<SkillMatch['importance'], string> = {
@@ -14,6 +15,11 @@ const IMPORTANCE_LABEL: Record<SkillMatch['importance'], string> = {
   mentioned: 'Mentioned',
 };
 const MAX_AD_CHARS = 20_000;
+/** Requirement lines shown under "Check these yourself"; the rest are counted. */
+const MAX_UNCHECKED_SHOWN = 25;
+
+/** The ad is "mostly outside the list" when fewer than half of at least 3 requirement lines name a listed skill. */
+const mostlyOutsideList = (c: { lines: number; recognised: number }) => c.lines >= 3 && c.recognised * 2 < c.lines;
 
 function SkillList({ items, found }: { items: SkillMatch[]; found: boolean }) {
   if (items.length === 0) return <p className="text-sm text-ink-muted">None.</p>;
@@ -44,6 +50,8 @@ export function JobMatchPanel({ doc }: { doc: ResumeDocument }) {
   const analysis = useMemo(() => analyzeJobDescription(deferredAd, doc), [deferredAd, doc]);
   const found = analysis.skills.filter((s) => s.foundIn.length > 0);
   const missing = analysis.skills.filter((s) => s.foundIn.length === 0);
+  const { coverage } = analysis;
+  const unchecked = coverage.unrecognised;
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,6 +71,12 @@ export function JobMatchPanel({ doc }: { doc: ResumeDocument }) {
               ? 'No skills from ApplyMate’s list were found in this ad'
               : `${found.length} of ${analysis.skills.length} skills in the ad are shown in your resume`}
           </h3>
+          {mostlyOutsideList(coverage) ? (
+            <Notice tone="warning" title="Most of this ad is outside ApplyMate’s skills list">
+              Skills were recognised in only {coverage.recognised} of {coverage.lines} requirement lines, so the lists
+              below say little about how well you fit. Compare the lines under “Check these yourself” with your resume.
+            </Notice>
+          ) : null}
           {analysis.experienceRequirements.length > 0 ? (
             <p className="text-sm text-ink">
               <span className="font-semibold">Experience asked for: </span>
@@ -85,6 +99,24 @@ export function JobMatchPanel({ doc }: { doc: ResumeDocument }) {
               ) : null}
             </div>
           </div>
+          {unchecked.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <h4 className="text-sm font-semibold text-ink">Check these yourself</h4>
+              <p className="text-sm text-ink-muted">
+                {unchecked.length === 1
+                  ? 'This requirement in the ad names no skill on ApplyMate’s list, so it was not checked:'
+                  : `These ${unchecked.length} requirements in the ad name no skill on ApplyMate’s list, so they were not checked:`}
+              </p>
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-ink">
+                {unchecked.slice(0, MAX_UNCHECKED_SHOWN).map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+              {unchecked.length > MAX_UNCHECKED_SHOWN ? (
+                <p className="text-sm text-ink-muted">and {unchecked.length - MAX_UNCHECKED_SHOWN} more in the ad.</p>
+              ) : null}
+            </div>
+          ) : null}
           <p className="text-xs text-ink-muted">
             Matching uses a fixed list of common skills and their alternative names, so some requirements in the ad may
             not be recognised. Read the ad yourself too.

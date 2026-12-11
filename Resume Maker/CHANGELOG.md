@@ -4,6 +4,28 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 9, milestone 3 — job match (2026-12-12)
+
+**Added**
+
+- **Job match now covers many more fields:** healthcare (nursing certificates such as BLS and ACLS, patient care, medication, IV therapy, health records…), sales (field, inside and B2B sales, CRM, targets, prospecting…), finance and accounting (bookkeeping, payables and receivables, reconciliation, GST, TDS, IFRS, CA and ACCA…), education (lesson planning, classroom management, CBSE, B.Ed, CTET, TEFL…), operations and logistics (inventory, warehousing, procurement, Six Sigma, health and safety…), customer service, marketing and HR, and more soft skills. About 290 skills in all, up from about 120.
+- **"Check these yourself":** requirements in the ad that name no skill on ApplyMate's list are listed as written, so you can compare them with your resume yourself.
+- **A plain warning when most of an ad is outside ApplyMate's list**, so the result is not taken as a measure of fit.
+- **An accuracy test on 16 job ads in eight fields**, each with a hand-written answer key. On ads it was not tuned on, Job match now recognises 61 of 77 requirements (79%), up from 19 (25%); a nursing ad went from 0 of 12 to 7 of 12.
+
+**Fixed**
+
+- **"Required: SQL. Preferred: Python" on one line marked everything as preferred.** Each part of a line now gets its own level; so does a bracketed "(Tableau is a plus)" and a trailing ", ideally …".
+- "Desired skills" and "…will be an added advantage" are now read as preferred, "Additional requirements" and "Eligibility" as required, and a US ad's "Essential functions" as the duties, not the requirements.
+- A short bullet point such as "- CTET qualified preferred" was taken as a heading, turning every line after it into "nice to have".
+- "3 years' experience" and "3+ years in procurement" are now found as experience requirements.
+- A skill named twice in the same words ("communication skills") was counted as two mentions.
+- Ordinary words are not taken for tools: "excel at", "a positive outlook".
+
+**Changed**
+
+- Job match is about three times faster on long ads (57 ms for the longest allowed ad on the development laptop, was 178 ms; about 2 ms for a typical ad).
+
 ### ApplyMate Studio look (UI-02, UI-03) and review fixes (2026-12-11)
 
 **Changed**

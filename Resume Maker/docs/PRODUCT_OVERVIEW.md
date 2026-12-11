@@ -45,7 +45,7 @@ The app covers the whole path from an empty page to a checked, downloadable resu
 | Live preview | The real PDF, updated as you type, plus a text outline view |
 | Downloads | PDF and Word (DOCX), blocked while checks report errors |
 | ATS check | Formatting checks with why and how to fix, and a read-back test of the real PDF; no overall score |
-| Job match | Paste a job ad to see which skills your resume shows and which are missing; the ad is not saved |
+| Job match | Paste a job ad to see which skills your resume shows and which are missing, in tech and other fields (healthcare, sales, finance, teaching, operations, customer service, marketing, HR); requirements it cannot check are listed for you to compare yourself; the ad is not saved |
 | Platform notes | Pick an application system to see its vendor-documented formats and size limits, and check your files against them |
 | Import | Bring in an existing PDF or Word resume: review what was found, then edit it; nothing is dropped |, restore (add as copies or replace all), delete everything; a temporary mode when the browser cannot store data |
 
@@ -178,6 +178,7 @@ Each iteration that passed every gate, newest first, including changes the owner
 
 | Date | Iteration | What changed |
 | --- | --- | --- |
+| 2026-12-12 | Phase 9 M3: job match | Accuracy test on 16 job ads in eight fields (held-out first run: requirements recognised 61/77, up from 19/77; importance right 60/77); "Required:" and "Preferred:" on one line and five other misreadings fixed; skills list extended beyond technology; the panel lists requirements it could not check and warns when most of an ad is outside its list |
 | 2026-12-10 | Phase 9 M2: import accuracy | Accuracy test on 24 resumes in other tools' layouts (honest held-out first runs: jobs 7/16 before the fixes, 10/12 on new layouts after the first round); text loss fixed; two-column PDFs, Word headers, footers and text boxes, title/employer order, education, headings, contact details and languages improved |
 | 2026-12-07 | Phase 9 M1: security policy | Strict Content-Security-Policy, Trusted Types and security headers; every browser test runs under them and fails on a violation; header test; policy inside the page on the GitHub Pages test site |
 | 2026-12-04 | GitHub test failures | Firefox: the request to keep site data is recorded when made (it was asked again on every new resume); the backup/restore test checks the real stored data and backup contents at each step (one unexplained WebKit tablet failure on GitHub, under watch); CSP check added to the release checklist |

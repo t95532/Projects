@@ -34,6 +34,35 @@ describe('Job match panel', () => {
     expect(r.violations.map((v) => v.id)).toEqual([]);
   });
 
+  it('says plainly when most of the ad is outside the skills list, and lists the lines to check by hand', async () => {
+    const { container } = render(<JobMatchPanel doc={structuredClone(allFixtures.shortFresher)} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Job ad' }), {
+      target: {
+        value:
+          'Requirements\n- Valid work permit\n- Own tools\n- Experience with forklifts\n- Excel\n- 2+ years of experience',
+      },
+    });
+    expect(await screen.findByText('Most of this ad is outside ApplyMate’s skills list')).toBeTruthy();
+    expect(screen.getByText(/recognised in only 1 of 4 requirement lines/)).toBeTruthy();
+    const check = screen.getByRole('heading', { name: 'Check these yourself' }).parentElement!;
+    expect(
+      within(check)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Valid work permit', 'Own tools', 'Experience with forklifts']);
+    const r = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('does not warn when the list covers most of the ad', async () => {
+    render(<JobMatchPanel doc={structuredClone(allFixtures.shortFresher)} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Job ad' }), {
+      target: { value: 'Requirements\n- Java\n- SQL\n- Docker\n- Valid work permit' },
+    });
+    await screen.findByRole('heading', { name: 'Check these yourself' });
+    expect(screen.queryByText('Most of this ad is outside ApplyMate’s skills list')).toBeNull();
+  });
+
   it('says so when no listed skill is in the ad', async () => {
     render(<JobMatchPanel doc={structuredClone(allFixtures.shortFresher)} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Job ad' }), {

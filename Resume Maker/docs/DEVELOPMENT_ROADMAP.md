@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-10 |
-| Current phase | **9 — Production readiness**: milestones 0 (test site), 1 (security policy) and 2 (import accuracy) done. Phase 7 (AI) is **on hold** |
-| Next | Phase 9, milestone 3: job match |
+| Last updated | 2026-12-12 |
+| Current phase | **9 — Production readiness**: milestones 0 (test site), 1 (security policy), 2 (import accuracy) and 3 (job match) done. Phase 7 (AI) is **on hold** |
+| Next | Phase 9, milestone 4: reliability |
 
 **Working rules for every phase:**
 
@@ -41,7 +41,7 @@
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
 | 8 | Quality assurance hardening | M | ✅ Done (open for the owner: typing speed on slow machines, manual release checklist) |
-| 9 | Production readiness | M–L | 🔄 Milestones 1 (security policy) and 2 (import accuracy) done; next: milestone 3 (job match). Order revised 2026-12-07 |
+| 9 | Production readiness | M–L | 🔄 Milestones 1 (security policy), 2 (import accuracy) and 3 (job match) done; next: milestone 4 (reliability). Order revised 2026-12-07 |
 
 Sizes are relative effort: S < M < L < XL.
 
@@ -356,7 +356,7 @@ Each is written alongside the code it documents.
 4. **Reliability:** a time limit and a clear error for preview drawing (one stalled draw blocks every later preview); timing tests that fail under load; the Word check (R10, needs the owner to open Word once); a real-phone check; the browser support range (N9 says the last 2 versions, but real phones lag behind).
 5. **Offline, deployment and release:** works offline after the first visit (N11, service worker caching the app's own files only); Cloudflare Pages setup (headers file, single-page routing, caching, release build check); user guide, release checklist and the owner's manual checks (MANUAL_RELEASE_CHECKLIST.md), including the Word check (R10), the security policy check on the live site and the Firefox pass (R16).
 
-**Progress:** milestone 1 done 2026-12-07: the policy and headers are served with the production build and every browser test fails on a violation; Zod runs without generated code; React Aria's one style allowed by hash; Trusted Types on, with a policy that approves only the app's own worker files; header test; the policy inside the page on the GitHub Pages test site. The 2026-12-03 "Check now"/import failure was not reproduced and its cause is not established (SECURITY.md §3). Milestone 2 done 2026-12-10: import accuracy test (24 resumes in other tools' layouts, real files, 18 measures, held-out sets measured once before tuning: jobs 7/16, then 10/12 on new layouts); text loss and the listed weaknesses fixed (ATS_COMPATIBILITY.md §6). Files exported from the tools themselves are still the next honest check.
+**Progress:** milestone 1 done 2026-12-07: the policy and headers are served with the production build and every browser test fails on a violation; Zod runs without generated code; React Aria's one style allowed by hash; Trusted Types on, with a policy that approves only the app's own worker files; header test; the policy inside the page on the GitHub Pages test site. The 2026-12-03 "Check now"/import failure was not reproduced and its cause is not established (SECURITY.md §3). Milestone 2 done 2026-12-10: import accuracy test (24 resumes in other tools' layouts, real files, 18 measures, held-out sets measured once before tuning: jobs 7/16, then 10/12 on new layouts); text loss and the listed weaknesses fixed (ATS_COMPATIBILITY.md §6). Files exported from the tools themselves are still the next honest check. Milestone 3 done 2026-12-12: job match accuracy test (16 ads in eight fields, hand-written answer keys; held-out first run after the changes: requirements recognised 61/77, up from 19/77, importance right 60/77, 1 false find, experience 7/7); "Required:" and "Preferred:" on one line fixed, with five other importance and experience misreadings; skills list extended beyond technology (about 290 skills); the panel lists requirement lines it could not check and says plainly when most of an ad is outside the list (ATS_COMPATIBILITY.md §4).
 
 **ApplyMate Studio, 2026-12-11:** the first Studio steps (UI-02 palette and tokens, UI-03 shell and home page) were committed to `main` by the UI workstream (`9a6f5b9`), ahead of the hold below; review fixes followed the same day (studio-ui/DEVELOPMENT_LOG.md). The owner to confirm whether the Studio work continues now (UI-04, UI-05) or waits as planned.
 
