@@ -358,6 +358,8 @@ Each is written alongside the code it documents.
 
 **Progress:** milestone 1 done 2026-12-07: the policy and headers are served with the production build and every browser test fails on a violation; Zod runs without generated code; React Aria's one style allowed by hash; Trusted Types on, with a policy that approves only the app's own worker files; header test; the policy inside the page on the GitHub Pages test site. The 2026-12-03 "Check now"/import failure was not reproduced and its cause is not established (SECURITY.md §3). Milestone 2 done 2026-12-10: import accuracy test (24 resumes in other tools' layouts, real files, 18 measures, held-out sets measured once before tuning: jobs 7/16, then 10/12 on new layouts); text loss and the listed weaknesses fixed (ATS_COMPATIBILITY.md §6). Files exported from the tools themselves are still the next honest check.
 
+**ApplyMate Studio, 2026-12-11:** the first Studio steps (UI-02 palette and tokens, UI-03 shell and home page) were committed to `main` by the UI workstream (`9a6f5b9`), ahead of the hold below; review fixes followed the same day (UI_UX_DEVELOPMENT_LOG.md). The owner to confirm whether the Studio work continues now (UI-04, UI-05) or waits as planned.
+
 **Not in Phase 9 (owner, 2026-12-07; extended 2026-12-10):** AI features (Phase 7, on hold); job application tracking (not in the v1 requirements); the ApplyMate Studio restyle (accent #9D426B, the approved direction), which waits until functional UAT and stabilisation are done; ApplyMate Smart Tailor (job-description-based tailoring), which comes after 1.0; the multi-agent workflow (Claude, Codex, Copilot), on hold to avoid extra cost and complexity.
 
 **Owner decisions needed before publishing:**

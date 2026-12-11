@@ -32,6 +32,18 @@ Browser verification covered shell routes, entry actions, axe scans, focus, smal
 
 The run used one worker because UI-02 experienced intermittent worker package-loading failures. Existing timeout values and assertions were retained. Logs are in the workspace root as `ApplyMate-UI03-check.log`, `ApplyMate-UI03-browser.log` and `ApplyMate-UI03-firefox.log`.
 
+### Review after commit (2026-12-11)
+
+UI-03 was committed and pushed as `9a6f5b9` ("changes for canva theme UI"). A review in the browser at 320, 360, 768 and 1280 px found, and fixed:
+
+- The landing link to `/privacy#your-data` opened Privacy at the top: route changes scroll to the top, and the lazily loaded data section did not exist yet. The shell now reveals and focuses a `#section` after a route change, and on direct load. The regression test passed before because `toBeVisible` does not check the viewport; it now checks focus and `toBeInViewport`.
+- Four navigation columns from 360 px wrapped "My resumes" and "My profile" onto two lines up to about 480 px. Four columns now start at 480 px.
+- The temporary-mode banner kept `max-w-5xl` while the shell widened to `max-w-7xl` on the editor.
+- Privacy FAQ rows kept `p-5` after their border was removed (20 px indent); the "Your data" h2 was `text-2xl` bold against the new semibold scale.
+- From `ApplyMate-dev-error.log`: the preview status `<p>` contained the spinner's `<div>` (pre-existing).
+
+The `.log` files in the repository root are no longer tracked (`.gitignore`); they remain in the local workspace.
+
 ### Remaining work and coordination
 
 The next milestone is UI-04, the library and creation experience, followed by the Studio editor in UI-05. Coordinate import-related work with the functional development workstream. Manual device, screen-reader and Word checks remain on the release checklist. UI-03 changes are local and await owner review before commit or deployment.

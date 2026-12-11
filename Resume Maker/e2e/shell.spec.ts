@@ -21,7 +21,12 @@ test('entry actions reach the library, profile and data controls', async ({ page
   await page.goto('/');
   await page.getByRole('link', { name: 'How your data is handled' }).click();
   await expect(page).toHaveURL(/\/privacy#your-data$/);
-  await expect(page.getByRole('button', { name: 'Download a backup', exact: true })).toBeVisible();
+  // The link lands on the data controls (not the top of Privacy) and moves focus there.
+  await expect(page.getByRole('heading', { level: 2, name: 'Your data' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Download a backup', exact: true })).toBeInViewport();
+  // Opening the address directly also reaches the controls, though they load after the page.
+  await page.goto('/privacy#your-data');
+  await expect(page.getByRole('heading', { level: 2, name: 'Your data' })).toBeInViewport();
   await expect(page.getByText('AI assistance is planned for a future version.', { exact: false })).toBeVisible();
 });
 

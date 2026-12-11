@@ -26,8 +26,12 @@ function useRouteFocus(): string {
   const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
-    if (previousPath.current === location.pathname) return;
+    const target = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+    // Same page (first load or a change of #fragment): the browser scrolls by itself, but it cannot
+    // reach a section that loads later (Privacy's "Your data" is lazy), so reveal it once it exists.
+    if (previousPath.current === location.pathname) return target ? revealSection(target, false) : undefined;
     previousPath.current = location.pathname;
+    let cancelReveal: (() => void) | undefined;
     // Wait one frame so the new route has rendered and set document.title.
     const id = requestAnimationFrame(() => {
       const heading = document.querySelector<HTMLElement>('main [data-route-heading]');
@@ -35,11 +39,41 @@ function useRouteFocus(): string {
       markRouteFocus();
       setAnnouncement(document.title);
       window.scrollTo(0, 0);
+      // A link to a section (/privacy#your-data) lands on that section and moves focus to it.
+      if (target) cancelReveal = revealSection(target, true);
     });
-    return () => cancelAnimationFrame(id);
-  }, [location.pathname]);
+    return () => {
+      cancelAnimationFrame(id);
+      cancelReveal?.();
+    };
+  }, [location.pathname, location.hash]);
 
   return announcement;
+}
+
+/**
+ * Scroll the element with this id into view, waiting up to about 2 s for it to render, and
+ * optionally focus it (its own tabIndex=-1, or the first tabIndex=-1 heading inside it).
+ * Returns a function that stops waiting.
+ */
+function revealSection(id: string, moveFocus: boolean): () => void {
+  let frame = 0;
+  let tries = 0;
+  const step = () => {
+    const el = document.getElementById(id);
+    if (!el) {
+      if (++tries < 120) frame = requestAnimationFrame(step);
+      return;
+    }
+    el.scrollIntoView({ block: 'start' });
+    if (moveFocus) {
+      // Not el.tabIndex: that is -1 for every element that cannot take focus, not only tabindex="-1".
+      const focusable = el.hasAttribute('tabindex') ? el : el.querySelector<HTMLElement>('[tabindex="-1"]');
+      focusable?.focus({ preventScroll: true });
+    }
+  };
+  frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
 }
 
 export function AppShell() {
@@ -72,14 +106,15 @@ export function AppShell() {
               <span>{APP_NAME}</span>
             </NavLink>
             <nav aria-label="Main" className="w-full sm:w-auto">
-              <ul className="grid grid-cols-2 gap-1 min-[360px]:grid-cols-4 sm:flex">
+              {/* Four columns only once "My resumes" fits on one line (about 100 px a column). */}
+              <ul className="grid grid-cols-2 gap-1 min-[480px]:grid-cols-4 sm:flex">
                 {NAV.map((item) => (
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
                       end={item.end}
                       className={({ isActive }) =>
-                        `flex min-h-11 items-center justify-center rounded-control px-3 text-sm font-medium no-underline ${
+                        `flex min-h-11 items-center justify-center rounded-control px-3 text-center text-sm font-medium no-underline ${
                           isActive
                             ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4'
                             : 'text-ink hover:bg-surface-sunken'
@@ -97,7 +132,7 @@ export function AppShell() {
 
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           <StoreProvider>
-            <TemporaryModeBanner />
+            <TemporaryModeBanner width={shellWidth} />
             <Outlet />
           </StoreProvider>
         </main>

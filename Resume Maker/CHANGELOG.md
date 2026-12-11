@@ -4,6 +4,21 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### ApplyMate Studio look (UI-02, UI-03) and review fixes (2026-12-11)
+
+**Changed**
+
+- **New look (ApplyMate Studio, UI workstream):** plum accent (#9D426B) instead of blue, warmer greys, a separate blue-grey for information notices, a smaller fluid page title, and a new home page that leads to My resumes, My profile and backup. The header and footer widen with the editor. Privacy now says AI assistance is planned, not available. Details: docs/UI_UX_DEVELOPMENT_LOG.md and DESIGN_SYSTEM.md.
+
+**Fixed (review of the new look)**
+
+- **"How your data is handled" and "Download a backup" now land on the backup controls.** They opened Privacy at the top, because every page change scrolled to the top and the controls load a moment later. The page now scrolls to them and moves keyboard focus there, also when the address is opened directly.
+- **Navigation on phones 360–479 px wide:** "My resumes" and "My profile" broke onto two lines in four narrow columns. Phones under 480 px now get two columns, and labels are centred.
+- **The "Temporary mode" banner** lines up with the header on the editor, which is now wider.
+- **Privacy:** the questions and answers lined up 20 px to the right of everything else; the "Your data" heading follows the new heading style.
+- **Preview status** ("1 page", "Updating…") was invalid HTML (a block inside a paragraph); browsers and React reported it.
+- Test logs and a browser crash log committed at the top of the repository are removed from it and ignored.
+
 ### Phase 9, milestone 2 — import accuracy (2026-12-10)
 
 **Added**

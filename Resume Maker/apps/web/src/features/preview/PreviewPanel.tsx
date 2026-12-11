@@ -113,14 +113,14 @@ export function PreviewPanel({
         <h2 id={`${ids}-h`} className="text-xl font-semibold text-ink">
           Preview
         </h2>
-        <p className="flex items-center gap-2 text-sm text-ink-muted" data-testid="preview-status">
+        <div className="flex items-center gap-2 text-sm text-ink-muted" data-testid="preview-status">
           {updating ? <Spinner label="Updating preview" size="sm" /> : null}
           {updating
             ? 'Updating…'
             : result.error
               ? 'Preview unavailable'
               : `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`}
-        </p>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

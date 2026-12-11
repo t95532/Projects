@@ -22,7 +22,7 @@ export function DataControls() {
   const headingId = useId();
   return (
     <section id="your-data" aria-labelledby={headingId} className="mt-10 flex max-w-3xl flex-col gap-8">
-      <h2 id={headingId} tabIndex={-1} className="text-2xl font-bold text-ink outline-none">
+      <h2 id={headingId} tabIndex={-1} className="text-xl font-semibold text-ink outline-none">
         Your data
       </h2>
       <StorageReport />

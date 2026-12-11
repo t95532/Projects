@@ -43,13 +43,14 @@ export function StorageNotice({ state }: { state: Exclude<StoreState, { status: 
   }
 }
 
-/** Persistent warning shown on every page while running in temporary (in-memory) mode. */
-export function TemporaryModeBanner() {
+/** Persistent warning shown on every page while running in temporary (in-memory) mode. `width` is the
+ * shell's container width, so the banner lines up with the header on every page. */
+export function TemporaryModeBanner({ width = 'max-w-5xl' }: { width?: string }) {
   const { state } = useStoreControl();
   if (state.status !== 'ready' || !state.store.temporary) return null;
   return (
     <div className="border-b border-warning bg-warning-subtle">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className={`mx-auto flex w-full ${width} flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6`}>
         <p className="text-sm text-ink">
           <span className="font-semibold">
             <span aria-hidden="true">! </span>

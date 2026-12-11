@@ -45,7 +45,7 @@ export function PrivacyPage() {
       </a>
       <dl className="max-w-3xl divide-y divide-line-subtle">
         {FACTS.map((f) => (
-          <div key={f.q} className="p-5">
+          <div key={f.q} className="py-5">
             <dt className="font-semibold text-ink">{f.q}</dt>
             <dd className="mt-1 text-ink-muted">{f.a}</dd>
           </div>

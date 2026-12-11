@@ -1,0 +1,3 @@
+# Local run output (test logs, dev-server logs, browser crash logs)
+/debug.log
+/ApplyMate-*.log
