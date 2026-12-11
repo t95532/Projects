@@ -8,7 +8,7 @@ Assess how a job seeker creates, tailors, checks, exports and protects a resume.
 
 In this report, source observations describe existing implementation, friction describes an expert assessment or a hypothesis, and proposed changes await approval. Source paths are relative to [the pinned project root](https://github.com/t95532/Projects/tree/8ebf6d3f053bb5eb5a5c409441b99126f9d2b555/Resume%20Maker).
 
-The current desktop entry was captured at 1440 × 1000 in headless Chrome. The screenshot confirms a visible copy conflict. The headline describes PDF and Word output while the early-preview notice says the editor and downloads are still being built. CI exercises both flows. [Current desktop entry](ApplyMate-UI01-entry.png)
+The current desktop entry was captured at 1440 × 1000 in headless Chrome. The screenshot confirms a visible copy conflict. The headline describes PDF and Word output while the early-preview notice says the editor and downloads are still being built. CI exercises both flows. [Current desktop entry](screenshots/UI01-entry.png)
 
 ## Current product and architecture
 
@@ -203,4 +203,4 @@ All estimates are engineering person-days, including design, implementation and 
 - **Production policy.** Keep assets local and exercise the build under current CSP and Trusted Types tests. GitHub Pages uses a meta policy and the forthcoming host has different header capabilities.
 - **Validation gaps.** Firefox axe exclusions, intermittent tablet restore history, real Word parity, physical keyboards, screen-reader output and first-load performance on representative hardware remain relevant. Preserve the owner decision to defer manual UAT. Raise release-blocking gaps with their evidence.
 - **Owner approvals.** Approve the Studio foundation, editor layout, and any major workflow or architectural decision before implementation. Branch, commit, push, merge, and deploy each require explicit owner authorization under the brief.
-- **UI-01 log.** Added this standalone audit, proposed wireframes and a desktop entry screenshot at the workspace root. GitHub Actions supplied the test baseline. Application source and deployment configuration were untouched. The design is represented by wireframes, with after screenshots deferred until implementation.
+- **UI-01 log.** Added this standalone audit, proposed wireframes and a desktop entry screenshot (now in `screenshots/`). GitHub Actions supplied the test baseline. Application source and deployment configuration were untouched. The design is represented by wireframes, with after screenshots deferred until implementation.

@@ -8,7 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 **Changed**
 
-- **New look (ApplyMate Studio, UI workstream):** plum accent (#9D426B) instead of blue, warmer greys, a separate blue-grey for information notices, a smaller fluid page title, and a new home page that leads to My resumes, My profile and backup. The header and footer widen with the editor. Privacy now says AI assistance is planned, not available. Details: docs/UI_UX_DEVELOPMENT_LOG.md and DESIGN_SYSTEM.md.
+- **New look (ApplyMate Studio, UI workstream):** plum accent (#9D426B) instead of blue, warmer greys, a separate blue-grey for information notices, a smaller fluid page title, and a new home page that leads to My resumes, My profile and backup. The header and footer widen with the editor. Privacy now says AI assistance is planned, not available. Details: docs/studio-ui/DEVELOPMENT_LOG.md and docs/DESIGN_SYSTEM.md.
 
 **Fixed (review of the new look)**
 

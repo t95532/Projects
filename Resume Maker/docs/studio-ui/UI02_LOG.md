@@ -6,9 +6,9 @@
 
 **Files.** Updated `apps/web/src/styles/tokens.css` and its contrast tests, `components/Page.tsx`, the shared Button, Dialog, Notice, Toast and field styles, `routes/DesignSystemPage.tsx`, `apps/web/public/favicon.svg` and `docs/DESIGN_SYSTEM.md`. React Aria, Tailwind and the system font stack supply the implementation. No dependency change was required.
 
-**Visual review.** Automated Chrome captures at 1440 × 1000 and 390 × 844 confirmed the primary action changed from RGB (29, 78, 216) to (157, 66, 107). [Desktop before](ApplyMate-UI02-before-desktop.png) · [Desktop after](ApplyMate-UI02-after-desktop.png) · [Phone before](ApplyMate-UI02-before-phone.png) · [Phone after](ApplyMate-UI02-after-phone.png)
+**Visual review.** Automated Chrome captures at 1440 × 1000 and 390 × 844 confirmed the primary action changed from RGB (29, 78, 216) to (157, 66, 107). [Desktop before](screenshots/UI02-before-desktop.png) · [Desktop after](screenshots/UI02-after-desktop.png) · [Phone before](screenshots/UI02-before-phone.png) · [Phone after](screenshots/UI02-after-phone.png)
 
-**Handoff.** The [source patch](ApplyMate-UI02.patch) preserves the local checkout edits in the durable workspace. It is relative to the Projects repository root. Shared primitives propagate to existing screens. There are no changes to the storage, document schema, parsing, renderer, export or network paths. The shell, landing copy and studio editor layout are later milestones.
+**Handoff.** The [source patch](patches/UI02.patch) preserves the local checkout edits in the durable workspace. It is relative to the Projects repository root. Shared primitives propagate to existing screens. There are no changes to the storage, document schema, parsing, renderer, export or network paths. The shell, landing copy and studio editor layout are later milestones.
 
 ## Automated verification
 

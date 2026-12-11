@@ -29,6 +29,7 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 | [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Decision log (TD-xxx) |
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Phases, status, Definition of Done |
 | [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, components, UI patterns |
+| [studio-ui/](docs/studio-ui/README.md) | ApplyMate Studio redesign: plan, audit, milestone logs, screenshots |
 | [ACCESSIBILITY_GUIDELINES.md](docs/ACCESSIBILITY_GUIDELINES.md) | WCAG 2.2 AA rules, testing, manual checklist |
 | [SECURITY.md](docs/SECURITY.md) | Controls, planned production CSP and headers |
 | [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Test layers, browser matrix, skips, CI |
