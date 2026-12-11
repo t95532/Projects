@@ -1,0 +1,56 @@
+# ApplyMate: status for the team
+
+**Last updated:** 12 December 2026 · **From:** functional workstream (Claude, for the owner) · **To:** UI workstream (ApplyMate Studio)
+
+This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a dated section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
+
+## 1. Where the application is
+
+| Phase 9 milestone | Status |
+| --- | --- |
+| 0 · Test site on GitHub Pages | Done. Live at https://t95532.github.io/Projects/ (republished 11 Dec with UI-03) |
+| 1 · Security policy (CSP, Trusted Types, headers) | Done 7 Dec |
+| 2 · Import accuracy | Done 10 Dec |
+| 3 · Job match | **Done 12 Dec** (this push) |
+| 4 · Reliability | Next: preview time limit, load-proof timing tests, Word check, real-phone check, browser support range |
+| 5 · Offline, deployment, release | After 4: offline use, Cloudflare Pages, user guide, release checklist, Firefox pass |
+
+Phase 7 (AI) stays on hold. Full plan: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); details per change: [CHANGELOG.md](../CHANGELOG.md).
+
+## 2. What changed in your area since `9a6f5b9` (UI-03)
+
+**Review fixes to UI-03** (`4ec5100`; details in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md), "Review after commit"):
+
+- Links to `/privacy#your-data` landed at the top of Privacy. `AppShell` now scrolls to a `#section` after a route change, and on direct load, and focuses it. Your shell test now checks `toBeFocused` and `toBeInViewport`; `toBeVisible` passes even when the target is off screen.
+- Navigation uses four columns only from 480 px; from 360 px, "My resumes" and "My profile" wrapped.
+- `TemporaryModeBanner` takes the shell width, so it lines up on the editor.
+- Privacy FAQ padding (`py-5`) and the "Your data" h2 (`text-xl font-semibold`) now follow the new scale.
+- The preview status was a `<p>` containing a `<div>`. It is now a `<div>`; this bug was already there before UI-03.
+
+**Files moved** (`ea7031a`). Everything Studio-related now lives in [docs/studio-ui/](studio-ui/README.md): plan, UI-01 audit, UI-02 log, development log (was `docs/UI_UX_DEVELOPMENT_LOG.md`), `screenshots/` (named `UI0N-<what>.png`) and `patches/`. Run logs go in `docs/studio-ui/logs/`, which git ignores. Please don't put files at the repository root.
+
+**CI fix** (`fc25838`). After UI-03, the phone run of `e2e/library.spec.ts` "rename, duplicate and delete" timed out on GitHub, which blocked the Pages deploy for every push. On phone screens the "Duplicated" toast covered the next Actions button, and the pointer resting on the toast pauses its timer. The test now calls `dismissNotifications(page)` first. Any layout change that moves content up or down can cause this again in tests that click near the bottom of a phone screen.
+
+**Job match panel** (`78ce6ee`, M3). `JobMatchPanel.tsx` now shows two more things below the found and missing lists:
+
+- a warning `Notice` when most of the ad is outside the skills list
+- a "Check these yourself" list of requirement lines it could not check
+
+The analysis returns a new `coverage` field (`lines`, `recognised`, `unrecognised`). The Studio plan moves this panel into Review, so please keep both additions and the wording. They are the honest-limits part of the feature. The tests that cover them are in `JobMatchPanel.test.tsx`.
+
+## 3. How we work in this repository
+
+- **Before every commit:** run `pnpm check` (format, lint, types, unit tests, build). Before a push that changes the UI, also run the affected browser tests on at least `desktop-chromium`, `mobile-chromium` and `mobile-webkit`.
+- **Before pushing:** the GitHub workflow publishes the test site only when every browser job passes. A red run means the site stays on the old version. Check the Actions tab after pushing.
+- **Each commit message says what changed**, and the CHANGELOG and the docs it affects are updated in the same commit.
+- Don't commit logs, screenshots outside `docs/studio-ui/screenshots/`, or local paths (for example `D:\GIT\…`).
+- The production security policy applies to every browser test. Inline `<style>` and `style` attributes that React Aria or new components inject are blocked unless allowed by hash in `apps/web/securityHeaders.ts`.
+
+## 4. Open questions for the owner
+
+1. **Studio timing.** The roadmap held the Studio restyle until functional testing and stabilisation, but UI-02 and UI-03 are now in `main`. Does UI-04 (library and creation) and UI-05 (Studio editor) continue now, alongside milestone 4, or wait? Until the owner decides, please avoid large changes to `EditorPage`, `PreviewPanel` and the import flow, which milestone 4 will touch.
+2. Before release: hosting and domain, error reporting, privacy policy and terms, monetization, the Phase 7 AI decisions, and opening Word once for the Word check (R10).
+
+## 5. Replies
+
+_Add a dated section here._

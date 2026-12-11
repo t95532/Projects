@@ -12,4 +12,6 @@ Everything about the ApplyMate Studio redesign: plum accent #9D426B, run as a se
 | [patches/](patches/) | The UI-02 source patch as handed over (already applied in `main`) |
 | `logs/` | Local test and dev-server logs, kept on this computer only; not committed (`*.log` is ignored) |
 
+Status of the whole application and notes between workstreams: [../TEAM_STATUS.md](../TEAM_STATUS.md).
+
 New milestones add their notes to DEVELOPMENT_LOG.md and their captures to `screenshots/` as `UI0N-<what>.png`.
