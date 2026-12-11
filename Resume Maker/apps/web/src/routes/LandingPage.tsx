@@ -1,5 +1,4 @@
 import { ButtonLink } from '../components/ui/Button.tsx';
-import { Notice } from '../components/ui/Notice.tsx';
 import { Page } from '../components/Page.tsx';
 
 const PRINCIPLES = [
@@ -16,8 +15,8 @@ const PRINCIPLES = [
     body: 'Clear explanations of how applicant tracking systems may read your resume, without invented vendor scores.',
   },
   {
-    title: 'AI that stays optional',
-    body: 'Everything works without AI. When you want help, use free models running on your own computer.',
+    title: 'Reuse your experience',
+    body: 'Keep your experience in My profile and reuse it when creating a resume for another role.',
   },
 ] as const;
 
@@ -26,34 +25,55 @@ export function LandingPage() {
     <Page
       title="Build a professional resume, privately"
       documentTitle="ApplyMate AI — private resume maker"
-      intro={<p>Create polished PDF and editable Word resumes in your browser. Your data never leaves your device.</p>}
+      intro={<p>Create, refine and download your resume. Your work is saved in this browser on this device.</p>}
     >
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/resumes">Go to my resumes</ButtonLink>
-        <ButtonLink href="/privacy" variant="secondary">
-          How your data is handled
-        </ButtonLink>
-      </div>
-
-      <div className="mt-8 max-w-3xl">
-        <Notice title="Early preview">
-          ApplyMate AI is in active development. You can already create and organise resumes; the editor for filling in
-          their content, and PDF and Word downloads, are being built next.
-        </Notice>
-      </div>
+      <section
+        aria-labelledby="start-heading"
+        className="mt-6 rounded-card border border-line-subtle bg-surface p-5 sm:p-8"
+      >
+        <h2 id="start-heading" className="text-xl font-semibold text-ink">
+          Your next application starts here
+        </h2>
+        <p className="mt-2 max-w-prose leading-relaxed text-ink-muted">
+          Start a new resume, import a PDF or Word file, or pick up a saved draft in My resumes.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <ButtonLink href="/resumes">Go to my resumes</ButtonLink>
+          <ButtonLink href="/profile" variant="secondary">
+            Set up my profile
+          </ButtonLink>
+        </div>
+        <p className="mt-4 text-sm text-ink-muted">Create and export without an account.</p>
+      </section>
 
       <section aria-labelledby="principles-heading" className="mt-12">
         <h2 id="principles-heading" className="text-xl font-semibold text-ink">
-          Built on four principles
+          Build, review and export
         </h2>
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
           {PRINCIPLES.map((p) => (
-            <li key={p.title} className="rounded-card border border-line-subtle bg-surface p-5">
+            <li key={p.title} className="border-t border-line-subtle pt-5">
               <h3 className="font-semibold text-ink">{p.title}</h3>
               <p className="mt-1 text-sm text-ink-muted">{p.body}</p>
             </li>
           ))}
         </ul>
+      </section>
+      <section
+        aria-labelledby="backup-heading"
+        className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line-subtle pt-6"
+      >
+        <div className="max-w-prose">
+          <h2 id="backup-heading" className="font-semibold">
+            Keep a copy of your work
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Download a backup to move your resumes to another browser or device.
+          </p>
+        </div>
+        <ButtonLink href="/privacy#your-data" variant="secondary">
+          How your data is handled
+        </ButtonLink>
       </section>
     </Page>
   );

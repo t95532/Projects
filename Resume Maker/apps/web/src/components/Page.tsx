@@ -32,15 +32,10 @@ export function Page({ title, documentTitle, intro, width = 'normal', children }
 
   return (
     <div className={`mx-auto w-full ${width === 'wide' ? 'max-w-7xl' : 'max-w-5xl'} px-4 py-8 sm:px-6 sm:py-12`}>
-      <h1
-        ref={heading}
-        data-route-heading
-        tabIndex={-1}
-        className="text-3xl font-bold tracking-tight text-ink sm:text-4xl"
-      >
+      <h1 ref={heading} data-route-heading tabIndex={-1} className="text-page font-semibold tracking-tight text-ink">
         {title}
       </h1>
-      {intro ? <div className="mt-3 max-w-prose text-lg text-ink-muted">{intro}</div> : null}
+      {intro ? <div className="mt-2 max-w-prose text-base leading-relaxed text-ink-muted">{intro}</div> : null}
       <div className="mt-8">{children}</div>
     </div>
   );

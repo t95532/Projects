@@ -42,6 +42,12 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-primary', 'primary-hover', TEXT],
   ['on-primary', 'danger', TEXT], // danger button
   ['canvas', 'ink', TEXT], // tooltip
+  ['info', 'info-subtle', TEXT],
+  ['ink-muted', 'info-subtle', TEXT],
+  ['primary', 'surface', TEXT],
+  ['primary', 'surface-sunken', TEXT],
+  ['focus', 'surface-sunken', NON_TEXT],
+  ['focus', 'primary-subtle', NON_TEXT],
   ['success', 'canvas', TEXT],
   ['success', 'success-subtle', TEXT],
   ['warning', 'canvas', TEXT],

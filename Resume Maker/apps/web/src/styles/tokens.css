@@ -7,21 +7,23 @@
 @theme {
   /* ── Neutrals ─────────────────────────────── */
   --color-canvas: #ffffff; /* page background */
-  --color-surface: #f8fafc; /* cards, panels */
-  --color-surface-sunken: #f1f5f9; /* wells, code, empty states */
-  --color-ink: #0f172a; /* primary text */
-  --color-ink-muted: #475569; /* secondary text (≥ 4.5:1 on all surfaces) */
-  --color-line-subtle: #e2e8f0; /* decorative dividers only — NOT for control borders */
-  --color-line-strong: #64748b; /* form control borders (≥ 3:1, WCAG 1.4.11) */
+  --color-surface: #f8f6f8; /* cards, panels */
+  --color-surface-sunken: #efecef; /* wells, code, empty states */
+  --color-ink: #211a22; /* primary text */
+  --color-ink-muted: #564c57; /* secondary text (≥ 4.5:1 on all surfaces) */
+  --color-line-subtle: #e4dfe3; /* decorative dividers only — NOT for control borders */
+  --color-line-strong: #80727c; /* form control borders (≥ 3:1, WCAG 1.4.11) */
 
   /* ── Brand / interactive ──────────────────── */
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-subtle: #eff6ff;
+  --color-primary: #9d426b;
+  --color-primary-hover: #813455;
+  --color-primary-subtle: #faeff4;
   --color-on-primary: #ffffff;
-  --color-focus: #1d4ed8;
+  --color-focus: #9d426b;
 
   /* ── Status (always paired with icon + text, never colour alone) ── */
+  --color-info: #405678;
+  --color-info-subtle: #eef2f8;
   --color-success: #15803d;
   --color-success-subtle: #f0fdf4;
   --color-warning: #a16207;
@@ -34,6 +36,8 @@
   --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, 'Noto Sans', sans-serif;
 
   /* ── Shape ────────────────────────────────── */
+  --text-page: clamp(1.5rem, 1.15rem + 1.3vw, 2rem);
+  --text-page--line-height: 1.2;
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
 }

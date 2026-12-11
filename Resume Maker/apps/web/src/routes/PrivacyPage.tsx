@@ -19,7 +19,7 @@ const FACTS = [
   },
   {
     q: 'Is anything sent to AI services?',
-    a: 'Never without your explicit permission. AI is optional; when you choose a model running on your own computer, your data does not leave it. Before anything is sent to an external AI provider, you will see exactly what will be sent and must confirm.',
+    a: 'The current app processes your resume on this device. AI assistance is planned for a future version.',
   },
   {
     q: 'How do I move my resumes to another computer?',
@@ -35,9 +35,15 @@ export function PrivacyPage() {
   return (
     <Page
       title="Privacy"
-      intro={<p>Resumes contain personal information. ApplyMate AI is designed to keep it with you.</p>}
+      intro={<p>Manage the resumes saved in this browser, download a backup or restore your work.</p>}
     >
-      <dl className="max-w-3xl divide-y divide-line-subtle rounded-card border border-line-subtle">
+      <a
+        href="#your-data"
+        className="mb-6 inline-flex min-h-11 items-center rounded-control font-semibold text-primary underline underline-offset-4"
+      >
+        Go to backup, restore and storage controls
+      </a>
+      <dl className="max-w-3xl divide-y divide-line-subtle">
         {FACTS.map((f) => (
           <div key={f.q} className="p-5">
             <dt className="font-semibold text-ink">{f.q}</dt>

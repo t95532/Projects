@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | Foundation (Phase 2, milestone 1) |
-| Last updated | 2026-11-21 |
+| Status | ApplyMate Studio foundation (UI-02) |
+| Last updated | 2026-12-11 |
 | Source of truth | `apps/web/src/styles/tokens.css` (tokens) · `apps/web/src/components/ui/` (components) |
 
 ## 1. Principles
@@ -22,17 +22,18 @@ All tokens are CSS custom properties in Tailwind v4's `@theme`. Each one generat
 | Token | Value | Use | Verified contrast |
 |---|---|---|---|
 | `canvas` | #ffffff | Page background | — |
-| `surface` | #f8fafc | Cards, panels | — |
-| `surface-sunken` | #f1f5f9 | Wells, hover backgrounds | — |
-| `ink` | #0f172a | Primary text | ≥ 4.5:1 on all surfaces |
-| `ink-muted` | #475569 | Secondary text | ≥ 4.5:1 on all surfaces |
-| `line-subtle` | #e2e8f0 | **Decorative** dividers only | n/a |
-| `line-strong` | #64748b | Form control borders | ≥ 3:1 (WCAG 1.4.11) |
-| `primary` | #1d4ed8 | Links, primary actions | ≥ 4.5:1 on canvas |
-| `primary-hover` | #1e40af | Hover/pressed | White text ≥ 4.5:1 |
-| `primary-subtle` | #eff6ff | Selected nav, info notices | Primary text ≥ 4.5:1 |
+| `surface` | #f8f6f8 | Cards, panels | — |
+| `surface-sunken` | #efecef | Wells, hover backgrounds | — |
+| `ink` | #211a22 | Primary text | ≥ 4.5:1 on all surfaces |
+| `ink-muted` | #564c57 | Secondary text | ≥ 4.5:1 on all surfaces |
+| `line-subtle` | #e4dfe3 | **Decorative** dividers only | n/a |
+| `line-strong` | #80727c | Form control borders | ≥ 3:1 (WCAG 1.4.11) |
+| `primary` | #9d426b | Links, primary actions | ≥ 4.5:1 on canvas |
+| `primary-hover` | #813455 | Hover/pressed | White text ≥ 4.5:1 |
+| `primary-subtle` | #faeff4 | Selected navigation and hover surfaces | Primary text ≥ 4.5:1 |
 | `on-primary` | #ffffff | Text on primary | ≥ 4.5:1 |
-| `focus` | #1d4ed8 | Focus ring | ≥ 3:1 |
+| `focus` | #9d426b | Focus ring | ≥ 3:1 |
+| `info` / `info-subtle` | #405678 / #eef2f8 | Informational notices | ≥ 4.5:1 |
 | `success` / `warning` / `danger` | #15803d / #a16207 / #b91c1c | Status text and icons | ≥ 4.5:1 on canvas and on their `-subtle` backgrounds |
 
 Pairs are enforced by `apps/web/src/styles/tokens.test.ts`, which parses `tokens.css`. Adding a colour pair to the UI means adding it to that test.
@@ -44,7 +45,7 @@ Pairs are enforced by `apps/web/src/styles/tokens.test.ts`, which parses `tokens
 
 | Element | Size and weight |
 |---|---|
-| Page h1 | `text-3xl`, `sm:text-4xl`, bold |
+| Page h1 | `text-page`, fluid 24–32 px, semibold |
 | Section h2 | `text-xl`, semibold |
 | Body | `text-base` |
 | Supporting text | `text-sm`, using `ink-muted` |

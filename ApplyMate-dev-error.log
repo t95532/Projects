@@ -1,0 +1,47 @@
+5:03:27 PM [vite] (client) [console.error] In HTML, <div> cannot be a descendant of <p>.
+This will cause a hydration error.
+
+  ...
+    <EditorPage>
+      <EditorLoader store={{db:{...},bus:{...}, ...}} id="da76650d-4...">
+        <Editor store={{db:{...},bus:{...}, ...}} repo={{db:{...},bus:{...}, ...}} initial={{...}}>
+          <Page width="wide" title="My resume" documentTitle="Editing My..." intro={<p>}>
+            <div className="mx-auto w-...">
+              <h1>
+              <div>
+              <div className="mt-8">
+                <div data-sticky-toolbar-scope={true} className="flex flex-...">
+                  <Toolbar>
+                  <div className="grid gap-8...">
+                    <div>
+                    <aside aria-label="Preview an..." className="min-w-0">
+                      <div className="sticky top...">
+                        <PreviewPanel doc={{...}} renderer={{...}} blockingProblems={1}>
+                          <section aria-labelledby="_r_dn_-h" className="flex flex-..." data-preview-panel={true}>
+                            <div className="flex flex-...">
+                              <h2>
+>                             <p className="flex items-center gap-2 text-sm text-ink-muted" data-testid="preview-status">
+                                <Spinner label="Updating p..." size="sm">
+                                  <ProgressBar isIndeterminate={true} aria-label="Updating p..." className="inline-flex">
+                                    <bound $7230ffa83bc0c2cf$var$DOMElement className="inline-flex" style={undefined} ...>
+>                                     <div
+>                                       className="inline-flex"
+>                                       style={undefined}
+>                                       data-rac=""
+>                                       aria-label="Updating preview"
+>                                       id="react-aria8613752685-_r_do_"
+>                                       aria-labelledby={undefined}
+>                                       aria-valuenow={undefined}
+>                                       aria-valuemin={0}
+>                                       aria-valuemax={100}
+>                                       aria-valuetext={undefined}
+>                                       role="progressbar"
+>                                       slot={undefined}
+>                                       ref={function}
+>                                     >
+                                ...
+                            ...
+          ...
+
+5:03:27 PM [vite] (client) [console.error] <p> cannot contain a nested <div>.
+See this log for the ancestor stack trace.

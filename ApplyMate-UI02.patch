@@ -1,0 +1,257 @@
+diff --git a/Resume Maker/apps/web/public/favicon.svg b/Resume Maker/apps/web/public/favicon.svg
+index 221220a..07ff0f8 100644
+--- a/Resume Maker/apps/web/public/favicon.svg	
++++ b/Resume Maker/apps/web/public/favicon.svg	
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1d4ed8"/><path d="M10 7h9l5 5v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="#fff"/><path d="M12 15h8M12 19h8M12 23h5" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round"/></svg>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#9d426b"/><path d="M10 7h9l5 5v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="#fff"/><path d="M12 15h8M12 19h8M12 23h5" stroke="#9d426b" stroke-width="1.8" stroke-linecap="round"/></svg>
+diff --git a/Resume Maker/apps/web/src/components/Page.tsx b/Resume Maker/apps/web/src/components/Page.tsx
+index b3327d3..66c5ada 100644
+--- a/Resume Maker/apps/web/src/components/Page.tsx	
++++ b/Resume Maker/apps/web/src/components/Page.tsx	
+@@ -32,15 +32,10 @@ export function Page({ title, documentTitle, intro, width = 'normal', children }
+ 
+   return (
+     <div className={`mx-auto w-full ${width === 'wide' ? 'max-w-7xl' : 'max-w-5xl'} px-4 py-8 sm:px-6 sm:py-12`}>
+-      <h1
+-        ref={heading}
+-        data-route-heading
+-        tabIndex={-1}
+-        className="text-3xl font-bold tracking-tight text-ink sm:text-4xl"
+-      >
++      <h1 ref={heading} data-route-heading tabIndex={-1} className="text-page font-semibold tracking-tight text-ink">
+         {title}
+       </h1>
+-      {intro ? <div className="mt-3 max-w-prose text-lg text-ink-muted">{intro}</div> : null}
++      {intro ? <div className="mt-2 max-w-prose text-base leading-relaxed text-ink-muted">{intro}</div> : null}
+       <div className="mt-8">{children}</div>
+     </div>
+   );
+diff --git a/Resume Maker/apps/web/src/components/ui/Button.tsx b/Resume Maker/apps/web/src/components/ui/Button.tsx
+index 86d2d2c..69b5b5c 100644
+--- a/Resume Maker/apps/web/src/components/ui/Button.tsx	
++++ b/Resume Maker/apps/web/src/components/ui/Button.tsx	
+@@ -13,7 +13,8 @@ const base =
+ 
+ const variants: Record<ButtonVariant, string> = {
+   primary: 'bg-primary text-on-primary data-[hovered]:bg-primary-hover data-[pressed]:bg-primary-hover',
+-  secondary: 'border border-line-strong bg-canvas text-ink data-[hovered]:bg-surface-sunken',
++  secondary:
++    'border border-line-strong bg-canvas text-ink data-[hovered]:border-primary data-[hovered]:bg-primary-subtle data-[pressed]:bg-surface-sunken',
+   ghost: 'text-primary data-[hovered]:bg-primary-subtle',
+   danger: 'bg-danger text-on-primary data-[hovered]:brightness-90',
+ };
+diff --git a/Resume Maker/apps/web/src/components/ui/Dialog.tsx b/Resume Maker/apps/web/src/components/ui/Dialog.tsx
+index 72ca336..30e8216 100644
+--- a/Resume Maker/apps/web/src/components/ui/Dialog.tsx	
++++ b/Resume Maker/apps/web/src/components/ui/Dialog.tsx	
+@@ -3,7 +3,7 @@ import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from 'react-aria-c
+ import { Button } from './Button.tsx';
+ 
+ const overlayClass = 'fixed inset-0 z-40 flex items-center justify-center bg-ink/50 p-4';
+-const modalClass = 'w-full max-w-lg rounded-card bg-canvas shadow-xl outline-none';
++const modalClass = 'w-full max-w-lg rounded-card border border-line-subtle bg-canvas shadow-xl outline-none';
+ 
+ type DialogProps = {
+   title: string;
+@@ -22,7 +22,7 @@ export function Dialog({ title, children, isDismissable = true, role = 'dialog'
+   return (
+     <ModalOverlay isDismissable={isDismissable} className={overlayClass}>
+       <Modal className={modalClass}>
+-        <AriaDialog role={role} className="max-h-[85dvh] overflow-auto p-6 outline-none">
++        <AriaDialog role={role} className="max-h-[85dvh] overflow-auto p-4 sm:p-6 outline-none">
+           {({ close }) => (
+             <>
+               <Heading slot="title" className="text-xl font-semibold text-ink">
+diff --git a/Resume Maker/apps/web/src/components/ui/Notice.tsx b/Resume Maker/apps/web/src/components/ui/Notice.tsx
+index badb276..1ae7dac 100644
+--- a/Resume Maker/apps/web/src/components/ui/Notice.tsx	
++++ b/Resume Maker/apps/web/src/components/ui/Notice.tsx	
+@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
+ export type NoticeTone = 'info' | 'success' | 'warning' | 'danger';
+ 
+ const tones: Record<NoticeTone, { box: string; icon: string; label: string; glyph: string }> = {
+-  info: { box: 'border-primary bg-primary-subtle', icon: 'text-primary', label: 'Information', glyph: 'i' },
++  info: { box: 'border-info bg-info-subtle', icon: 'text-info', label: 'Information', glyph: 'i' },
+   success: { box: 'border-success bg-success-subtle', icon: 'text-success', label: 'Success', glyph: '✓' },
+   warning: { box: 'border-warning bg-warning-subtle', icon: 'text-warning', label: 'Warning', glyph: '!' },
+   danger: { box: 'border-danger bg-danger-subtle', icon: 'text-danger', label: 'Error', glyph: '×' },
+diff --git a/Resume Maker/apps/web/src/components/ui/Toast.tsx b/Resume Maker/apps/web/src/components/ui/Toast.tsx
+index 4904d0a..2a1350d 100644
+--- a/Resume Maker/apps/web/src/components/ui/Toast.tsx	
++++ b/Resume Maker/apps/web/src/components/ui/Toast.tsx	
+@@ -30,10 +30,10 @@ export function notify(message: ToastMessage): string {
+ 
+ const toneStyle: Record<ToastTone, { box: string; glyph: string; label: string }> = {
+   success: { box: 'border-success', glyph: '✓', label: 'Success' },
+-  info: { box: 'border-primary', glyph: 'i', label: 'Information' },
++  info: { box: 'border-info', glyph: 'i', label: 'Information' },
+   danger: { box: 'border-danger', glyph: '×', label: 'Error' },
+ };
+-const glyphColor: Record<ToastTone, string> = { success: 'text-success', info: 'text-primary', danger: 'text-danger' };
++const glyphColor: Record<ToastTone, string> = { success: 'text-success', info: 'text-info', danger: 'text-danger' };
+ 
+ export function ToastRegion() {
+   return (
+diff --git a/Resume Maker/apps/web/src/components/ui/field.tsx b/Resume Maker/apps/web/src/components/ui/field.tsx
+index b51c0ca..31e257d 100644
+--- a/Resume Maker/apps/web/src/components/ui/field.tsx	
++++ b/Resume Maker/apps/web/src/components/ui/field.tsx	
+@@ -10,7 +10,7 @@ import type { ValidationResult } from 'react-aria-components';
+ export const inputClass =
+   'w-full min-h-11 rounded-control border border-line-strong bg-canvas px-3 py-2 text-base text-ink ' +
+   'placeholder:text-ink-muted outline-none ' +
+-  'data-[focused]:outline-3 data-[focused]:outline-solid data-[focused]:outline-focus data-[focused]:outline-offset-1 ' +
++  'data-[focused]:outline-3 data-[focused]:outline-solid data-[focused]:outline-focus data-[focused]:outline-offset-2 ' +
+   'data-[invalid]:border-danger data-[invalid]:border-2 ' +
+   'data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-sunken data-[disabled]:text-ink-muted';
+ 
+diff --git a/Resume Maker/apps/web/src/routes/DesignSystemPage.tsx b/Resume Maker/apps/web/src/routes/DesignSystemPage.tsx
+index 6050de8..eef6de5 100644
+--- a/Resume Maker/apps/web/src/routes/DesignSystemPage.tsx	
++++ b/Resume Maker/apps/web/src/routes/DesignSystemPage.tsx	
+@@ -168,10 +168,23 @@ function ConfirmExample() {
+ 
+ export function DesignSystemPage() {
+   return (
+-    <Page
+-      title="Design system"
+-      intro={<p>Reusable, accessible components. Internal page — not included in production builds.</p>}
+-    >
++    <Page title="Design system" intro={<p>ApplyMate Studio components and interaction states.</p>}>
++      <Section id="ds-palette" title="Studio palette">
++        <ul aria-label="Colour roles" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
++          {[
++            ['Primary action', 'bg-primary'],
++            ['Selection', 'bg-primary-subtle'],
++            ['Panel', 'bg-surface'],
++            ['Text', 'bg-ink'],
++          ].map(([label, colour]) => (
++            <li key={label} className="flex flex-col gap-2 text-sm font-medium">
++              <span aria-hidden="true" className={`h-10 rounded-control border border-line-subtle ${colour}`} />
++              {label}
++            </li>
++          ))}
++        </ul>
++      </Section>
++
+       <Section id="ds-buttons" title="Buttons">
+         <div className="flex flex-wrap gap-3">
+           <Button>Primary</Button>
+diff --git a/Resume Maker/apps/web/src/styles/tokens.css b/Resume Maker/apps/web/src/styles/tokens.css
+index bebd038..5270523 100644
+--- a/Resume Maker/apps/web/src/styles/tokens.css	
++++ b/Resume Maker/apps/web/src/styles/tokens.css	
+@@ -7,21 +7,23 @@
+ @theme {
+   /* ── Neutrals ─────────────────────────────── */
+   --color-canvas: #ffffff; /* page background */
+-  --color-surface: #f8fafc; /* cards, panels */
+-  --color-surface-sunken: #f1f5f9; /* wells, code, empty states */
+-  --color-ink: #0f172a; /* primary text */
+-  --color-ink-muted: #475569; /* secondary text (≥ 4.5:1 on all surfaces) */
+-  --color-line-subtle: #e2e8f0; /* decorative dividers only — NOT for control borders */
+-  --color-line-strong: #64748b; /* form control borders (≥ 3:1, WCAG 1.4.11) */
++  --color-surface: #f8f6f8; /* cards, panels */
++  --color-surface-sunken: #efecef; /* wells, code, empty states */
++  --color-ink: #211a22; /* primary text */
++  --color-ink-muted: #564c57; /* secondary text (≥ 4.5:1 on all surfaces) */
++  --color-line-subtle: #e4dfe3; /* decorative dividers only — NOT for control borders */
++  --color-line-strong: #80727c; /* form control borders (≥ 3:1, WCAG 1.4.11) */
+ 
+   /* ── Brand / interactive ──────────────────── */
+-  --color-primary: #1d4ed8;
+-  --color-primary-hover: #1e40af;
+-  --color-primary-subtle: #eff6ff;
++  --color-primary: #9d426b;
++  --color-primary-hover: #813455;
++  --color-primary-subtle: #faeff4;
+   --color-on-primary: #ffffff;
+-  --color-focus: #1d4ed8;
++  --color-focus: #9d426b;
+ 
+   /* ── Status (always paired with icon + text, never colour alone) ── */
++  --color-info: #405678;
++  --color-info-subtle: #eef2f8;
+   --color-success: #15803d;
+   --color-success-subtle: #f0fdf4;
+   --color-warning: #a16207;
+@@ -34,6 +36,8 @@
+   --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, 'Noto Sans', sans-serif;
+ 
+   /* ── Shape ────────────────────────────────── */
++  --text-page: clamp(1.5rem, 1.15rem + 1.3vw, 2rem);
++  --text-page--line-height: 1.2;
+   --radius-control: 0.5rem;
+   --radius-card: 0.75rem;
+ }
+diff --git a/Resume Maker/apps/web/src/styles/tokens.test.ts b/Resume Maker/apps/web/src/styles/tokens.test.ts
+index a226c45..0857029 100644
+--- a/Resume Maker/apps/web/src/styles/tokens.test.ts	
++++ b/Resume Maker/apps/web/src/styles/tokens.test.ts	
+@@ -42,6 +42,12 @@ const pairs: [fg: string, bg: string, min: number][] = [
+   ['on-primary', 'primary-hover', TEXT],
+   ['on-primary', 'danger', TEXT], // danger button
+   ['canvas', 'ink', TEXT], // tooltip
++  ['info', 'info-subtle', TEXT],
++  ['ink-muted', 'info-subtle', TEXT],
++  ['primary', 'surface', TEXT],
++  ['primary', 'surface-sunken', TEXT],
++  ['focus', 'surface-sunken', NON_TEXT],
++  ['focus', 'primary-subtle', NON_TEXT],
+   ['success', 'canvas', TEXT],
+   ['success', 'success-subtle', TEXT],
+   ['warning', 'canvas', TEXT],
+diff --git a/Resume Maker/docs/DESIGN_SYSTEM.md b/Resume Maker/docs/DESIGN_SYSTEM.md
+index b8cdf86..8a9354d 100644
+--- a/Resume Maker/docs/DESIGN_SYSTEM.md	
++++ b/Resume Maker/docs/DESIGN_SYSTEM.md	
+@@ -2,8 +2,8 @@
+ 
+ | | |
+ |---|---|
+-| Status | Foundation (Phase 2, milestone 1) |
+-| Last updated | 2026-11-21 |
++| Status | ApplyMate Studio foundation (UI-02) |
++| Last updated | 2026-12-11 |
+ | Source of truth | `apps/web/src/styles/tokens.css` (tokens) · `apps/web/src/components/ui/` (components) |
+ 
+ ## 1. Principles
+@@ -22,17 +22,18 @@ All tokens are CSS custom properties in Tailwind v4's `@theme`. Each one generat
+ | Token | Value | Use | Verified contrast |
+ |---|---|---|---|
+ | `canvas` | #ffffff | Page background | — |
+-| `surface` | #f8fafc | Cards, panels | — |
+-| `surface-sunken` | #f1f5f9 | Wells, hover backgrounds | — |
+-| `ink` | #0f172a | Primary text | ≥ 4.5:1 on all surfaces |
+-| `ink-muted` | #475569 | Secondary text | ≥ 4.5:1 on all surfaces |
+-| `line-subtle` | #e2e8f0 | **Decorative** dividers only | n/a |
+-| `line-strong` | #64748b | Form control borders | ≥ 3:1 (WCAG 1.4.11) |
+-| `primary` | #1d4ed8 | Links, primary actions | ≥ 4.5:1 on canvas |
+-| `primary-hover` | #1e40af | Hover/pressed | White text ≥ 4.5:1 |
+-| `primary-subtle` | #eff6ff | Selected nav, info notices | Primary text ≥ 4.5:1 |
++| `surface` | #f8f6f8 | Cards, panels | — |
++| `surface-sunken` | #efecef | Wells, hover backgrounds | — |
++| `ink` | #211a22 | Primary text | ≥ 4.5:1 on all surfaces |
++| `ink-muted` | #564c57 | Secondary text | ≥ 4.5:1 on all surfaces |
++| `line-subtle` | #e4dfe3 | **Decorative** dividers only | n/a |
++| `line-strong` | #80727c | Form control borders | ≥ 3:1 (WCAG 1.4.11) |
++| `primary` | #9d426b | Links, primary actions | ≥ 4.5:1 on canvas |
++| `primary-hover` | #813455 | Hover/pressed | White text ≥ 4.5:1 |
++| `primary-subtle` | #faeff4 | Selected navigation and hover surfaces | Primary text ≥ 4.5:1 |
+ | `on-primary` | #ffffff | Text on primary | ≥ 4.5:1 |
+-| `focus` | #1d4ed8 | Focus ring | ≥ 3:1 |
++| `focus` | #9d426b | Focus ring | ≥ 3:1 |
++| `info` / `info-subtle` | #405678 / #eef2f8 | Informational notices | ≥ 4.5:1 |
+ | `success` / `warning` / `danger` | #15803d / #a16207 / #b91c1c | Status text and icons | ≥ 4.5:1 on canvas and on their `-subtle` backgrounds |
+ 
+ Pairs are enforced by `apps/web/src/styles/tokens.test.ts`, which parses `tokens.css`. Adding a colour pair to the UI means adding it to that test.
+@@ -44,7 +45,7 @@ Pairs are enforced by `apps/web/src/styles/tokens.test.ts`, which parses `tokens
+ 
+ | Element | Size and weight |
+ |---|---|
+-| Page h1 | `text-3xl`, `sm:text-4xl`, bold |
++| Page h1 | `text-page`, fluid 24–32 px, semibold |
+ | Section h2 | `text-xl`, semibold |
+ | Body | `text-base` |
+ | Supporting text | `text-sm`, using `ink-muted` |

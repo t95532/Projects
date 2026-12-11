@@ -30,10 +30,10 @@ export function notify(message: ToastMessage): string {
 
 const toneStyle: Record<ToastTone, { box: string; glyph: string; label: string }> = {
   success: { box: 'border-success', glyph: '✓', label: 'Success' },
-  info: { box: 'border-primary', glyph: 'i', label: 'Information' },
+  info: { box: 'border-info', glyph: 'i', label: 'Information' },
   danger: { box: 'border-danger', glyph: '×', label: 'Error' },
 };
-const glyphColor: Record<ToastTone, string> = { success: 'text-success', info: 'text-primary', danger: 'text-danger' };
+const glyphColor: Record<ToastTone, string> = { success: 'text-success', info: 'text-info', danger: 'text-danger' };
 
 export function ToastRegion() {
   return (

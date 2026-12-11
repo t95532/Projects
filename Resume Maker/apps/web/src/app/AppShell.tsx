@@ -44,6 +44,8 @@ function useRouteFocus(): string {
 
 export function AppShell() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const shellWidth = pathname.startsWith('/resumes/') ? 'max-w-7xl' : 'max-w-5xl';
   const announcement = useRouteFocus();
 
   return (
@@ -59,7 +61,9 @@ export function AppShell() {
         </a>
 
         <header className="border-b border-line-subtle bg-canvas">
-          <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+          <div
+            className={`mx-auto flex w-full ${shellWidth} flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6`}
+          >
             <NavLink
               to="/"
               className="flex min-h-11 items-center gap-2 rounded-control font-bold text-ink no-underline"
@@ -67,15 +71,15 @@ export function AppShell() {
               <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
               <span>{APP_NAME}</span>
             </NavLink>
-            <nav aria-label="Main">
-              <ul className="flex flex-wrap gap-1">
+            <nav aria-label="Main" className="w-full sm:w-auto">
+              <ul className="grid grid-cols-2 gap-1 min-[360px]:grid-cols-4 sm:flex">
                 {NAV.map((item) => (
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
                       end={item.end}
                       className={({ isActive }) =>
-                        `flex min-h-11 items-center rounded-control px-3 text-sm font-medium no-underline ${
+                        `flex min-h-11 items-center justify-center rounded-control px-3 text-sm font-medium no-underline ${
                           isActive
                             ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4'
                             : 'text-ink hover:bg-surface-sunken'
@@ -99,8 +103,10 @@ export function AppShell() {
         </main>
 
         <footer className="border-t border-line-subtle bg-surface">
-          <div className="mx-auto flex w-full max-w-5xl flex-wrap justify-between gap-2 px-4 py-6 text-sm text-ink-muted sm:px-6">
-            <p>Your resumes stay on this device. Nothing is uploaded.</p>
+          <div
+            className={`mx-auto flex w-full ${shellWidth} flex-wrap justify-between gap-2 px-4 py-5 text-sm text-ink-muted sm:px-6`}
+          >
+            <p>Saved in this browser. Back up your work in Privacy.</p>
             <p>{APP_NAME} · early preview</p>
           </div>
         </footer>

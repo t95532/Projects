@@ -3,7 +3,7 @@ import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from 'react-aria-c
 import { Button } from './Button.tsx';
 
 const overlayClass = 'fixed inset-0 z-40 flex items-center justify-center bg-ink/50 p-4';
-const modalClass = 'w-full max-w-lg rounded-card bg-canvas shadow-xl outline-none';
+const modalClass = 'w-full max-w-lg rounded-card border border-line-subtle bg-canvas shadow-xl outline-none';
 
 type DialogProps = {
   title: string;
@@ -22,7 +22,7 @@ export function Dialog({ title, children, isDismissable = true, role = 'dialog' 
   return (
     <ModalOverlay isDismissable={isDismissable} className={overlayClass}>
       <Modal className={modalClass}>
-        <AriaDialog role={role} className="max-h-[85dvh] overflow-auto p-6 outline-none">
+        <AriaDialog role={role} className="max-h-[85dvh] overflow-auto p-4 sm:p-6 outline-none">
           {({ close }) => (
             <>
               <Heading slot="title" className="text-xl font-semibold text-ink">

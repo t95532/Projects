@@ -10,7 +10,7 @@ import type { ValidationResult } from 'react-aria-components';
 export const inputClass =
   'w-full min-h-11 rounded-control border border-line-strong bg-canvas px-3 py-2 text-base text-ink ' +
   'placeholder:text-ink-muted outline-none ' +
-  'data-[focused]:outline-3 data-[focused]:outline-solid data-[focused]:outline-focus data-[focused]:outline-offset-1 ' +
+  'data-[focused]:outline-3 data-[focused]:outline-solid data-[focused]:outline-focus data-[focused]:outline-offset-2 ' +
   'data-[invalid]:border-danger data-[invalid]:border-2 ' +
   'data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-sunken data-[disabled]:text-ink-muted';
 

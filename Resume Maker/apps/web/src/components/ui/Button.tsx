@@ -13,7 +13,8 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary data-[hovered]:bg-primary-hover data-[pressed]:bg-primary-hover',
-  secondary: 'border border-line-strong bg-canvas text-ink data-[hovered]:bg-surface-sunken',
+  secondary:
+    'border border-line-strong bg-canvas text-ink data-[hovered]:border-primary data-[hovered]:bg-primary-subtle data-[pressed]:bg-surface-sunken',
   ghost: 'text-primary data-[hovered]:bg-primary-subtle',
   danger: 'bg-danger text-on-primary data-[hovered]:brightness-90',
 };

@@ -1,0 +1,43 @@
+[WebServer] (node:26464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] (node:22892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 23 tests using 1 worker
+
+(node:25264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop-firefox] › e2e\coverage.spec.ts:25:5 › wide screens (N10) › every page and the editor at 1920 px: no horizontal scrolling, content stays readable (8.5s)
+  ok  2 [desktop-firefox] › e2e\coverage.spec.ts:25:5 › wide screens (N10) › every page and the editor at 2560 px: no horizontal scrolling, content stays readable (6.2s)
+  ok  3 [desktop-firefox] › e2e\coverage.spec.ts:47:1 › closing the tab right after typing loses nothing (N6) (4.0s)
+  ok  4 [desktop-firefox] › e2e\coverage.spec.ts:58:1 › persistent storage is requested once the first resume exists (N6) (4.2s)
+  ok  5 [desktop-firefox] › e2e\shell.spec.ts:11:1 › entry actions reach the library, profile and data controls (3.6s)
+  ok  6 [desktop-firefox] › e2e\shell.spec.ts:30:5 › page / › renders, has a title and one h1 (2.4s)
+  ok  7 [desktop-firefox] › e2e\shell.spec.ts:37:5 › page / › has no WCAG 2.2 A/AA axe violations (incl. colour contrast) (3.0s)
+  ok  8 [desktop-firefox] › e2e\shell.spec.ts:43:5 › page / › reflows without horizontal scrolling (2.4s)
+  ok  9 [desktop-firefox] › e2e\shell.spec.ts:30:5 › page /resumes › renders, has a title and one h1 (2.6s)
+  ok 10 [desktop-firefox] › e2e\shell.spec.ts:37:5 › page /resumes › has no WCAG 2.2 A/AA axe violations (incl. colour contrast) (3.5s)
+  ok 11 [desktop-firefox] › e2e\shell.spec.ts:43:5 › page /resumes › reflows without horizontal scrolling (2.5s)
+  ok 12 [desktop-firefox] › e2e\shell.spec.ts:30:5 › page /privacy › renders, has a title and one h1 (2.5s)
+  ok 13 [desktop-firefox] › e2e\shell.spec.ts:37:5 › page /privacy › has no WCAG 2.2 A/AA axe violations (incl. colour contrast) (3.7s)
+  ok 14 [desktop-firefox] › e2e\shell.spec.ts:43:5 › page /privacy › reflows without horizontal scrolling (2.8s)
+  ok 15 [desktop-firefox] › e2e\shell.spec.ts:30:5 › page /no-such-page › renders, has a title and one h1 (2.6s)
+  ok 16 [desktop-firefox] › e2e\shell.spec.ts:37:5 › page /no-such-page › has no WCAG 2.2 A/AA axe violations (incl. colour contrast) (3.4s)
+  ok 17 [desktop-firefox] › e2e\shell.spec.ts:43:5 › page /no-such-page › reflows without horizontal scrolling (2.6s)
+  ok 18 [desktop-firefox] › e2e\shell.spec.ts:51:1 › WCAG 1.4.10 reflow: no horizontal scrolling at 320 CSS px on any page (3.7s)
+  ok 19 [desktop-firefox] › e2e\shell.spec.ts:60:1 › skip link is first in tab order, becomes visible on focus and moves focus to main (2.7s)
+  ok 20 [desktop-firefox] › e2e\shell.spec.ts:75:1 › keyboard navigation: activating a nav link moves focus to the new h1 (3.3s)
+  ok 21 [desktop-firefox] › e2e\shell.spec.ts:86:1 › pointer navigation announces the new page in the live region (2.8s)
+  ok 22 [desktop-firefox] › e2e\shell.spec.ts:92:1 › keyboard focus shows a visible indicator of at least 2px (WCAG 2.4.7 / 2.4.13) (2.9s)
+  ok 23 [desktop-firefox] › e2e\shell.spec.ts:104:1 › production bundle respects reduced motion preference (2.6s)
+
+  23 passed (1.4m)

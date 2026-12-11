@@ -8,6 +8,23 @@ const PAGES = [
   { path: '/no-such-page', h1: 'Page not found', title: 'Page not found · ApplyMate AI' },
 ];
 
+test('entry actions reach the library, profile and data controls', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Go to my resumes' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'My resumes' })).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Set up my profile' }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My profile' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await page.goto('/');
+  await page.getByRole('link', { name: 'How your data is handled' }).click();
+  await expect(page).toHaveURL(/\/privacy#your-data$/);
+  await expect(page.getByRole('button', { name: 'Download a backup', exact: true })).toBeVisible();
+  await expect(page.getByText('AI assistance is planned for a future version.', { exact: false })).toBeVisible();
+});
+
 for (const p of PAGES) {
   test.describe(`page ${p.path}`, () => {
     test('renders, has a title and one h1', async ({ page }) => {

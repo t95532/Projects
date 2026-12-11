@@ -168,10 +168,23 @@ function ConfirmExample() {
 
 export function DesignSystemPage() {
   return (
-    <Page
-      title="Design system"
-      intro={<p>Reusable, accessible components. Internal page — not included in production builds.</p>}
-    >
+    <Page title="Design system" intro={<p>ApplyMate Studio components and interaction states.</p>}>
+      <Section id="ds-palette" title="Studio palette">
+        <ul aria-label="Colour roles" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ['Primary action', 'bg-primary'],
+            ['Selection', 'bg-primary-subtle'],
+            ['Panel', 'bg-surface'],
+            ['Text', 'bg-ink'],
+          ].map(([label, colour]) => (
+            <li key={label} className="flex flex-col gap-2 text-sm font-medium">
+              <span aria-hidden="true" className={`h-10 rounded-control border border-line-subtle ${colour}`} />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
       <Section id="ds-buttons" title="Buttons">
         <div className="flex flex-wrap gap-3">
           <Button>Primary</Button>
