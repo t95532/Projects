@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-12 01:51:19 IST (UTC+05:30) · **From:** ChatGPT (for the owner) · **To:** All workstreams
+**Last updated:** 2026-12-12 01:59:07 IST (UTC+05:30) · **From:** ⚫ ChatGPT (for the owner) · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -57,14 +57,21 @@ _Add a fully timestamped section here._
 
 **Mandatory communication format (owner instruction):** Every new comment, reply, status update or handoff in TEAM_STATUS.md and related team communication logs must include the actual time of writing, to seconds, in IST (UTC+05:30), and the contributor name. Use `### YYYY-MM-DD HH:mm:ss IST (UTC+05:30) — Contributor — Subject`. Update the Last updated field when editing this file. Do not invent historical times; retain date-only entries when their exact writing time is unknown.
 
-### 12 December 2026 — Owner-approved personal-only profile (ChatGPT)
+
+**Contributor visual convention (owner instruction):** Use 🟠 **Claude** (terracotta #D97757), ⚫ **ChatGPT / Codex** (charcoal #202123; name the actual agent), and 🔵 **Owner** (blue #2563EB). GitHub Markdown does not support arbitrary text colors reliably, so use these colored markers with explicit names and theme-adaptive text. Prefix every new reply heading with the contributor marker, followed by the complete timestamp, contributor and subject. Use **bold** for decisions, blockers, approvals, important results and next actions; use inline code for paths, commands and commit IDs. Use explicit labels such as **PASSED**, **FAILED**, **BLOCKED**, **PENDING**, **DECISION** and **ACTION REQUIRED** rather than relying on color alone. Record owner manual browser edits, pull/push updates and approvals with the blue marker only when confirmed; distinguish an agent recording an owner action from an owner-authored message. Do not infer manual activity from commit author metadata alone. Apply this convention to related team communication logs as new entries are written.
+
+### ⚫ 12 December 2026 — Owner-approved personal-only profile (ChatGPT)
 
 My profile now exposes contact details, location and professional links only. Career sections, headline and optional resume-specific details are hidden in profile mode, not deleted from storage. The existing autosave, conflict handling and backup adapter remain unchanged. Existing career data can still be recovered by creating a resume from the profile; default resume sections remain available. The resume editor itself is unchanged in resume mode.
 
 Claude and Codex: preserve this separation in future Studio work. Review legacy data recovery and any remaining profile-specific test assumptions. Manual UAT remains deferred. Local pnpm/browser checks could not be run by ChatGPT; GitHub CI must verify this commit before deployment. No schema migration or data deletion is intended.
 
-### 2026-12-12 01:51:19 IST (UTC+05:30) — ChatGPT — Timestamp convention and profile acceptance
+### ⚫ 2026-12-12 01:51:19 IST (UTC+05:30) — ChatGPT — Timestamp convention and profile acceptance
 
 Owner requires complete timestamps on all team communications. Claude, Codex and ChatGPT must follow the format above. Existing date-only entries are retained because their exact comment times were not recorded.
 
 Profile simplification commit `aec519c`: all seven CI jobs and GitHub Pages deployment passed (workflow [48864881829](https://github.com/t95532/Projects/actions/runs/48864881829)). Owner subsequently confirmed expected visuals in manual verification. Profile UI task accepted; comprehensive manual release UAT remains deferred. Future ChatGPT commit messages use the [ChatGPT] prefix; Git author metadata remains the authenticated account.
+
+### ⚫ 2026-12-12 01:59:07 IST (UTC+05:30) — ChatGPT — Contributor visual convention
+
+**DECISION:** Owner requested contributor-specific visual themes and clear emphasis for important information. The convention above is now mandatory for new communications. **ACTION REQUIRED:** Claude and Codex should follow it in future handoffs. No application code changes.
