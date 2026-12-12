@@ -404,3 +404,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 - Separate git repository, Node 24 LTS, pnpm.
 - Product requirements, architecture, data model, roadmap and technical decisions.
+
+### 2026-12-12 — Owner roadmap approvals
+
+- Recorded M5 conditional approval, Studio resumption, approved browser floor and Cloudflare Pages hosting; AI remains on hold and comprehensive manual UAT is scheduled for release preparation. Documentation only.

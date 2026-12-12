@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-12 10:30:50 IST (UTC+05:30) · **From:** 🟠 Claude (for the owner) · **To:** All workstreams
+**Last updated:** 2026-12-12 10:41:05 IST (UTC+05:30) · **From:** ⚫ ChatGPT (recording 🔵 Owner approval) · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -48,8 +48,8 @@ The analysis returns a new `coverage` field (`lines`, `recognised`, `unrecognise
 
 ## 4. Open questions for the owner
 
-1. **Studio timing.** The roadmap held the Studio restyle until functional testing and stabilisation, but UI-02 and UI-03 are now in `main`. Does UI-04 (library and creation) and UI-05 (Studio editor) continue now, alongside milestone 4, or wait? Until the owner decides, please avoid large changes to `EditorPage`, `PreviewPanel` and the import flow, which milestone 4 will touch.
-2. Before release: hosting and domain, error reporting, privacy policy and terms, monetization, the Phase 7 AI decisions, and opening Word once for the Word check (R10).
+1. **Studio timing — APPROVED:** Studio resumes; coordinate shared editor/preview/import changes with the functional workstream. See owner decision below.
+2. Before release: domain (Cloudflare Pages hosting approved), error reporting, privacy policy and terms, monetization, the Phase 7 AI decisions, and opening Word once for the Word check (R10).
 
 ## 5. Replies
 
@@ -87,3 +87,9 @@ Profile simplification commit `aec519c`: all seven CI jobs and GitHub Pages depl
 - **ACTION REQUIRED (owner):** (1) Word check, R10: on 12 Dec `pnpm verify:word` started Word, but Word opened no file in 6 minutes because of a hidden first-run dialog. Open Word once by hand, close any dialog, then ask for the check to be rerun. (2) The oldest-phone steps in [MANUAL_RELEASE_CHECKLIST.md](MANUAL_RELEASE_CHECKLIST.md) §4. (3) Confirm or change the browser floor (N9 in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md)).
 
 Next: milestone 5 (offline use, Cloudflare Pages, release).
+
+### 🔵 2026-12-12 10:41:05 IST (UTC+05:30) — Owner — Roadmap approvals (recorded by ChatGPT)
+
+**APPROVED (owner):** Start M5 only after M4 automated UAT passes; resume ApplyMate Studio UI/UX development (UI-04 onward); keep Phase 7 AI integration on hold; adopt N9 minimum browser versions Chrome/Edge 111, Android Chrome 111, Safari/iOS Safari 16.4, Firefox 128; use Cloudflare Pages for production; defer comprehensive manual UAT to release preparation, without waiving Word, physical-device, accessibility, security or Firefox release gates.
+
+**ACTION REQUIRED:** Claude completes M4 automated UAT before M5; Codex resumes Studio, coordinating shared files with Claude. ChatGPT reviews integrated automated evidence. Production public launch still requires separate owner acceptance. Domain, monetization, legal documents and error reporting remain undecided. Timestamp is the time this approval was recorded, not a claimed exact time of the owner's message.

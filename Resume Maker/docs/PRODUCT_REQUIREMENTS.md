@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Approved baseline (Phase 1.5) |
-| Last updated | 2026-11-21 |
+| Last updated | 2026-12-12 |
 | Related | [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) · [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) · [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) |
 
 ## 1. Product summary
@@ -166,7 +166,7 @@ Priority: **P0** = required for v1 launch · **P1** = v1 if time allows, otherwi
 | N6 | Durability | No data loss on tab close or reload; persistent storage requested | E2E |
 | N7 | Privacy | No network requests containing resume data without consent; no resume data in logs or error reports | Network-assertion tests, code review |
 | N8 | Security | Strict CSP; safe upload handling; no `eval` | Security review, tests |
-| N9 | Browser support | **Proposed (Phase 9 M4, 2026-12-12; owner to confirm):** Chrome and Edge 111 or later, Safari and iOS Safari 16.4 or later, Firefox 128 or later, Android Chrome 111 or later (released between March 2023 and July 2024). The CSS framework (Tailwind v4) already needs these versions, and the JavaScript is built for the same floor. Replaces "last 2 versions", which real phones often lag behind. | Playwright projects; `e2e/oldest-browser.spec.ts` (a full journey with every newer built-in removed); a real old phone (MANUAL_RELEASE_CHECKLIST.md §4) |
+| N9 | Browser support | **Approved by owner (Phase 9 M4, 2026-12-12):** Chrome and Edge 111 or later, Safari and iOS Safari 16.4 or later, Firefox 128 or later, Android Chrome 111 or later (released between March 2023 and July 2024). The CSS framework (Tailwind v4) already needs these versions, and the JavaScript is built for the same floor. Replaces "last 2 versions", which real phones often lag behind. | Playwright projects; `e2e/oldest-browser.spec.ts` (a full journey with every newer built-in removed); a real old phone (MANUAL_RELEASE_CHECKLIST.md §4) |
 | N10 | Responsive | 360 px – 2560 px widths | Playwright viewports |
 | N11 | Offline | Core features work offline after first load (PWA) | E2E offline mode |
 | N12 | Cost | $0 mandatory running cost for core features | Architecture review |
