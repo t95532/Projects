@@ -59,7 +59,9 @@ for (const template of Object.values(TEMPLATES)) {
       const layout = buildLayout(fixture, template.id);
       const base = `${template.id}__${fixtureName}`;
 
-      // Warm render (font parsing), then a timed render — the timed one is what users feel on re-render.
+      // Warm render (font parsing), then a timed render — the timed one is what users feel on re-render. The times
+      // go into report.json only: speed budgets are checked in performance.test.ts, where they are measured reliably
+      // (a single timed run here failed on a busy machine, Phase 9 M4).
       await renderPdf(layout, engine);
       let started = performance.now();
       const pdf = await renderPdf(layout, engine);
@@ -174,8 +176,6 @@ for (const template of Object.values(TEMPLATES)) {
         expect(p.title).toBe(`${fixture.basics.fullName} – Resume`);
       });
 
-      it('PDF: renders in under 2 s', () => expect(pdfMs).toBeLessThan(2000));
-
       // ── DOCX ───────────────────────────────────────────────────────
       it('DOCX: is a valid package with the required parts', () => {
         for (const part of ['[Content_Types].xml', 'word/document.xml', 'word/styles.xml', 'word/numbering.xml'])
@@ -208,8 +208,6 @@ for (const template of Object.values(TEMPLATES)) {
         const tables = (d.documentXml.match(/<w:tbl>/g) ?? []).length;
         expect(tables).toBe(template.columns === 1 ? 0 : 1);
       });
-
-      it('DOCX: renders in under 1 s', () => expect(docxMs).toBeLessThan(1000));
 
       // ── Both ───────────────────────────────────────────────────────
       it('hidden sections are not rendered in either format', () => {

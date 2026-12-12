@@ -1,6 +1,7 @@
 /**
  * Live preview of the actual PDF, plus downloads (PDF and Word).
- * - Regenerated 600 ms after the last change, in the render worker; out-of-date results are ignored.
+ * - Regenerated 300 ms after the last change, in the render worker; out-of-date results are ignored.
+ * - Creating and drawing each have a time limit (renderClient, PdfPages); an error offers "Try again".
  * - "Pages" shows the PDF pages; "Outline" shows the same content as accessible text.
  * - Downloads are blocked while content checks report problems (errors, not suggestions).
  */
@@ -59,6 +60,8 @@ export function PreviewPanel({
   const [drawn, setDrawn] = useState<{ bytes: Uint8Array; pages: number } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [downloading, setDownloading] = useState<'pdf' | 'docx' | null>(null);
+  /** Bumped by "Try again" after an error (for example a preview stopped by its time limit). */
+  const [attempt, setAttempt] = useState(0);
   const latest = useRef(0);
 
   // Regenerate after a pause in editing; only the newest result is shown.
@@ -78,7 +81,13 @@ export function PreviewPanel({
       );
     }, PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [doc, renderer]);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- attempt is the Try again trigger: bumping it reruns this
+  }, [doc, renderer, attempt]);
+
+  const retry = () => {
+    setResult(null);
+    setAttempt((n) => n + 1);
+  };
 
   const onPageCount = useCallback((pages: number, bytes: Uint8Array) => setDrawn({ bytes, pages }), []);
   const onDrawError = useCallback((message: string) => setResult((r) => (r ? { for: r.for, error: message } : r)), []);
@@ -190,11 +199,16 @@ export function PreviewPanel({
       </div>
 
       {!updating && result.error ? (
-        <p role="alert" className="rounded-control bg-danger-subtle p-3 text-sm text-danger">
-          <span aria-hidden="true">× </span>
-          <span className="sr-only">Error: </span>
-          The preview could not be created. {result.error}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-control bg-danger-subtle p-3">
+          <p role="alert" className="min-w-0 flex-1 text-sm text-danger">
+            <span aria-hidden="true">× </span>
+            <span className="sr-only">Error: </span>
+            The preview could not be created. {result.error}
+          </p>
+          <Button variant="secondary" onPress={retry}>
+            Try again
+          </Button>
+        </div>
       ) : null}
 
       {view === 'pages' ? (

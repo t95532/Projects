@@ -9,16 +9,25 @@
 // Android phone failed with "a.toHex is not a function", 2026-12-04). The modern build assumes the newest browsers.
 import type * as PdfJsModule from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { useEffect, useRef, useState } from 'react';
+import { withTimeLimit } from '../../lib/timeLimit.ts';
 
 type PdfJs = typeof PdfJsModule;
 let pdfjsPromise: Promise<PdfJs> | undefined;
 /** Draws are serialised across the app (one pdf.js document in use at a time). */
 let drawQueue: Promise<void> = Promise.resolve();
 
+/**
+ * Longest one draw may take (Phase 9 M4). Two pages take under a second on a low-end laptop; without a limit, one
+ * draw that never finished kept every later preview at "Updating…" with no error (seen on a loaded run, 2026-12-04).
+ * A draw that runs out of time is stopped and the queue moves on.
+ */
+export const DRAW_TIME_LIMIT_MS = 15_000;
+const DRAW_TIMEOUT_MESSAGE = `Drawing the pages took longer than ${DRAW_TIME_LIMIT_MS / 1000} seconds, so it was stopped. Your resume is not affected; choose Try again.`;
+
 function loadPdfJs(): Promise<PdfJs> {
   pdfjsPromise ??= Promise.all([
     import('pdfjs-dist/legacy/build/pdf.mjs'),
-    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+    import('../../lib/pdfjsWorker.ts?worker&url'), // pdf.js's worker with the polyfills (N9)
   ]).then(([pdfjs, worker]) => {
     pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
     return pdfjs;
@@ -36,12 +45,14 @@ export function PdfThumbnail({ bytes, widthPx }: { bytes: Uint8Array; widthPx: n
     const el = host.current;
     if (!el) return;
     let cancelled = false;
+    let task: ReturnType<PdfJs['getDocument']> | undefined;
     const draw = async () => {
       if (cancelled) return;
       const pdfjs = await loadPdfJs();
-      const task = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, verbosity: 0 });
+      const doc = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, verbosity: 0 });
+      task = doc;
       try {
-        const page = await (await task.promise).getPage(1);
+        const page = await (await doc.promise).getPage(1);
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         const base = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({ scale: (widthPx / base.width) * ratio });
@@ -57,12 +68,18 @@ export function PdfThumbnail({ bytes, widthPx }: { bytes: Uint8Array; widthPx: n
         await page.render({ canvas, canvasContext: ctx, viewport }).promise;
         if (!cancelled) el.replaceChildren(canvas);
       } finally {
-        await task.destroy();
+        await doc.destroy();
       }
     };
-    drawQueue = drawQueue.then(draw).catch(() => {
-      /* a missing thumbnail is not an error the user needs to act on */
-    });
+    const stop = () => {
+      cancelled = true;
+      void task?.destroy();
+    };
+    drawQueue = drawQueue
+      .then(() => withTimeLimit(draw(), DRAW_TIME_LIMIT_MS, DRAW_TIMEOUT_MESSAGE, stop))
+      .catch(() => {
+        /* a missing thumbnail is not an error the user needs to act on */
+      });
     return () => {
       cancelled = true;
     };
@@ -99,18 +116,21 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
     const el = host.current;
     if (!el || width === 0) return;
     let cancelled = false;
+    let timedOut = false;
+    let task: ReturnType<PdfJs['getDocument']> | undefined;
 
     const draw = async () => {
       if (cancelled) return;
       const pdfjs = await loadPdfJs();
-      const task = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, verbosity: 0 });
+      const doc = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, verbosity: 0 });
+      task = doc;
       try {
-        const pdf = await task.promise;
+        const pdf = await doc.promise;
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         const cssWidth = Math.round(width * zoom);
         const pages: HTMLElement[] = [];
         for (let n = 1; n <= pdf.numPages; n++) {
-          if (cancelled) return;
+          if (cancelled || timedOut) return;
           const page = await pdf.getPage(n);
           const base = page.getViewport({ scale: 1 });
           const viewport = page.getViewport({ scale: (cssWidth / base.width) * ratio });
@@ -128,20 +148,26 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
           await page.render({ canvas, canvasContext: ctx, viewport }).promise;
           pages.push(canvas);
         }
-        if (cancelled) return;
+        if (cancelled || timedOut) return;
         el.replaceChildren(...pages);
         onPageCount(pdf.numPages, bytes);
       } finally {
         // Destroy only after this document's own operations have finished: destroying a document in the
         // middle of a render can leave pdf.js unable to finish the next one.
-        await task.destroy();
+        await doc.destroy();
       }
     };
 
-    // One draw at a time, in order; a superseded draw stops at its next step.
-    drawQueue = drawQueue.then(draw).catch((e: unknown) => {
-      if (!cancelled) onError(e instanceof Error ? e.message : 'The preview could not be drawn.');
-    });
+    // One draw at a time, in order; a superseded draw stops at its next step, and a stuck one is given up on.
+    const giveUp = () => {
+      timedOut = true;
+      void task?.destroy();
+    };
+    drawQueue = drawQueue
+      .then(() => withTimeLimit(draw(), DRAW_TIME_LIMIT_MS, DRAW_TIMEOUT_MESSAGE, giveUp))
+      .catch((e: unknown) => {
+        if (!cancelled) onError(e instanceof Error ? e.message : 'The preview could not be drawn.');
+      });
 
     return () => {
       cancelled = true;

@@ -15,6 +15,21 @@ export type RenderRequest = {
 export type RenderReply =
   { id: number; ok: true; bytes: Uint8Array } | { id: number; ok: false; message: string; cancelled?: true };
 
+/**
+ * Sent by the worker when it starts a request (Phase 9 M4): the app's time limit counts from here, so time spent
+ * waiting behind other requests is not counted.
+ */
+export type RenderStarted = { id: number; started: true };
+
+export function isRenderStarted(v: unknown): v is RenderStarted {
+  return (
+    typeof v === 'object' &&
+    v !== null &&
+    typeof Reflect.get(v, 'id') === 'number' &&
+    Reflect.get(v, 'started') === true
+  );
+}
+
 export function isRenderRequest(v: unknown): v is RenderRequest {
   if (typeof v !== 'object' || v === null) return false;
   const format: unknown = Reflect.get(v, 'format');

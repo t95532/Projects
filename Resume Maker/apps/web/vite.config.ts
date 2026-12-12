@@ -41,7 +41,9 @@ export default defineConfig({
   // The production build is served with the production security headers, so every browser test runs under them.
   preview: { port: 4173, strictPort: true, host: 'localhost', headers: { ...SECURITY_HEADERS } },
   build: {
-    target: 'es2023',
+    // The oldest browsers ApplyMate supports (N9, Phase 9 M4). Tailwind v4's CSS already needs these versions, so the
+    // JavaScript is built for the same floor. e2e/oldest-browser.spec.ts removes every newer built-in and runs a journey.
+    target: ['chrome111', 'edge111', 'firefox128', 'safari16.4'],
     sourcemap: true,
   },
 });

@@ -13,7 +13,7 @@ import carlitoBold from '@applymate/render-pdf/fonts/Carlito-Bold.ttf?url';
 import carlitoBoldItalic from '@applymate/render-pdf/fonts/Carlito-BoldItalic.ttf?url';
 import carlitoItalic from '@applymate/render-pdf/fonts/Carlito-Italic.ttf?url';
 import carlitoRegular from '@applymate/render-pdf/fonts/Carlito-Regular.ttf?url';
-import type { RenderReply, RenderRequest } from './renderProtocol.ts';
+import type { RenderReply, RenderRequest, RenderStarted } from './renderProtocol.ts';
 import { enqueue, isRenderRequest } from './renderProtocol.ts';
 
 /** Bundled, same-origin font files (SIL OFL 1.1, THIRD_PARTY_NOTICES.md). */
@@ -37,7 +37,7 @@ const pdf = new BrowserPdfRenderer(async (file) => {
 });
 
 // A dedicated worker replies to the page that created it; Worker postMessage has no targetOrigin.
-function reply(message: RenderReply, transfer: Transferable[] = []) {
+function reply(message: RenderReply | RenderStarted, transfer: Transferable[] = []) {
   globalThis.postMessage(message, { transfer });
 }
 
@@ -58,7 +58,10 @@ async function drain() {
   if (running) return;
   running = true;
   try {
-    for (let req = queue.shift(); req; req = queue.shift()) await handle(req);
+    for (let req = queue.shift(); req; req = queue.shift()) {
+      reply({ id: req.id, started: true });
+      await handle(req);
+    }
   } finally {
     running = false;
   }

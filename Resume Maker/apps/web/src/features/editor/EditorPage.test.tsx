@@ -19,7 +19,9 @@ let tab: LocalStore;
 let doc: ResumeDocument;
 
 const opener = () => openLocalStore({ name: dbName, channelName: channel, deps: { indexedDB: factory, IDBKeyRange } });
-const SAVE_WAIT = { timeout: 4000 };
+// Budget for a save to finish on a slow, busy machine (Phase 9 M4: 4 s failed once on battery while other test
+// files ran). It is a time limit for slow machines, not a speed check: speed is measured in performance tests.
+const SAVE_WAIT = { timeout: 15_000 };
 
 async function otherTab() {
   const r = await opener();
@@ -121,7 +123,10 @@ describe('autosave', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
-    await waitFor(() => expect(status()).toMatch(/^Saved/), { timeout: 500 });
+    // The save starts at once, not after the 800 ms autosave pause: no timer can have run inside act().
+    // (Was "saved within 500 ms", which failed on a busy machine although the save started at once.)
+    expect(status()).toMatch(/^Saving/);
+    await waitSaved();
     expect((await stored()).basics.fullName).toBe('Ravi');
   });
 

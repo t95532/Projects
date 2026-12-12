@@ -58,7 +58,7 @@ async function chooseBackup(page: Page, buffer: Buffer, name = 'backup.json') {
 test('download a backup, then restore it as copies in a fresh browser', async ({ page, browser }) => {
   await createResume(page, 'Data Analyst');
   await page.getByRole('textbox', { name: /Full name/ }).fill('Asha Rao');
-  await expect(page.getByTestId('save-status')).toHaveText(/^Saved/, { timeout: 5000 });
+  await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
   // Each step checks the real data, so a failure shows where a value went missing (GitHub WebKit tablet,
   // 2026-12-04: the restored resume opened without the name once, and passed on the next run).
   // 1. Stored in this browser. Checked once, not retried: "Saved" on screen must mean it is stored.

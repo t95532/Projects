@@ -57,6 +57,36 @@ test.describe('wide screens: preview beside the editor', () => {
     await expect(preview.getByRole('heading', { level: 4, name: 'PROFESSIONAL SUMMARY' })).toBeVisible();
   });
 
+  test('a draw that never finishes is stopped with a clear error, and "Try again" draws the preview (Phase 9 M4)', async ({
+    page,
+    browserName,
+  }) => {
+    // The time limit is the app's own code, the same in every engine; one engine is enough for a 15 s wait.
+    test.skip(browserName !== 'chromium', 'Engine-independent; runs in the Chromium projects only (15 s wait)');
+    // pdf.js's worker is replaced by one that never answers, so the first draw hangs forever.
+    const stuck = /\/assets\/pdfjsWorker[^/]*\.js$/;
+    // (The tiny module that only holds the worker's address shares the name; it is left alone.)
+    await page.route(stuck, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      await route.fulfill(body.length < 10_000 ? { response, body } : { response, body: 'self.onmessage = () => {};' });
+    });
+    await newResume(page);
+    await fillBasics(page);
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await expect(preview.getByRole('alert')).toContainText('took longer than 15 seconds, so it was stopped', {
+      timeout: 30_000,
+    });
+    await expect(status(page)).toHaveText('Preview unavailable');
+
+    // With a working pdf.js again, "Try again" draws the pages: the stuck draw no longer holds the queue.
+    await page.unroute(stuck);
+    await preview.getByRole('button', { name: 'Try again' }).click();
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    await expect(pages(page)).toHaveCount(1);
+    await expect(preview.getByRole('alert')).toHaveCount(0);
+  });
+
   test('downloads real PDF and Word files', async ({ page }) => {
     await newResume(page);
     await fillBasics(page);
@@ -107,7 +137,7 @@ test.describe('wide screens: preview beside the editor', () => {
     await preview.getByText('Outline (text)').click();
     await expect(preview.getByText('Side column')).toBeVisible();
 
-    await expect(page.getByTestId('save-status')).toHaveText(/^Saved/, { timeout: 5000 });
+    await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
     await page.reload();
     await expect(
       page.getByRole('region', { name: 'Design' }).getByText('Professional Two-Column', { exact: true }),
@@ -197,10 +227,12 @@ test.describe('small screens: preview in a dialog', () => {
     const removeToHex = 'delete Uint8Array.prototype.toHex; delete Uint8Array.fromHex;\n';
     await page.addInitScript(removeToHex);
     let workerPatched = false;
-    await page.route(/pdf\.worker[^/]*\.mjs/, async (route) => {
+    await page.route(/\/assets\/pdfjsWorker[^/]*\.js$/, async (route) => {
       const response = await route.fetch();
+      const body = await response.text();
+      if (body.length < 10_000) return route.fulfill({ response, body }); // the module holding the worker's address
       workerPatched = true;
-      await route.fulfill({ response, body: removeToHex + (await response.text()) });
+      await route.fulfill({ response, body: removeToHex + body });
     });
     await newResume(page);
     await fillBasics(page);

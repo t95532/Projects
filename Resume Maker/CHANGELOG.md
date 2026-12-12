@@ -8,6 +8,22 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 9, milestone 4 — reliability (2026-12-12)
+
+**Fixed**
+
+- **On iPhones before iOS 17.4 and Chrome before 119, the preview, "Check now" and PDF import failed.** The PDF library calls a built-in those browsers lack (`Promise.withResolvers`). ApplyMate now adds it where it is missing, in the page and in the PDF library's worker. Found by the new oldest-browser test below.
+- **One preview that never finished kept every later preview at "Updating…" with no error.** Drawing the pages now stops after 15 seconds and creating a PDF or Word file after 20 seconds, with a plain message that your resume is not affected. A new "Try again" button under the error redraws the preview. Anything waiting behind a stopped file is still created.
+
+**Added**
+
+- **Supported browsers (proposed, for the owner to confirm):** Chrome and Edge 111 or later, Safari and iOS 16.4 or later, Firefox 128 or later. The app is now built for exactly these versions, and a browser test removes every newer built-in from Chrome and runs a whole journey (create, edit, preview, both downloads, ATS check, job match, import).
+- Steps in the manual release checklist for checking the oldest supported iPhone and Android phone.
+
+**Changed**
+
+- Tests no longer fail when the computer is busy: speed is checked by processor time in one place, and the other tests allow enough time to catch a hang without measuring speed.
+
 ### Phase 9, milestone 3 — job match (2026-12-12)
 
 **Added**

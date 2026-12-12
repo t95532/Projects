@@ -14,7 +14,7 @@ export function loadPdfJs() {
 function load() {
   pdfjs ??= Promise.all([
     import('pdfjs-dist/legacy/build/pdf.mjs'),
-    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+    import('../../lib/pdfjsWorker.ts?worker&url'), // pdf.js's worker with the polyfills (N9)
   ]).then(([m, w]) => {
     m.GlobalWorkerOptions.workerSrc = w.default;
     return m;

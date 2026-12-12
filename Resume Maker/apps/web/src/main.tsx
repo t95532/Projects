@@ -3,12 +3,16 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { routes } from './app/routes.tsx';
 import { installTrustedTypesPolicy } from './app/trustedTypes.ts';
+import { installPolyfills } from './lib/polyfills.ts';
 import './styles/index.css';
 
 /** The path the app is served under (Vite `base`): '/' normally, '/Projects' on the GitHub Pages test site. */
 const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
-// First: approves the app's own worker files under the Trusted Types rule of the security policy.
+// First: built-ins the oldest supported browsers lack (N9), before pdf.js or anything else that calls them loads.
+// (Importing the module installs them too; the call makes the order plain.)
+installPolyfills();
+// Then: approves the app's own worker files under the Trusted Types rule of the security policy.
 installTrustedTypesPolicy();
 
 const container = document.getElementById('root');

@@ -2,6 +2,10 @@
  * Performance targets N3 (export) and N4 (import), PRODUCT_REQUIREMENTS.md §5, measured on real files.
  * Median of several runs after a warm-up, on whatever machine runs the suite (the dev machine is an i3-1215U
  * with 8 GB RAM, the low end of "mid-range laptop").
+ *
+ * Measured as processor time used by this test's own process (Vitest runs each test file in its own process), not
+ * wall-clock time (Phase 9 M4): other test files run at the same time and compete for the processor, which made
+ * wall-clock limits fail on a busy machine although the code was as fast as before. Wall-clock time is still logged.
  */
 import { importResumeFromLines, linesFromPdfItems } from '@applymate/ats-engine';
 import { buildLayout } from '@applymate/layout-engine';
@@ -15,16 +19,25 @@ import { inspectPdf } from './inspect.ts';
 
 const engine = createNodePdfEngine();
 
+/** Processor time (user + system) this process used while `f` ran, in ms. */
+async function cpuMs(f: () => Promise<unknown>): Promise<{ cpu: number; wall: number }> {
+  const wall = performance.now();
+  const before = process.cpuUsage();
+  await f();
+  const used = process.cpuUsage(before);
+  return { cpu: (used.user + used.system) / 1000, wall: performance.now() - wall };
+}
+
+const mid = (xs: number[]) => xs.toSorted((a, b) => a - b)[Math.floor(xs.length / 2)] ?? Number.NaN;
+
+/** Median processor time of several runs after a warm-up; the median wall-clock time is logged alongside. */
 async function median(runs: number, f: () => Promise<unknown>): Promise<number> {
   await f(); // warm-up: fonts, code paths
-  const times: number[] = [];
-  for (let i = 0; i < runs; i++) {
-    const t = performance.now();
-    await f();
-    times.push(performance.now() - t);
-  }
-  times.sort((a, b) => a - b);
-  return times[Math.floor(times.length / 2)] ?? Number.NaN;
+  const runsMs: { cpu: number; wall: number }[] = [];
+  for (let i = 0; i < runs; i++) runsMs.push(await cpuMs(f));
+  const cpu = mid(runsMs.map((r) => r.cpu));
+  console.log(`  processor ${cpu.toFixed(0)} ms, wall clock ${mid(runsMs.map((r) => r.wall)).toFixed(0)} ms`);
+  return cpu;
 }
 
 /** The long fixture with its work history doubled: five or more pages. */

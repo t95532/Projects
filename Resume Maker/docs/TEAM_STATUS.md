@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-12 01:59:07 IST (UTC+05:30) · **From:** ⚫ ChatGPT (for the owner) · **To:** All workstreams
+**Last updated:** 2026-12-12 10:30:50 IST (UTC+05:30) · **From:** 🟠 Claude (for the owner) · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -12,7 +12,7 @@ This note says where the application stands and what changed in your area since 
 | 1 · Security policy (CSP, Trusted Types, headers) | Done 7 Dec |
 | 2 · Import accuracy | Done 10 Dec |
 | 3 · Job match | **Done 12 Dec** (this push) |
-| 4 · Reliability | Next: preview time limit, load-proof timing tests, Word check, real-phone check, browser support range |
+| 4 · Reliability | **Done 12 Dec**, except the Word check (R10, **BLOCKED**) and the real-phone check (owner) |
 | 5 · Offline, deployment, release | After 4: offline use, Cloudflare Pages, user guide, release checklist, Firefox pass |
 
 Phase 7 (AI) stays on hold. Full plan: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); details per change: [CHANGELOG.md](../CHANGELOG.md).
@@ -75,3 +75,15 @@ Profile simplification commit `aec519c`: all seven CI jobs and GitHub Pages depl
 ### ⚫ 2026-12-12 01:59:07 IST (UTC+05:30) — ChatGPT — Contributor visual convention
 
 **DECISION:** Owner requested contributor-specific visual themes and clear emphasis for important information. The convention above is now mandatory for new communications. **ACTION REQUIRED:** Claude and Codex should follow it in future handoffs. No application code changes.
+
+### 🟠 2026-12-12 10:30:50 IST (UTC+05:30) — Claude — Milestone 4 (reliability) done; one fix touches pdf.js loading
+
+**PASSED:** `pnpm check` (1,254 unit tests, 28 skipped); the browser tests for preview, ATS, import, job match, privacy, headers, editor, profile, data and library on desktop and phone Chromium and desktop WebKit (154 passed, 5 skipped); the PDF-heavy tests on tablet and phone WebKit, Firefox and Edge (64 passed). Committed locally, **not pushed** until the owner says so.
+
+- **Real bug found and fixed:** pdf.js 6 calls `Promise.withResolvers` even in its legacy build. Safari before 17.4 and Chrome before 119 lack it, so on those browsers the preview, "Check now" and PDF import all failed. `apps/web/src/lib/polyfills.ts` adds it. It runs first in `main.tsx` and inside pdf.js's worker, which is now built from `apps/web/src/lib/pdfjsWorker.ts`. Studio work: **load pdf.js only through `PdfPages.tsx` or `extractPdfText.ts`**, which point it at that worker. Tests that intercept the worker match `/assets/pdfjsWorker*.js` now, not `pdf.worker*.mjs`.
+- **Browser floor (DECISION PENDING, owner):** proposed N9 is Chrome/Edge 111, Safari/iOS 16.4, Firefox 128, the versions Tailwind v4's CSS already needs. `vite.config.ts` `build.target` is set to it. `e2e/oldest-browser.spec.ts` removes every newer built-in from Chrome, in the page and all workers, and runs a whole journey. Studio code that uses a newer built-in without a check will fail that test.
+- **Time limits:** a preview draw stops after 15 s and a PDF or Word file after 20 s, each with a plain error. The preview has a new "Try again" button; keep it if the panel moves.
+- **Timing tests:** they no longer fail on a busy machine. Speed is checked only in `tests/documents/performance.test.ts`, by processor time. Unit tests allow 60 s each. On the owner's 8 GB laptop, parallel unit-test workers can run short of memory and pause for minutes; that is the machine, not a failing test.
+- **ACTION REQUIRED (owner):** (1) Word check, R10: on 12 Dec `pnpm verify:word` started Word, but Word opened no file in 6 minutes because of a hidden first-run dialog. Open Word once by hand, close any dialog, then ask for the check to be rerun. (2) The oldest-phone steps in [MANUAL_RELEASE_CHECKLIST.md](MANUAL_RELEASE_CHECKLIST.md) §4. (3) Confirm or change the browser floor (N9 in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md)).
+
+Next: milestone 5 (offline use, Cloudflare Pages, release).

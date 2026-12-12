@@ -14,7 +14,7 @@ const saveStatus = (page: Page) => page.getByTestId('save-status');
 const fullNameField = (p: Page) => p.getByRole('textbox', { name: /Full name/ });
 const headlineField = (p: Page) => p.getByRole('textbox', { name: /^Headline/ });
 const conflictIn = (p: Page) => p.getByRole('alert').filter({ hasText: 'This resume was changed in another tab' });
-const expectSaved = (page: Page) => expect(saveStatus(page)).toHaveText(/^Saved/, { timeout: 5000 });
+const expectSaved = (page: Page) => expect(saveStatus(page)).toHaveText(/^Saved/);
 const section = (page: Page, name: string) => page.getByRole('region', { name });
 const sectionHeadings = (page: Page) =>
   // Resume sections only: their h2 holds the collapse button (fixed panels such as Design do not).
