@@ -8,6 +8,10 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Phase 9, milestone 5 — brand and domain gate (2026-12-13)
+
+- Added owner-approved Brand Identity and Domain Finalization as a mandatory pre-deployment task. Final name and domain remain pending; no rebrand or purchase authorized. Development and test deployments may continue.
+
 ### Phase 9, milestone 4 — reliability (2026-12-12)
 
 **Fixed**

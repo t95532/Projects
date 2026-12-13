@@ -84,3 +84,12 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 | 5 Firefox | | | | |
 | 6 Printing | | | | |
 | 7 Security policy | | | | |
+
+
+## Brand Identity and Domain Finalization (M5 pre-deployment gate)
+
+- [ ] Document brand shortlist, competitor and trademark screening, domain availability and renewal costs, and social/extension-store name checks.
+- [ ] Owner approves final brand and production domain; obtain legal advice where needed.
+- [ ] If renamed, verify consistent branding, metadata, documentation and regression tests; preserve resume data and backup compatibility.
+- [ ] Verify backup/restore across website origins and approved domain configuration before public production deployment.
+- [ ] Obtain separate owner approval for domain purchase and public production deployment.

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-12 10:41:05 IST (UTC+05:30) · **From:** ⚫ ChatGPT (recording 🔵 Owner approval) · **To:** All workstreams
+**Last updated:** 2026-12-13 16:08:57 IST (UTC+05:30) · **From:** ⚫ ChatGPT (recording 🔵 Owner approval) · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -13,7 +13,7 @@ This note says where the application stands and what changed in your area since 
 | 2 · Import accuracy | Done 10 Dec |
 | 3 · Job match | **Done 12 Dec** (this push) |
 | 4 · Reliability | **Done 12 Dec**, except the Word check (R10, **BLOCKED**) and the real-phone check (owner) |
-| 5 · Offline, deployment, release | After 4: offline use, Cloudflare Pages, user guide, release checklist, Firefox pass |
+| 5 · Offline, deployment, release | Offline use, Cloudflare Pages, user guide, release checklist, Firefox pass; **Brand Identity and Domain Finalization PENDING before production deployment** |
 
 Phase 7 (AI) stays on hold. Full plan: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); details per change: [CHANGELOG.md](../CHANGELOG.md).
 
@@ -93,3 +93,10 @@ Next: milestone 5 (offline use, Cloudflare Pages, release).
 **APPROVED (owner):** Start M5 only after M4 automated UAT passes; resume ApplyMate Studio UI/UX development (UI-04 onward); keep Phase 7 AI integration on hold; adopt N9 minimum browser versions Chrome/Edge 111, Android Chrome 111, Safari/iOS Safari 16.4, Firefox 128; use Cloudflare Pages for production; defer comprehensive manual UAT to release preparation, without waiving Word, physical-device, accessibility, security or Firefox release gates.
 
 **ACTION REQUIRED:** Claude completes M4 automated UAT before M5; Codex resumes Studio, coordinating shared files with Claude. ChatGPT reviews integrated automated evidence. Production public launch still requires separate owner acceptance. Domain, monetization, legal documents and error reporting remain undecided. Timestamp is the time this approval was recorded, not a claimed exact time of the owner's message.
+
+
+### 🔵 2026-12-13 16:08:57 IST (UTC+05:30) — Owner — M5 brand and domain gate (recorded by ChatGPT)
+
+**Brand Identity and Domain Finalization (mandatory M5 pre-deployment gate; owner approved 2026-12-13; PENDING):** shortlist distinctive names; check existing products, search results, domain registration and renewal costs, Indian and relevant international trademark registers, social handles and extension stores; document conflicts and obtain owner approval of the final brand and production domain. Preliminary searches are not legal clearance. If a rename is approved, update branding, metadata, documentation and tests consistently, preserve existing resume data and backup compatibility, and verify migration between website origins. No domain purchase or public production deployment until separately approved by the owner. Offline development, Studio work and test deployments may continue.
+
+**ACTION REQUIRED:** ChatGPT to prepare the brand availability audit; Claude and Codex to coordinate any owner-approved rename and regression checks. Final name, domain and purchase remain pending. Timestamp records this documentation update.
