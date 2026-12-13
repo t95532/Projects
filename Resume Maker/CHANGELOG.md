@@ -8,6 +8,10 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Future backlog — Job Discovery & Application Intelligence (2026-12-13)
+
+- Recorded owner-proposed job discovery, matching, recommendations and tracking enhancement as ON HOLD, outside v1. Documentation only; no implementation or changes to the approved development plan.
+
 ### Phase 9, milestone 5 — brand and domain gate (2026-12-13)
 
 - Added owner-approved Brand Identity and Domain Finalization as a mandatory pre-deployment task. Final name and domain remain pending; no rebrand or purchase authorized. Development and test deployments may continue.

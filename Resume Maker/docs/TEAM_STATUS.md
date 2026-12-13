@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-13 16:08:57 IST (UTC+05:30) · **From:** ⚫ ChatGPT (recording 🔵 Owner approval) · **To:** All workstreams
+**Last updated:** 2026-12-13 19:50:59 IST (UTC+05:30) · **From:** ⚫ ChatGPT (recording 🔵 Owner instruction) · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -100,3 +100,10 @@ Next: milestone 5 (offline use, Cloudflare Pages, release).
 **Brand Identity and Domain Finalization (mandatory M5 pre-deployment gate; owner approved 2026-12-13; PENDING):** shortlist distinctive names; check existing products, search results, domain registration and renewal costs, Indian and relevant international trademark registers, social handles and extension stores; document conflicts and obtain owner approval of the final brand and production domain. Preliminary searches are not legal clearance. If a rename is approved, update branding, metadata, documentation and tests consistently, preserve existing resume data and backup compatibility, and verify migration between website origins. No domain purchase or public production deployment until separately approved by the owner. Offline development, Studio work and test deployments may continue.
 
 **ACTION REQUIRED:** ChatGPT to prepare the brand availability audit; Claude and Codex to coordinate any owner-approved rename and regression checks. Final name, domain and purchase remain pending. Timestamp records this documentation update.
+
+
+### 🔵 2026-12-13 19:50:59 IST (UTC+05:30) — Owner — Job Discovery & Application Intelligence (recorded by ChatGPT)
+
+**DECISION — ON HOLD:** Record the future enhancement in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md): optional Role, Location and Experience search; multi-source job discovery and direct posting links; dynamic filters; resume compatibility scoring and recommendations; duplicate/expired filtering; saved jobs and application tracking. Prefer free APIs, permitted public sources and rule-based matching without paid AI.
+
+**ACTION REQUIRED:** No implementation, prototype or feasibility work now. Claude, Codex and ChatGPT continue existing approved workstreams unchanged. Feasibility, architecture, costs and implementation requirements will be evaluated only after separate owner approval. Timestamp records this documentation update.
