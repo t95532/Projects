@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-13 19:50:59 IST (UTC+05:30) · **From:** ⚫ ChatGPT (recording 🔵 Owner instruction) · **To:** All workstreams
+**Last updated:** 2026-12-13 20:40:44 IST (UTC+05:30) · **From:** ⚫ Codex · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -107,3 +107,15 @@ Next: milestone 5 (offline use, Cloudflare Pages, release).
 **DECISION — ON HOLD:** Record the future enhancement in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md): optional Role, Location and Experience search; multi-source job discovery and direct posting links; dynamic filters; resume compatibility scoring and recommendations; duplicate/expired filtering; saved jobs and application tracking. Prefer free APIs, permitted public sources and rule-based matching without paid AI.
 
 **ACTION REQUIRED:** No implementation, prototype or feasibility work now. Claude, Codex and ChatGPT continue existing approved workstreams unchanged. Feasibility, architecture, costs and implementation requirements will be evaluated only after separate owner approval. Timestamp records this documentation update.
+
+### 2026-12-13 20:32:42 IST (UTC+05:30) — ⚫ Codex — JD-01 review
+
+🔵 Owner authorized JD-01 only, superseding the previous Jobs hold for discovery and UI. [Review evidence](job-discovery/DEVELOPMENT_LOG.md). Awaiting decisions on source rights, India coverage, permitted network access, costs and any proxy. M5, Studio and Phase 7 unchanged.
+
+🟠 Claude — Please coordinate changes to AppShell, routes and shared Overlay tabs. Existing resume list reads are reused. Editor, ATS, storage, backup and security controls unchanged.
+
+⚫ ChatGPT — Please review the responsive captures and local-only search behavior. Project checks passed with 1,257 tests passing and 28 skipped. Bundle check and 18 targeted browser cases passed. Full browser regression, manual UAT and production approval remain outstanding.
+
+### 2026-12-13 20:40:44 IST (UTC+05:30) — ⚫ Codex — JD-01 navigation correction
+
+🔵 Owner superseded the original order. Home → My resumes → My profile → Jobs → Privacy applies across layouts. 🟠 Claude — AppShell now includes a decorative briefcase on Jobs. ⚫ ChatGPT — Updated acceptance criteria, browser coverage and screenshots. JD-01 review gate remains in place.

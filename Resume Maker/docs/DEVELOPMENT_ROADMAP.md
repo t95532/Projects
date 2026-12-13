@@ -385,14 +385,14 @@ Each is written alongside the code it documents.
 
 Studio is a parallel workstream; coordinate changes to shared files and run integrated regression tests. M5 approval is conditional, not evidence of M4 acceptance. Public launch remains subject to release gates and owner approval.
 
-## Future development backlog — Job Discovery & Application Intelligence
+## Job Discovery & Application Intelligence
 
-**Status: ON HOLD — owner idea recorded 2026-12-13.** Post-v1 candidate, not an approved implementation phase. No phase number, delivery date, budget or architecture is committed.
+**Owner approved JD-01 only.** [Discovery and UI foundation](job-discovery/README.md) run alongside existing work. JD-02 through JD-06 await review.
 
 **Objective:** Enable users to discover active job opportunities directly within ApplyMate, extending the resume maker toward a career and job application platform, with potential retention and monetization benefits.
 
 **Proposed functionality:**
-- Simple search with three optional fields: Role, Location and Experience. When fields are empty, use remaining inputs and relevance to the user's existing resume profile; define the all-empty behavior during feasibility review.
+- Simple search with three optional fields: Role, Location and Experience. When fields are empty, use remaining inputs and relevance to the user's existing resume profile; explain availability when no permitted data exists.
 - Comprehensive discovery across multiple recruitment platforms and official company career websites, with direct links to individual job postings.
 - Dynamic filters derived from retrieved results.
 - Resume-to-job compatibility scoring and personalized job recommendations.
@@ -401,14 +401,15 @@ Studio is a parallel workstream; coordinate changes to shared files and run inte
 
 **Initial approach:** Prioritize free APIs, permitted public data sources and rule-based matching; minimize infrastructure costs without requiring paid AI integration. Coverage, freshness and matching quality are goals, not guarantees.
 
-**Deferred feasibility review:** Evaluate source permissions, API availability and limits, data freshness and deduplication, matching and scoring validity, privacy and consent for profile use, security/CSP, backend and storage needs, operating costs and monetization. No provider selection, scraping, prototype, architecture changes or implementation until separate owner approval.
+**Feasibility review:** See [source assessment](job-discovery/DATA_SOURCE_FEASIBILITY.md). Provider access, network permissions, backend, persistence and costs require separate approval.
 
-**Scope protection:** This backlog item does not alter Phase 9 M5, Studio UI/UX, the v1 release gates, Phase 7's hold, or the existing post-v1 Smart Tailor plan. Job tracking remains outside v1. Existing approved development continues unchanged.
+**Scope protection:** JD-01 does not alter Phase 9 M5, Studio UI/UX, the v1 release gates, Phase 7's hold, or the existing post-v1 Smart Tailor plan. Job tracking remains outside v1. Existing approved development continues unchanged.
 
 ## Decision log for scope changes
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-12-13 | Authorize JD-01 discovery and UI work only. Review before any integration. | Yes (owner) |
 | 2026-12-13 | Record Job Discovery & Application Intelligence in future backlog, on hold; no implementation approved | Yes (owner, backlog only) |
 | 2026-12-13 | Add Brand Identity and Domain Finalization as a mandatory M5 pre-deployment gate | Yes (owner) |
 | 2026-12-12 | M5 conditional on M4 automated UAT; Studio resumed; AI on hold; N9 browser floor and Cloudflare Pages approved; comprehensive manual UAT at release preparation | Yes (owner) |

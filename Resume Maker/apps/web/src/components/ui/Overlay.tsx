@@ -45,12 +45,12 @@ export type TabItem = { id: string; label: string; content: ReactNode };
 export function Tabs({ label, items }: { label: string; items: TabItem[] }) {
   return (
     <AriaTabs className="flex flex-col">
-      <TabList aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line-subtle">
+      <TabList aria-label={label} className="grid grid-cols-2 gap-1 border-b border-line-subtle sm:flex sm:flex-wrap">
         {items.map((t) => (
           <Tab
             key={t.id}
             id={t.id}
-            className="-mb-px flex min-h-11 cursor-pointer items-center border-b-2 border-transparent px-4 text-sm font-medium text-ink-muted outline-none data-[hovered]:text-ink data-[selected]:border-primary data-[selected]:text-primary data-[focus-visible]:outline-3 data-[focus-visible]:outline-solid data-[focus-visible]:outline-focus"
+            className="-mb-px flex min-h-11 cursor-pointer items-center justify-center border-b-2 border-transparent px-1 text-center sm:px-4 text-sm font-medium text-ink-muted outline-none data-[hovered]:text-ink data-[selected]:border-primary data-[selected]:text-primary data-[focus-visible]:outline-3 data-[focus-visible]:outline-solid data-[focus-visible]:outline-focus"
           >
             {t.label}
           </Tab>

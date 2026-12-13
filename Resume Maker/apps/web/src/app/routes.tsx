@@ -52,6 +52,7 @@ export const routes: RouteObject[] = [
         },
       },
       { path: 'privacy', element: <PrivacyPage /> },
+      { path: 'jobs', lazy: async () => ({ Component: (await import('../features/jobs/JobsPage.tsx')).JobsPage }) },
       ...internalRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],

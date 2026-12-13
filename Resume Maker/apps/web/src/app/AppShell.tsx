@@ -11,6 +11,7 @@ const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/resumes', label: 'My resumes', end: false },
   { to: '/profile', label: 'My profile', end: false },
+  { to: '/jobs', label: 'Jobs', end: false },
   { to: '/privacy', label: 'Privacy', end: false },
 ] as const;
 
@@ -106,21 +107,36 @@ export function AppShell() {
               <span>{APP_NAME}</span>
             </NavLink>
             <nav aria-label="Main" className="w-full sm:w-auto">
-              {/* Four columns only once "My resumes" fits on one line (about 100 px a column). */}
-              <ul className="grid grid-cols-2 gap-1 min-[480px]:grid-cols-4 sm:flex">
+              <ul className="flex flex-wrap justify-center gap-1 sm:justify-end">
                 {NAV.map((item) => (
-                  <li key={item.to}>
+                  <li key={item.to} className="min-w-0 grow basis-[30%] sm:grow-0 sm:basis-auto">
                     <NavLink
                       to={item.to}
                       end={item.end}
                       className={({ isActive }) =>
-                        `flex min-h-11 items-center justify-center rounded-control px-3 text-center text-sm font-medium no-underline ${
+                        `flex min-h-11 items-center justify-center rounded-control px-1 text-center text-sm font-medium no-underline sm:px-3 ${
                           isActive
                             ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4'
                             : 'text-ink hover:bg-surface-sunken'
                         }`
                       }
                     >
+                      {item.to === '/jobs' && (
+                        <svg
+                          aria-hidden="true"
+                          focusable="false"
+                          className="mr-1.5 size-4 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect x="2" y="7" width="20" height="14" rx="2" />
+                          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3" />
+                        </svg>
+                      )}
                       {item.label}
                     </NavLink>
                   </li>

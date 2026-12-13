@@ -8,9 +8,9 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
-### Future backlog — Job Discovery & Application Intelligence (2026-12-13)
+### Job Discovery & Application Intelligence · JD-01
 
-- Recorded owner-proposed job discovery, matching, recommendations and tracking enhancement as ON HOLD, outside v1. Documentation only; no implementation or changes to the approved development plan.
+- Owner approved the initial Jobs workspace. Added a briefcase link to /jobs immediately before Privacy, optional search inputs, local resume selection and reusable result views. Live sourcing, recommendations and tracking await separate review.
 
 ### Phase 9, milestone 5 — brand and domain gate (2026-12-13)
 
