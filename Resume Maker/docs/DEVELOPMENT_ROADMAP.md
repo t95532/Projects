@@ -387,7 +387,7 @@ Studio is a parallel workstream; coordinate changes to shared files and run inte
 
 ## Job Discovery & Application Intelligence
 
-**Owner approved JD-01 only.** [Discovery and UI foundation](job-discovery/README.md) run alongside existing work. JD-02 through JD-06 await review.
+**JD-01 corrective actions and UAT review open. JD-02 on hold.** See [JD-01 corrections and review](job-discovery/JD01_UAT.md).
 
 **Objective:** Enable users to discover active job opportunities directly within ApplyMate, extending the resume maker toward a career and job application platform, with potential retention and monetization benefits.
 

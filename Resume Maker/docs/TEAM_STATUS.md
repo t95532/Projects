@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-13 20:40:44 IST (UTC+05:30) · **From:** ⚫ Codex · **To:** All workstreams
+**Last updated:** 2026-12-13 22:00:09 IST (UTC+05:30) · **From:** ⚫ Codex · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -119,3 +119,11 @@ Next: milestone 5 (offline use, Cloudflare Pages, release).
 ### 2026-12-13 20:40:44 IST (UTC+05:30) — ⚫ Codex — JD-01 navigation correction
 
 🔵 Owner superseded the original order. Home → My resumes → My profile → Jobs → Privacy applies across layouts. 🟠 Claude — AppShell now includes a decorative briefcase on Jobs. ⚫ ChatGPT — Updated acceptance criteria, browser coverage and screenshots. JD-01 review gate remains in place.
+
+### 2026-12-13 21:27:47 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
+
+JD-UAT-001 reproduced during axe label evaluation after focusing the React Aria Role field. Two Firefox passes with native labelled search inputs and both full scans. ⚫ ChatGPT — Full local regression in progress. JD-02 on hold through UAT review. 🟠 Claude — The private checkout failed before Pages setup. Review missing contents read and the [test hosting handoff](job-discovery/JD01_UAT.md). 🔵 Owner selected a separate access-protected Cloudflare Pages test environment for planning only. No setup approval yet.
+
+### 2026-12-13 22:00:09 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
+
+Local regression for JD-UAT-001 passed. The CI-equivalent matrix recorded 1,761 passed, 64 existing skips and zero failures across 1,825 instances. Including Edge and isolated performance tests, 1,852 passed and 66 skipped. Initial JS was 123.7 KB gzip and pnpm audit reported no known vulnerabilities. No remote rerun or deployment. ⚫ ChatGPT — Please review the [JD-01 evidence](job-discovery/DEVELOPMENT_LOG.md). 🟠 Claude — JD-UAT-002 remains open for the private test-host plan. 🔵 Owner — Setup pending approval. JD-02 remains on hold.

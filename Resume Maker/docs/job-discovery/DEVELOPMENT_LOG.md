@@ -23,3 +23,25 @@ Stop at JD-01 pending owner review. No provider traffic, persistence or matching
 ## 2026-12-13 20:40:44 IST (UTC+05:30) — ⚫ Codex — Navigation correction
 
 Jobs now precedes Privacy with a decorative briefcase. Verified placement at 320, 390, 768 and 1440 px and refreshed all three captures. The updated Jobs test passed in all six browser configurations. WebKit used direct focus and Enter. Chromium and Edge also exercised Tab and Shift+Tab. Project checks passed with 1,257 tests passing and 28 skipped.
+
+### 2026-12-13 21:27:47 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
+
+Reproduced the original Firefox failure in [workflow 49127448235](https://github.com/t95532/Projects/actions/runs/49127448235) locally. Isolated a focus-dependent axe label crash consistent with R11. Controlled native inputs and the additional focused scan passed twice in Firefox. [Investigation and JD-UAT-002 handoff](JD01_UAT.md) cover the experiments, checkout failure and proposed restricted test origin. JD-02 paused.
+
+### 2026-12-13 22:00:09 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
+
+Local regression for JD-UAT-001 passed. The CI-equivalent matrix recorded 1,761 passed, 64 existing skips and zero failures across 1,825 instances. Including Edge and isolated performance tests, 1,852 passed and 66 skipped. Initial JS was 123.7 KB gzip and pnpm audit reported no known vulnerabilities. No remote rerun or deployment.
+
+| Local run | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Vitest web and document suites | 1257 | 28 | 0 |
+| Firefox desktop | 80 | 10 | 0 |
+| Chromium desktop | 90 | 0 | 0 |
+| Chromium mobile | 85 | 5 | 0 |
+| WebKit desktop | 85 | 5 | 0 |
+| WebKit tablet | 82 | 8 | 0 |
+| WebKit mobile | 82 | 8 | 0 |
+| Additional Edge desktop | 88 | 2 | 0 |
+| Additional isolated performance | 3 | 0 | 0 |
+
+Ran pnpm check, pnpm check:bundle and pnpm audit --audit-level high. Playwright used the same Vite e2e build with production security headers, two workers per browser project in sequence and one worker for desktop Chromium performance. The Jobs journey passed in all seven projects. The two focused Firefox repetitions are excluded from the totals. Initial paint measured as LCP 1,672 ms, typing p95 40 ms and preview refresh 886 ms. Vite still warns about the large PDF chunk. Logs are local under docs/studio-ui/logs/uat-*.log. Manual assistive technology review, hosted verification, JD-UAT-002 and owner sign-off remain open.

@@ -27,6 +27,13 @@ test('Jobs precedes Privacy and supports reload, optional searches and keyboard 
   await expect(privacy).not.toHaveAttribute('aria-current', 'page');
   await expectNoHorizontalOverflow(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your next opportunity');
+  // JD-UAT-001: the Firefox crash starts on focus, even before the first keystroke.
+  const role = page.getByRole('textbox', { name: 'Role', exact: true });
+  await role.focus();
+  await expect(role).toBeFocused();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('textbox', { name: 'Location', exact: true })).toBeFocused();
   const search = page.getByRole('button', { name: 'Search Jobs' });
   await search.click();
   await expect(page.getByText('Search: All opportunities')).toBeVisible();

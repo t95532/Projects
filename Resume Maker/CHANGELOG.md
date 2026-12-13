@@ -8,6 +8,15 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-13 22:00:09 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
+
+- Local regression for JD-UAT-001 passed. The CI-equivalent matrix recorded 1,761 passed, 64 existing skips and zero failures across 1,825 instances. Including Edge and isolated performance tests, 1,852 passed and 66 skipped. Initial JS was 123.7 KB gzip and pnpm audit reported no known vulnerabilities. No remote rerun or deployment. JD-UAT-002 and the UAT review are open.
+
+### 2026-12-13 21:27:47 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
+
+- JD-UAT-001 · Replaced the two Jobs search text fields with native labelled inputs after reproducing a Firefox axe crash. Added a full focused-state scan and kept the post-search scan. Both Firefox repetitions passed.
+- JD-UAT-002 · Documented private checkout permissions and the owner-selected restricted Cloudflare test hosting plan. Setup pending. JD-02 paused.
+
 ### Job Discovery & Application Intelligence · JD-01
 
 - Owner approved the initial Jobs workspace. Added a briefcase link to /jobs immediately before Privacy, optional search inputs, local resume selection and reusable result views. Live sourcing, recommendations and tracking await separate review.

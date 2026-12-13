@@ -5,7 +5,6 @@ import { Page } from '../../components/Page.tsx';
 import { Button, ButtonLink } from '../../components/ui/Button.tsx';
 import { inputClass } from '../../components/ui/field.tsx';
 import { Tabs } from '../../components/ui/Overlay.tsx';
-import { TextField } from '../../components/ui/TextField.tsx';
 import { useResumeList } from '../library/useResumeList.ts';
 import type { LocalStore } from '../../repositories/local/store.ts';
 
@@ -13,6 +12,7 @@ const experienceLevels = ['Fresher', '0–1 years', '1–3 years', '3–5 years'
 type Selection = { id: string; role: string };
 type PickerProps = { selected: Selection; onChange: (value: Selection) => void };
 const none = { id: '', role: '' };
+const jobInputClass = `${inputClass} font-normal focus:outline-3 focus:outline-solid focus:outline-focus focus:outline-offset-2`;
 
 function ResumeOptions({ store, selected, onChange }: PickerProps & { store: LocalStore }) {
   const { state } = useResumeList(store);
@@ -28,7 +28,7 @@ function ResumeOptions({ store, selected, onChange }: PickerProps & { store: Loc
     <label className="block max-w-md text-sm font-semibold">
       Resume
       <select
-        className={inputClass}
+        className={jobInputClass}
         value={selected.id}
         onChange={(event) => {
           const item = state.items.find((entry) => entry.id === event.target.value);
@@ -71,11 +71,32 @@ export function JobSearch({ selected, onChange }: PickerProps) {
         }}
       >
         <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
-          <TextField label="Role" placeholder="Job title or skill" value={role} onChange={setRole} />
-          <TextField label="Location" placeholder="City, country or remote" value={location} onChange={setLocation} />
+          {/* Native labels keep the accessible name stable after Firefox focus changes (JD-UAT-001). */}
+          <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
+            Role
+            <input
+              className={jobInputClass}
+              placeholder="Job title or skill"
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+            />
+          </label>
+          <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
+            Location
+            <input
+              className={jobInputClass}
+              placeholder="City, country or remote"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+            />
+          </label>
           <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
             Experience
-            <select className={inputClass} value={experience} onChange={(event) => setExperience(event.target.value)}>
+            <select
+              className={jobInputClass}
+              value={experience}
+              onChange={(event) => setExperience(event.target.value)}
+            >
               <option value="">Any experience</option>
               {experienceLevels.map((value) => (
                 <option key={value}>{value}</option>
