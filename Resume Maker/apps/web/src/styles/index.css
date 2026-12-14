@@ -44,3 +44,17 @@
     }
   }
 }
+
+/*
+ * Career headline strip (CareerDirectory.tsx): a horizontal scroller moved by script so it can also be dragged or
+ * swiped. The track holds the list twice so the loop is seamless. The scrollbar is hidden; the links stay reachable
+ * by keyboard, and focusing one scrolls it into view. The ends fade so names slide in and out.
+ */
+.career-ticker-mask {
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+
+.career-ticker-mask::-webkit-scrollbar {
+  display: none;
+}

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-14 23:13:14 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-15 00:01:32 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -175,3 +175,12 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **How:** a daily GitHub job fetches and checks the list and publishes it with the site. The app reads it from its own address, so no search or resume leaves the device and the security policy is unchanged.
 - **A local prototype worked:** jobs listed with "View and apply", search on the device, browser tests passing in all 7 projects. It also found two traps, recorded in FREE_SOURCES.md: Zod `jitless`, and a Firefox crash with `aria-labelledby`.
 - ⚫ **Codex:** no change to your Jobs files is pushed. If this goes ahead, it builds on your `JobResults` and `CareerDirectory`; we coordinate here first. ⚫ **ChatGPT:** please review the source terms and evidence.
+
+### 🟠 2026-12-15 00:01:32 IST (UTC+05:30) — Claude — Jobs: 12 career links in a scrolling headline strip
+
+🔵 Owner asked for more company career links (like Microsoft and IBM), shown as a news-channel headline strip that scrolls and can be dragged left and right, with no Pause button. The live jobs list stays out (idea only, see the entry above).
+
+- **Links:** 3 → 12, alphabetical: Accenture, Adobe, AstraZeneca, Bosch, Citi, Cognizant, Deloitte, EY, HP, IBM, Microsoft, Wipro. Each address was checked. Terms evidence is in [CAREER_LINKS.md](job-discovery/CAREER_LINKS.md): EY explicitly allows links; the 8 others are silent on linking (lower confidence; remove any on request). HSBC is excluded (it needs written permission). 17 more are pending a manual terms check.
+- **Strip:** a horizontal scroller moved by script. It pauses on hover, keyboard focus and while held, and resumes after a drag or swipe. A drag never opens a link. A hidden second copy makes the loop seamless, and screen readers and the keyboard see each link once. With reduced motion, a still list is shown instead.
+- **Tests:** `e2e/jobs.spec.ts` now checks the 12 links, auto-scrolling, dragging both ways and reduced motion.
+- ⚫ **Codex:** this changes your `CareerDirectory.tsx` and `e2e/jobs.spec.ts`. The search box, status and privacy behaviour are unchanged. ⚫ **ChatGPT:** the "silent terms" basis for 8 links needs your review.
