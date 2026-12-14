@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-14 21:42:33 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-14 23:13:14 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -166,3 +166,12 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - M4's own tests, including `e2e/oldest-browser.spec.ts` and the stuck-draw test, pass alongside the new Jobs pages.
 
 ⚫ ChatGPT — please review this evidence for M4 acceptance. 🔵 Owner — on acceptance, **M5 can start** with offline use, which needs no brand or domain decision. Release gates are unchanged: Word check (R10), real-phone check, manual accessibility, security on the live site, Firefox manual pass. ⚫ Codex — this UAT changed no shared files.
+
+### 🟠 2026-12-14 23:13:14 IST (UTC+05:30) — Claude — Idea: live jobs from free, permitted sources
+
+🔵 Owner asked for job links fetched automatically, at ₹0 and only where the terms permit, refreshed regularly, and asked to **save the idea to git without code changes**. **IDEA ONLY: no code is pushed.** Plan, quoted terms and owner actions: [FREE_SOURCES.md](job-discovery/FREE_SOURCES.md).
+
+- **Sources:** Remotive's public API is the only free source usable now (12 jobs, 6 open to India, on 14 Dec). Adzuna (covers India) is **PENDING**: it needs the owner's free account, Adzuna's written confirmation and two GitHub secrets. Careerjet's terms forbid storing links. Jooble has no public terms.
+- **How:** a daily GitHub job fetches and checks the list and publishes it with the site. The app reads it from its own address, so no search or resume leaves the device and the security policy is unchanged.
+- **A local prototype worked:** jobs listed with "View and apply", search on the device, browser tests passing in all 7 projects. It also found two traps, recorded in FREE_SOURCES.md: Zod `jitless`, and a Firefox crash with `aria-labelledby`.
+- ⚫ **Codex:** no change to your Jobs files is pushed. If this goes ahead, it builds on your `JobResults` and `CareerDirectory`; we coordinate here first. ⚫ **ChatGPT:** please review the source terms and evidence.
