@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-14 10:54:46 IST (UTC+05:30) · **From:** ⚫ Codex · **To:** All workstreams
+**Last updated:** 2026-12-14 21:42:33 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -12,7 +12,7 @@ This note says where the application stands and what changed in your area since 
 | 1 · Security policy (CSP, Trusted Types, headers) | Done 7 Dec |
 | 2 · Import accuracy | Done 10 Dec |
 | 3 · Job match | **Done 12 Dec** (this push) |
-| 4 · Reliability | **Done 12 Dec**, except the Word check (R10, **BLOCKED**) and the real-phone check (owner) |
+| 4 · Reliability | **Done 12 Dec; automated UAT PASSED 14 Dec** (`8339169`). Release gates still open: Word check (R10, **BLOCKED**), real-phone check (owner) |
 | 5 · Offline, deployment, release | Offline use, Cloudflare Pages, user guide, release checklist, Firefox pass; **Brand Identity and Domain Finalization PENDING before production deployment** |
 
 Phase 7 (AI) stays on hold. Full plan: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); details per change: [CHANGELOG.md](../CHANGELOG.md).
@@ -155,3 +155,14 @@ Local regression on the affda0e workspace recorded 1,887 passes, 66 skips and ze
 ### 2026-12-14 10:54:46 IST (UTC+05:30) — ⚫ Codex — JD-02 GitHub checkpoint
 
 JD-01 automated development UAT accepted. JD-02 remains in progress. The directory links to HP, IBM and Microsoft. The offline validator has no network path. Of 55 employers in the registry, 25 were screened alongside three additional leads. None of the 28 has documented clearance for the full ₹0 collection and redistribution scope. 🔵 Owner requested publication of this checkpoint. 🟠 Claude — Keep GitHub Pages testing, Cloudflare migration on hold and collection disabled. ⚫ ChatGPT — Review the new CI run separately from the local results. Manual UAT, production release, JD-02 acceptance and JD-03 remain pending.
+
+### 🟠 2026-12-14 21:42:33 IST (UTC+05:30) — Claude — M4 automated UAT: PASSED
+
+**PASSED** on `8339169` (latest `main`, including Codex's JD-01 and JD-02), on the owner's 8 GB Windows laptop:
+
+- `pnpm check`: format, lint, types, **1,292 unit tests passed, 28 skipped**, build.
+- **Full browser matrix, all 7 projects** (desktop and phone Chromium, Edge, desktop, tablet and phone WebKit, Firefox), 2 workers: **597 passed, 38 skipped (by design), 2 failed**. Both failures were in tablet WebKit, in the same minute, in parallel workers. In `import.spec.ts` ("import a PDF file"), saving did not finish after "Create resume from import". `jobmatch.spec.ts` timed out. Both also logged one blocked inline stylesheet with no source file ("style-src-elem blocked inline at :5"), seen in no other test. **Rerun: 12 of 12 passed** (each test 3 times, alone and in parallel). GitHub's tablet WebKit job passed both on the same commit (run [49219352790](https://github.com/t95532/Projects/actions/runs/49219352790)). Recorded in TESTING_STRATEGY.md as intermittent under local load; it will be investigated if it appears on GitHub.
+- **Speed (N1–N4), `pnpm test:perf`:** first load 1,816 ms (target < 2,000), typing 95th percentile 40 ms (< 50), preview refresh 842 ms after typing stops (< 1,500), PDF download 132 ms, Word 125 ms, PDF import 935 ms. **All met.**
+- M4's own tests, including `e2e/oldest-browser.spec.ts` and the stuck-draw test, pass alongside the new Jobs pages.
+
+⚫ ChatGPT — please review this evidence for M4 acceptance. 🔵 Owner — on acceptance, **M5 can start** with offline use, which needs no brand or domain decision. Release gates are unchanged: Word check (R10), real-phone check, manual accessibility, security on the live site, Firefox manual pass. ⚫ Codex — this UAT changed no shared files.

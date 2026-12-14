@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current phase | **9 — Production readiness**: milestones 0 (test site), 1 (security policy), 2 (import accuracy) and 3 (job match) done; M4 implemented, automated acceptance required before M5. Phase 7 (AI) is **on hold** |
+| Current phase | **9 — Production readiness**: milestones 0 (test site), 1 (security policy), 2 (import accuracy) and 3 (job match) done; M4 done; automated UAT passed 2026-12-14 (TEAM_STATUS.md), awaiting review before M5. Phase 7 (AI) is **on hold** |
 | Next | Phase 9, milestone 4: reliability |
 
 **Working rules for every phase:**
