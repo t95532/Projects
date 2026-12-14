@@ -6,6 +6,7 @@ import { Button, ButtonLink } from '../../components/ui/Button.tsx';
 import { inputClass } from '../../components/ui/field.tsx';
 import { Tabs } from '../../components/ui/Overlay.tsx';
 import { useResumeList } from '../library/useResumeList.ts';
+import { CareerDirectory } from './CareerDirectory.tsx';
 import type { LocalStore } from '../../repositories/local/store.ts';
 
 const experienceLevels = ['Fresher', '0–1 years', '1–3 years', '3–5 years', '5–8 years', '8+ years'];
@@ -59,6 +60,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
   const [summary, setSummary] = useState<string>();
   return (
     <>
+      <CareerDirectory />
       <form
         aria-label="Job search"
         className="rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
@@ -70,6 +72,11 @@ export function JobSearch({ selected, onChange }: PickerProps) {
           );
         }}
       >
+        <h2 className="text-xl font-semibold">Job search</h2>
+        <p className="mt-1 mb-4 text-sm text-ink-muted">
+          Preview your criteria locally. Live listings are not connected yet. Use the company links above to browse
+          openings.
+        </p>
         <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
           {/* Native labels keep the accessible name stable after Firefox focus changes (JD-UAT-001). */}
           <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
@@ -140,15 +147,8 @@ export function JobSearch({ selected, onChange }: PickerProps) {
           </Button>
         </div>
       </form>
-      <div aria-live="polite" className="py-8 text-center wrap-anywhere">
-        <h2 className="text-xl font-semibold">
-          {summary ? 'Search: ' + summary : 'Live listings are not connected yet'}
-        </h2>
-        <p className="mt-2 text-ink-muted">
-          {summary
-            ? 'No job source is connected. Your search stayed on this device.'
-            : 'All fields are optional. You can review a search here without sending data to a job site.'}
-        </p>
+      <div aria-live="polite" className="text-center wrap-anywhere">
+        {summary && <p className="mt-4 font-semibold">Search: {summary}</p>}
       </div>
     </>
   );

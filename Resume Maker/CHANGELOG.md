@@ -8,6 +8,19 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-14 10:54:46 IST (UTC+05:30) — ⚫ Codex — JD-02 GitHub checkpoint
+
+- Recorded the current JD-02 scope and evidence. Three employer links are available. The offline catalog validator is covered by 35 synthetic tests. Live ingestion and scheduling remain blocked by permission and cost checks.
+
+### 2026-12-14 10:38:14 IST (UTC+05:30) — ⚫ Codex — JD-02 career links
+
+- Added a local company filter and fixed links to HP, IBM and Microsoft careers. Outbound links omit referrers and never include search or resume data. No live recruitment feed was enabled.
+
+### 2026-12-14 09:53:39 IST (UTC+05:30) — ⚫ Codex — JD-02 feasibility
+
+- Recorded automated JD-01 acceptance and retained GitHub Pages testing. Screened 28 employer leads and added an offline catalog validator with synthetic tests. No provider, catalog, scheduler or UI change was activated.
+- Local regression passed with 1,887 passes and 66 skips. Throttled page load and typing p95 missed stricter performance targets. Source clearance remains open.
+
 ### 2026-12-13 22:00:09 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
 
 - Local regression for JD-UAT-001 passed. The CI-equivalent matrix recorded 1,761 passed, 64 existing skips and zero failures across 1,825 instances. Including Edge and isolated performance tests, 1,852 passed and 66 skipped. Initial JS was 123.7 KB gzip and pnpm audit reported no known vulnerabilities. No remote rerun or deployment. JD-UAT-002 and the UAT review are open.
@@ -16,6 +29,14 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 - JD-UAT-001 · Replaced the two Jobs search text fields with native labelled inputs after reproducing a Firefox axe crash. Added a full focused-state scan and kept the post-search scan. Both Firefox repetitions passed.
 - JD-UAT-002 · Documented private checkout permissions and the owner-selected restricted Cloudflare test hosting plan. Setup pending. JD-02 paused.
+
+### Job Discovery & Application Intelligence · JD-02B research
+
+- Added an internal directory of 55 employer career sites with India evidence and permission status. No automated collection.
+
+### Job Discovery & Application Intelligence · JD-02A
+
+- Documented provider terms, India coverage evidence, request costs and pilot approval criteria. No runtime changes.
 
 ### Job Discovery & Application Intelligence · JD-01
 

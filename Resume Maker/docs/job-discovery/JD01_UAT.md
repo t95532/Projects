@@ -1,6 +1,22 @@
 # JD-01 corrective actions
 
+## 2026-12-14 09:53:39 IST (UTC+05:30) — Owner decision
+
+🔵 Owner accepted JD-01 automated development UAT based on [49134728707](https://github.com/t95532/Projects/actions/runs/49134728707) and [49205102902](https://github.com/t95532/Projects/actions/runs/49205102902), each with seven successful CI jobs. JD-02 authorized within the zero-cost gates. Retain GitHub Pages for testing. Hold Cloudflare migration. Manual UAT and public production release remain pending. This supersedes earlier pending-acceptance and test-host proposals below. Keep the manual accessibility checks.
+
 Baseline [workflow 49127448235](https://github.com/t95532/Projects/actions/runs/49127448235) ran commit 5e228a9. The owner supplied the aggregate of 1,760 passed, one failed and 64 skipped. Keep JD-02 paused through corrective action and UAT review.
+
+## 2026-12-14 09:43:25 IST (UTC+05:30) — Prerequisite review
+
+**Owner decision: JD-01 acceptance remains pending. JD-02 is on hold.** Only the prerequisite review was authorized. The historical checkout failure below does not describe the latest workflow.
+
+| Gate | Evidence | Decision |
+|---|---|---|
+| JD-UAT-001 automated correction | [Run 49205102902](https://github.com/t95532/Projects/actions/runs/49205102902) on affda0e shows all seven jobs successful. Fresh local e2e/jobs.spec.ts checks passed 3/3 on desktop Firefox, desktop Chromium and mobile WebKit, including the focused and post-search axe scans. | Automated evidence available. No manual UAT sign-off. |
+| JD-UAT-002 hosting | GitHub metadata reports a public repository. The [publish job](https://github.com/t95532/Projects/actions/runs/49205102902/job/151373783030) succeeded. A single signed-out GET to the [test homepage](https://t95532.github.io/Projects/) returned HTTP 200 and ApplyMate AI HTML without redirection. | Public access to the homepage confirmed. The intended audience remains unconfirmed. Other paths, assets and authenticated behavior were not tested. No Cloudflare setup or visibility change. |
+| Owner gate | Manual Firefox and assistive-technology review, the test-host decision and explicit JD-01 acceptance remain outstanding. | Resolve the intended audience and verify access accordingly. Retain all manual release gates. No employer checks or live pilot until separately cleared. |
+
+No source probes, account changes, collection, deployment or scheduler activity occurred in this review. No new expenditure was incurred. Future zero-spend controls remain unverified.
 
 ## JD-UAT-001 · Jobs search
 

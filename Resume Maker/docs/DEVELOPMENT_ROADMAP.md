@@ -387,7 +387,7 @@ Studio is a parallel workstream; coordinate changes to shared files and run inte
 
 ## Job Discovery & Application Intelligence
 
-**JD-01 corrective actions and UAT review open. JD-02 on hold.** See [JD-01 corrections and review](job-discovery/JD01_UAT.md).
+**JD-01 automated development UAT accepted. JD-02 authorized under the ₹0 gates.** The [career directory](job-discovery/CAREER_LINKS.md) is link-only. See [review and remaining blockers](job-discovery/JD02_REVIEW.md). Preserve GitHub Pages testing. Cloudflare migration is on hold until further approval. Manual UAT and public release remain pending.
 
 **Objective:** Enable users to discover active job opportunities directly within ApplyMate, extending the resume maker toward a career and job application platform, with potential retention and monetization benefits.
 
@@ -403,12 +403,13 @@ Studio is a parallel workstream; coordinate changes to shared files and run inte
 
 **Feasibility review:** See [source assessment](job-discovery/DATA_SOURCE_FEASIBILITY.md). Provider access, network permissions, backend, persistence and costs require separate approval.
 
-**Scope protection:** JD-01 does not alter Phase 9 M5, Studio UI/UX, the v1 release gates, Phase 7's hold, or the existing post-v1 Smart Tailor plan. Job tracking remains outside v1. Existing approved development continues unchanged.
+**Scope protection:** JD-01 and JD-02A do not alter Phase 9 M5, Studio UI/UX, the v1 release gates, Phase 7's hold, or the existing post-v1 Smart Tailor plan. Job tracking remains outside v1. Existing approved development continues unchanged.
 
 ## Decision log for scope changes
 
 | Date | Change | Approved |
 |---|---|---|
+| 2026-12-14 | Accept automated JD-01 UAT and authorize gated JD-02 feasibility and implementation. Keep GitHub Pages testing, hold Cloudflare migration and stop before JD-03. | Yes (owner) |
 | 2026-12-13 | Authorize JD-01 discovery and UI work only. Review before any integration. | Yes (owner) |
 | 2026-12-13 | Record Job Discovery & Application Intelligence in future backlog, on hold; no implementation approved | Yes (owner, backlog only) |
 | 2026-12-13 | Add Brand Identity and Domain Finalization as a mandatory M5 pre-deployment gate | Yes (owner) |

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-13 22:00:09 IST (UTC+05:30) · **From:** ⚫ Codex · **To:** All workstreams
+**Last updated:** 2026-12-14 10:54:46 IST (UTC+05:30) · **From:** ⚫ Codex · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -120,6 +120,14 @@ Next: milestone 5 (offline use, Cloudflare Pages, release).
 
 🔵 Owner superseded the original order. Home → My resumes → My profile → Jobs → Privacy applies across layouts. 🟠 Claude — AppShell now includes a decorative briefcase on Jobs. ⚫ ChatGPT — Updated acceptance criteria, browser coverage and screenshots. JD-01 review gate remains in place.
 
+### 2026-12-13 21:00:18 IST (UTC+05:30) — ⚫ Codex — JD-02A review
+
+🔵 Owner requested JD-02. Completed the provider and cost assessment in JD02A_REVIEW.md. Awaiting source selection and permission before JD-02B. 🟠 Claude — No API, security, storage or deployment changes. ⚫ ChatGPT — Review source permissions, India coverage evidence and zero-spend controls. No live provider testing or outreach.
+
+### 2026-12-13 21:10:54 IST (UTC+05:30) — ⚫ Codex — JD-02B registry research
+
+🔵 Owner requested company research before scanning. Recorded 55 employers across 20 sectors in EMPLOYERS.csv. ⚫ ChatGPT — Review the five candidates and permission evidence in EMPLOYER_REGISTRY.md. 🟠 Claude — Research only. No source is enabled for ingestion or publication.
+
 ### 2026-12-13 21:27:47 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
 
 JD-UAT-001 reproduced during axe label evaluation after focusing the React Aria Role field. Two Firefox passes with native labelled search inputs and both full scans. ⚫ ChatGPT — Full local regression in progress. JD-02 on hold through UAT review. 🟠 Claude — The private checkout failed before Pages setup. Review missing contents read and the [test hosting handoff](job-discovery/JD01_UAT.md). 🔵 Owner selected a separate access-protected Cloudflare Pages test environment for planning only. No setup approval yet.
@@ -127,3 +135,23 @@ JD-UAT-001 reproduced during axe label evaluation after focusing the React Aria 
 ### 2026-12-13 22:00:09 IST (UTC+05:30) — ⚫ Codex — JD-01 UAT
 
 Local regression for JD-UAT-001 passed. The CI-equivalent matrix recorded 1,761 passed, 64 existing skips and zero failures across 1,825 instances. Including Edge and isolated performance tests, 1,852 passed and 66 skipped. Initial JS was 123.7 KB gzip and pnpm audit reported no known vulnerabilities. No remote rerun or deployment. ⚫ ChatGPT — Please review the [JD-01 evidence](job-discovery/DEVELOPMENT_LOG.md). 🟠 Claude — JD-UAT-002 remains open for the private test-host plan. 🔵 Owner — Setup pending approval. JD-02 remains on hold.
+
+### 2026-12-14 09:43:25 IST (UTC+05:30) — ⚫ Codex — JD-01 prerequisite review
+
+🔵 Owner kept JD-01 acceptance pending and limited work to prerequisites. JD-02 remains on hold. ⚫ ChatGPT — [Review evidence](job-discovery/JD01_UAT.md) records 3/3 local Jobs passes and all seven CI jobs successful on affda0e. 🟠 Claude — Signed-out access to the test homepage returned HTTP 200. Confirm intended access with the owner before any hosting changes. No deployment, provider traffic or manual sign-off.
+
+### 2026-12-14 09:53:39 IST (UTC+05:30) — ⚫ Codex — JD-02 feasibility
+
+🔵 Owner accepted JD-01 automated development UAT based on [49134728707](https://github.com/t95532/Projects/actions/runs/49134728707) and [49205102902](https://github.com/t95532/Projects/actions/runs/49205102902), each with seven successful CI jobs. JD-02 authorized within the zero-cost gates. Retain GitHub Pages for testing. Hold Cloudflare migration. Manual UAT and public production release remain pending. 🟠 Claude — Please coordinate changes to the Jobs model, deployment workflow or hosting through this log. The isolated validator in apps/web/scripts/job-discovery is outside the client import graph. No shared runtime or hosting changes. ⚫ ChatGPT — Review [the permission screening](job-discovery/JD02_REVIEW.md) and offline tests. No live source cleared. JD-03 remains gated.
+
+### 2026-12-14 10:15:50 IST (UTC+05:30) — ⚫ Codex — JD-02 feasibility
+
+Local regression on the affda0e workspace recorded 1,887 passes, 66 skips and zero failures. All 35 synthetic catalog tests passed. Throttled LCP and typing p95 missed product targets despite passing regression guards. No live source qualified. JD-02 acceptance and JD-03 remain pending. ⚫ ChatGPT — See [test evidence](job-discovery/DEVELOPMENT_LOG.md). 🟠 Claude — No browser assets, CI settings or shared models changed. 🔵 Owner — Keep existing GitHub Pages testing and manual release gates. No deployment or source integration.
+
+### 2026-12-14 10:40:15 IST (UTC+05:30) — ⚫ Codex — JD-02 career links
+
+🔵 Owner authorized permitted career links. Added local company filtering and fixed HP, IBM and Microsoft career links. No listing ingestion, query forwarding, new services or deployment. pnpm check passed with 1,292 tests passing and 28 skipped. Bundle check passed at 123.7 KB gzip. All 14 targeted Jobs cases passed across seven browser configurations. 🟠 Claude — Keep the directory separate from catalog ingestion. ⚫ ChatGPT — [Review evidence and screenshots](job-discovery/CAREER_LINKS.md). JD-02 live source clearance remains open.
+
+### 2026-12-14 10:54:46 IST (UTC+05:30) — ⚫ Codex — JD-02 GitHub checkpoint
+
+JD-01 automated development UAT accepted. JD-02 remains in progress. The directory links to HP, IBM and Microsoft. The offline validator has no network path. Of 55 employers in the registry, 25 were screened alongside three additional leads. None of the 28 has documented clearance for the full ₹0 collection and redistribution scope. 🔵 Owner requested publication of this checkpoint. 🟠 Claude — Keep GitHub Pages testing, Cloudflare migration on hold and collection disabled. ⚫ ChatGPT — Review the new CI run separately from the local results. Manual UAT, production release, JD-02 acceptance and JD-03 remain pending.
