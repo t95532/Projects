@@ -14,6 +14,11 @@ The project owner has approved **ProgressMiles** as the working brand for the ap
 - Suggested tagline: Your next milestone starts here.
 - Existing design accent: #9D426B.
 
+## UI terminology
+
+- Use **Careers** instead of **Jobs** as the user-facing navigation and section label. Keep existing routes, internal identifiers and functionality unchanged for this label-only change.
+- This terminology decision does not authorize new career features or expand the current Resume Maker scope.
+
 ## Commercial clearance
 
 Domain, Cloudflare project name, company name and trademark availability remain unverified. ProgressMiles may be changed later. Obtain final clearance before commercial launch or significant marketing expenditure.
