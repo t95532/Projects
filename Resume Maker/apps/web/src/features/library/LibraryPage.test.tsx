@@ -220,7 +220,7 @@ describe('damaged and newer data', () => {
     await tab.db.resumes.put({ ...structuredClone(allFixtures.shortFresher), id: 'future', schemaVersion: 7 });
     tab.close();
     renderLibrary();
-    expect(await screen.findByText('1 resume was saved by a newer version of ApplyMate')).toBeTruthy();
+    expect(await screen.findByText('1 resume was saved by a newer version of ProgressMiles')).toBeTruthy();
   });
 });
 
@@ -275,13 +275,13 @@ describe('storage states', () => {
     renderLibrary();
     expect(await titles()).toEqual(['Soon gone']);
     await deleteEverything({ store: tab, ...tab.location });
-    expect(await screen.findByText('All ApplyMate data was deleted')).toBeTruthy();
+    expect(await screen.findByText('All ProgressMiles data was deleted')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Start again' }));
     expect(await screen.findByRole('heading', { name: 'No resumes yet' })).toBeTruthy();
   });
 
   it('explains when the database belongs to a newer app version', async () => {
     renderLibrary(async () => ({ status: 'newer-version', error: new NewerDataError() }));
-    expect(await screen.findByText('A newer version of ApplyMate saved your data')).toBeTruthy();
+    expect(await screen.findByText('A newer version of ProgressMiles saved your data')).toBeTruthy();
   });
 });

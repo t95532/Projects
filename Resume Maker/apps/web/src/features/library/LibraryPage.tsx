@@ -1,3 +1,4 @@
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { createResume, createResumeFromProfile, type Profile, type ResumeDocument } from '@applymate/resume-schema';
 import { ImportResume } from '../import/ImportResume.tsx';
 import { useEffect, useState } from 'react';
@@ -105,11 +106,11 @@ function Library({ store }: { store: LocalStore }) {
   const downloadQuarantined = async (entry: QuarantineEntry) => {
     downloadJson(
       {
-        note: 'ApplyMate could not open this record. It is provided as-is.',
+        note: `${APP_NAME} could not open this record. It is provided as-is.`,
         reason: entry.reason,
         record: await store.quarantine.raw(entry.qid),
       },
-      `ApplyMate-unreadable-resume-${entry.qid}.json`,
+      `${APP_NAME}-unreadable-resume-${entry.qid}.json`,
     );
   };
 
@@ -137,9 +138,9 @@ function Library({ store }: { store: LocalStore }) {
       {state.newerVersion > 0 ? (
         <Notice
           tone="warning"
-          title={`${plural(state.newerVersion, 'resume was', 'resumes were')} saved by a newer version of ApplyMate`}
+          title={`${plural(state.newerVersion, 'resume was', 'resumes were')} saved by a newer version of ${APP_NAME}`}
         >
-          Reload the page to update ApplyMate and open them. They have not been changed.
+          Reload the page to update {APP_NAME} and open them. They have not been changed.
         </Notice>
       ) : null}
 

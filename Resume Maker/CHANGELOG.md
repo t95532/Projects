@@ -8,6 +8,13 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-15 16:41:40 IST (UTC+05:30) — 🟠 Claude — ProgressMiles brand and Careers label
+
+- The app is now called **ProgressMiles** everywhere a person reads it: page titles, header, footer, messages, backup file names (`ProgressMiles-backup-<date>.json`) and PDF/Word file properties. The name and tagline ("Your next milestone starts here", now the home page heading) come from one place, `packages/resume-schema/src/brand.ts`. A test stops the old name from reappearing.
+- Internal names keep "applymate" so existing data still opens: the browser database, storage keys, the backup format id (old backups still restore), package names and build variables.
+- The Jobs menu item and tab group are now labelled **Careers**. The address (/jobs) and features are unchanged.
+- Career links: 12 employers in a scrolling headline strip that can be dragged or swiped (pushed earlier, 183e5a2).
+
 ### 2026-12-14 10:54:46 IST (UTC+05:30) — ⚫ Codex — JD-02 GitHub checkpoint
 
 - Recorded the current JD-02 scope and evidence. Three employer links are available. The offline catalog validator is covered by 35 synthetic tests. Live ingestion and scheduling remain blocked by permission and cost checks.

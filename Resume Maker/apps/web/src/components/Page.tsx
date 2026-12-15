@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { shouldRestoreRouteFocus } from './routeFocus.ts';
 
-export const APP_NAME = 'ApplyMate AI';
+import { APP_NAME } from '@applymate/resume-schema/brand';
+
+export { APP_NAME };
 
 type PageProps = {
   /** Visible h1 and document title. Every route has exactly one h1. */

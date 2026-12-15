@@ -156,6 +156,9 @@ importers:
       '@applymate/layout-engine':
         specifier: workspace:*
         version: link:../layout-engine
+      '@applymate/resume-schema':
+        specifier: workspace:*
+        version: link:../resume-schema
       docx:
         specifier: ^9.16.0
         version: 9.16.0
@@ -165,6 +168,9 @@ importers:
       '@applymate/layout-engine':
         specifier: workspace:*
         version: link:../layout-engine
+      '@applymate/resume-schema':
+        specifier: workspace:*
+        version: link:../resume-schema
       pdfmake:
         specifier: ^0.3.15
         version: 0.3.15

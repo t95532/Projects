@@ -4,6 +4,7 @@
  * Units: docx uses twips (1 pt = 20) for spacing/indent/size, half-points for font size,
  * eighths of a point for border width.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import {
   AlignmentType,
   BorderStyle,
@@ -242,7 +243,7 @@ export function toDocxDocument(layout: LayoutDocument): Document {
     title: layout.meta.title,
     subject: layout.meta.subject,
     creator: layout.meta.author,
-    description: 'Created with ApplyMate AI',
+    description: `Created with ${APP_NAME}`,
     styles: buildStyles(layout, levels),
     numbering: {
       config: [

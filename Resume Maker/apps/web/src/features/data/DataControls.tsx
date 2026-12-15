@@ -3,6 +3,7 @@
  * delete everything. Storage is opened only when the user starts one of these actions, so visiting the
  * page creates no database. Heavy code (Dexie, Zod, the backup format) loads on demand.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { useEffect, useId, useState } from 'react';
 import { FileTrigger } from 'react-aria-components';
 import { useStoreControl } from '../../app/StoreProvider.tsx';
@@ -81,13 +82,13 @@ function StorageReport() {
       <h3 className="text-lg font-semibold text-ink">Storage on this device</h3>
       {temporary ? (
         <Notice tone="warning" title="Temporary mode: nothing is being saved">
-          This browser isn’t letting ApplyMate store data, so your work exists only in this tab. Download a backup
+          This browser isn’t letting {APP_NAME} store data, so your work exists only in this tab. Download a backup
           before you close it.
         </Notice>
       ) : null}
       {report === null ? <p className="text-ink-muted">Checking storage…</p> : null}
       {report === 'unsupported' ? (
-        <p className="text-ink-muted">This browser does not report how much storage ApplyMate uses.</p>
+        <p className="text-ink-muted">This browser does not report how much storage {APP_NAME} uses.</p>
       ) : null}
       {report !== null && report !== 'unsupported' ? <ReportDetails report={report} /> : null}
     </div>
@@ -115,8 +116,8 @@ function ReportDetails({ report }: { report: Exclude<Report, 'unsupported'> }) {
       </dl>
       {share >= 0.8 ? (
         <Notice tone="warning" title="Storage is almost full">
-          ApplyMate is using {Math.round(share * 100)}% of the space this browser allows. Download a backup, then delete
-          resumes you no longer need.
+          {APP_NAME} is using {Math.round(share * 100)}% of the space this browser allows. Download a backup, then
+          delete resumes you no longer need.
         </Notice>
       ) : null}
     </>
@@ -261,7 +262,7 @@ function RestoreDialog({ preview, onClose }: { preview: ImportPreview | null; on
                 ))}
               </ul>
               <p className="mt-1">
-                They will be kept aside, not deleted, so a newer version of ApplyMate can recover them.
+                They will be kept aside, not deleted, so a newer version of {APP_NAME} can recover them.
               </p>
             </Notice>
           ) : null}
@@ -342,7 +343,7 @@ function DeleteEverything() {
     const store = state.status === 'ready' ? state.store : undefined;
     await deleteEverything(store ? { store, ...store.location } : {});
     reset();
-    notify({ tone: 'success', title: 'All ApplyMate data was deleted from this browser' });
+    notify({ tone: 'success', title: `All ${APP_NAME} data was deleted from this browser` });
   };
 
   const downloadFirst = async () => {
@@ -360,8 +361,8 @@ function DeleteEverything() {
     <div className="flex flex-col items-start gap-3">
       <h3 className="text-lg font-semibold text-ink">Delete everything</h3>
       <p className="text-ink-muted">
-        Removes all resumes, your profile, photos and settings that ApplyMate stored in this browser. Other browsers and
-        backup files you downloaded are not affected.
+        Removes all resumes, your profile, photos and settings that {APP_NAME} stored in this browser. Other browsers
+        and backup files you downloaded are not affected.
       </p>
       <Button variant="danger" onPress={() => setOpen(true)}>
         Delete everything…
@@ -369,7 +370,7 @@ function DeleteEverything() {
       <ConfirmDialog
         isOpen={open}
         onOpenChange={setOpen}
-        title="Delete all ApplyMate data from this browser?"
+        title={`Delete all ${APP_NAME} data from this browser?`}
         confirmLabel="Delete everything"
         tone="danger"
         onConfirm={erase}

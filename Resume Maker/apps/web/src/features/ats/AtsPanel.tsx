@@ -4,6 +4,7 @@
  *  2. Read-back: the real PDF is generated, its text extracted as a parser would, and compared with the resume.
  * Runs on request ("Check now"): it creates a PDF, so it is not repeated on every keystroke.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { analyzeExtraction, formattingChecks, type AtsCheck, type ExtractionReport } from '@applymate/ats-engine';
 import { buildLayout, TEMPLATES } from '@applymate/layout-engine';
 import type { ResumeDocument } from '@applymate/resume-schema';
@@ -55,7 +56,7 @@ export function AtsPanel({ doc, renderer }: { doc: ResumeDocument; renderer: Doc
     <div className="flex flex-col gap-5">
       <p className="text-sm text-ink-muted">
         Applicant tracking systems (ATS) read your resume before a person does. Real systems differ and vendors do not
-        publish how they parse, so ApplyMate gives <strong>no overall score</strong>: these are specific, explained
+        publish how they parse, so {APP_NAME} gives <strong>no overall score</strong>: these are specific, explained
         checks.
       </p>
 

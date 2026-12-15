@@ -24,10 +24,10 @@ async function axeViolations(container: Element) {
 }
 
 const PAGES = [
-  { path: '/', h1: 'Build a professional resume, privately', title: 'ApplyMate AI — private resume maker' },
-  { path: '/resumes', h1: 'My resumes', title: 'My resumes · ApplyMate AI' },
-  { path: '/privacy', h1: 'Privacy', title: 'Privacy · ApplyMate AI' },
-  { path: '/does-not-exist', h1: 'Page not found', title: 'Page not found · ApplyMate AI' },
+  { path: '/', h1: 'Build a professional resume, privately', title: 'ProgressMiles — private resume maker' },
+  { path: '/resumes', h1: 'My resumes', title: 'My resumes · ProgressMiles' },
+  { path: '/privacy', h1: 'Privacy', title: 'Privacy · ProgressMiles' },
+  { path: '/does-not-exist', h1: 'Page not found', title: 'Page not found · ProgressMiles' },
 ] as const;
 
 describe.each(PAGES)('route $path', ({ path, h1, title }) => {
@@ -83,7 +83,7 @@ describe('keyboard and focus', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Privacy' }));
     const h1 = await screen.findByRole('heading', { level: 1, name: 'Privacy' });
     await waitFor(() => expect(document.activeElement).toBe(h1));
-    await waitFor(() => expect(screen.getByTestId('route-announcer').textContent).toBe('Privacy · ApplyMate AI'));
+    await waitFor(() => expect(screen.getByTestId('route-announcer').textContent).toBe('Privacy · ProgressMiles'));
   });
 
   it('the current page is exposed with aria-current="page"', async () => {

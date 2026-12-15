@@ -3,6 +3,7 @@
  * Deterministic (packages/ats-engine/src/jobDescription.ts); runs on this device; the ad is not stored.
  * Never suggests claiming a skill: missing skills come with "only if you have it" advice.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { analyzeJobDescription, type SkillMatch } from '@applymate/ats-engine';
 import type { ResumeDocument } from '@applymate/resume-schema';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
@@ -68,11 +69,11 @@ export function JobMatchPanel({ doc }: { doc: ResumeDocument }) {
         <section aria-labelledby={`${ids}-res`} className="flex flex-col gap-4">
           <h3 id={`${ids}-res`} className="font-semibold text-ink">
             {analysis.skills.length === 0
-              ? 'No skills from ApplyMate’s list were found in this ad'
+              ? `No skills from ${APP_NAME}’s list were found in this ad`
               : `${found.length} of ${analysis.skills.length} skills in the ad are shown in your resume`}
           </h3>
           {mostlyOutsideList(coverage) ? (
-            <Notice tone="warning" title="Most of this ad is outside ApplyMate’s skills list">
+            <Notice tone="warning" title={`Most of this ad is outside ${APP_NAME}’s skills list`}>
               Skills were recognised in only {coverage.recognised} of {coverage.lines} requirement lines, so the lists
               below say little about how well you fit. Compare the lines under “Check these yourself” with your resume.
             </Notice>
@@ -104,8 +105,8 @@ export function JobMatchPanel({ doc }: { doc: ResumeDocument }) {
               <h4 className="text-sm font-semibold text-ink">Check these yourself</h4>
               <p className="text-sm text-ink-muted">
                 {unchecked.length === 1
-                  ? 'This requirement in the ad names no skill on ApplyMate’s list, so it was not checked:'
-                  : `These ${unchecked.length} requirements in the ad name no skill on ApplyMate’s list, so they were not checked:`}
+                  ? `This requirement in the ad names no skill on ${APP_NAME}’s list, so it was not checked:`
+                  : `These ${unchecked.length} requirements in the ad name no skill on ${APP_NAME}’s list, so they were not checked:`}
               </p>
               <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-ink">
                 {unchecked.slice(0, MAX_UNCHECKED_SHOWN).map((line, i) => (

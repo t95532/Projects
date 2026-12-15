@@ -209,7 +209,7 @@ describe('photos in backup files (Phase 8 security review)', () => {
 describe('reading backup files', () => {
   it.each([
     ['not JSON', '{oops', 'not valid JSON'],
-    ['another app’s file', JSON.stringify({ format: 'something-else' }), 'not an ApplyMate backup'],
+    ['another app’s file', JSON.stringify({ format: 'something-else' }), 'not a ProgressMiles backup'],
     ['a newer format', JSON.stringify({ ...valid(), formatVersion: 2 }), 'newer version'],
     ['a damaged envelope', JSON.stringify({ ...valid(), resumes: 'nope' }), 'damaged'],
   ])('rejects %s, and nothing is written', async (_name, text, message) => {
@@ -228,7 +228,7 @@ describe('reading backup files', () => {
     expect(r.preview.resumes).toHaveLength(1);
     expect(r.preview.setAside.map((s) => s.reason)).toEqual([
       expect.stringContaining('Damaged'),
-      'Saved by a newer version of ApplyMate.',
+      'Saved by a newer version of ProgressMiles.',
     ]);
     expect(r.preview.problems[0]).toMatch(/^“Damaged one”: Damaged/);
     expect(r.preview.problems.join(' ')).not.toContain(allFixtures.shortFresher.basics.fullName);

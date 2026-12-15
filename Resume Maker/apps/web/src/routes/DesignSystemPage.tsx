@@ -2,6 +2,7 @@
  * Component showcase (development and E2E builds only — excluded from production, see routes.tsx).
  * Every component here is the real implementation; the example data is local and never saved.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { useState, type FormEvent } from 'react';
 import { DialogTrigger, Form } from 'react-aria-components';
 import { Page } from '../components/Page.tsx';
@@ -168,7 +169,7 @@ function ConfirmExample() {
 
 export function DesignSystemPage() {
   return (
-    <Page title="Design system" intro={<p>ApplyMate Studio components and interaction states.</p>}>
+    <Page title="Design system" intro={<p>{APP_NAME} Studio components and interaction states.</p>}>
       <Section id="ds-palette" title="Studio palette">
         <ul aria-label="Colour roles" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[

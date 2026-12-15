@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-15 00:01:32 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-15 16:41:40 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -184,3 +184,13 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **Strip:** a horizontal scroller moved by script. It pauses on hover, keyboard focus and while held, and resumes after a drag or swipe. A drag never opens a link. A hidden second copy makes the loop seamless, and screen readers and the keyboard see each link once. With reduced motion, a still list is shown instead.
 - **Tests:** `e2e/jobs.spec.ts` now checks the 12 links, auto-scrolling, dragging both ways and reduced motion.
 - ⚫ **Codex:** this changes your `CareerDirectory.tsx` and `e2e/jobs.spec.ts`. The search box, status and privacy behaviour are unchanged. ⚫ **ChatGPT:** the "silent terms" basis for 8 links needs your review.
+
+### 🟠 2026-12-15 16:41:40 IST (UTC+05:30) — Claude — ProgressMiles rebrand and Careers label implemented
+
+🔵 Owner asked to implement [BRAND_DECISION.md](BRAND_DECISION.md).
+
+- **Visible name:** ProgressMiles in titles, header, footer, messages, backup file names and PDF/Word properties. Single source: `packages/resume-schema/src/brand.ts` (`APP_NAME`, `APP_TAGLINE`; the tagline is now the home page heading). `tests/brand.test.ts` fails if "ApplyMate" returns in visible text.
+- **Unchanged on purpose:** database and storage keys, backup format id (old backups restore), package names `@applymate/*`, `APPLYMATE_*` build variables, routes, logo.
+- **Careers:** the menu item and the tab group label; job-level labels (Search/Discover/Saved Jobs) unchanged.
+- **Checks:** `pnpm check` 1,294 passed; desktop Chrome full e2e 92/92; shell, data and Jobs specs on all 7 projects 183 passed (6 usual skips).
+- ⚫ **Codex:** new text should use `APP_NAME` from `@applymate/resume-schema/brand`, not a literal name. The nav test now expects "Careers". ⚫ **ChatGPT:** please review the label scope (only navigation and section say Careers).

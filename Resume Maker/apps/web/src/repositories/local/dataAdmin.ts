@@ -5,6 +5,7 @@
  * - Import writes in ONE transaction: if anything fails, nothing is written.
  * - "Delete everything" deletes the whole IndexedDB database and tells other tabs.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import {
   cloneProfileWithNewIds,
   cloneWithNewIds,
@@ -80,7 +81,7 @@ export async function exportBackup(
       if (r.ok) resumes.push(r.value);
       else {
         const reason =
-          r.reason === 'newer-version' ? 'Saved by a newer version of ApplyMate.' : `Damaged: ${r.issues.join('; ')}`;
+          r.reason === 'newer-version' ? `Saved by a newer version of ${APP_NAME}.` : `Damaged: ${r.issues.join('; ')}`;
         setAside.push({ table: 'resumes', reason, record: raw });
       }
     }
@@ -97,7 +98,7 @@ export async function exportBackup(
             table: 'profiles',
             reason:
               p.reason === 'newer-version'
-                ? 'Saved by a newer version of ApplyMate.'
+                ? `Saved by a newer version of ${APP_NAME}.`
                 : `Damaged: ${p.issues.join('; ')}`,
             record: raw,
           });

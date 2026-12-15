@@ -4,6 +4,7 @@
  */
 import type { Block, LayoutDocument, Run, TextStyle } from '@applymate/layout-engine';
 import { BULLET_INDENT_PT } from '@applymate/layout-engine';
+import { APP_NAME } from '@applymate/resume-schema/brand';
 
 // Minimal structural types for the subset of pdfmake we use (pdfmake 0.3 ships no typings).
 type PdfInline = {
@@ -189,8 +190,8 @@ export function toDocDefinition(layout: LayoutDocument): PdfDocDefinition {
       title: layout.meta.title,
       author: layout.meta.author,
       subject: layout.meta.subject,
-      creator: 'ApplyMate AI',
-      producer: 'ApplyMate AI (pdfmake)',
+      creator: APP_NAME,
+      producer: `${APP_NAME} (pdfmake)`,
     },
     language: layout.meta.language,
     displayTitle: true,

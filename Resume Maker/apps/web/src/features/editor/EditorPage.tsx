@@ -76,7 +76,7 @@ function EditorLoader({ store, id }: { store: LocalStore; id: string }) {
           e instanceof RecordQuarantinedError
             ? 'This resume could not be opened'
             : e instanceof NewerDataError
-              ? 'This resume was saved by a newer version of ApplyMate'
+              ? `This resume was saved by a newer version of ${APP_NAME}`
               : 'This resume could not be loaded';
         setState({ status: 'failed', title, message: e instanceof Error ? e.message : 'Please try again.' });
       },

@@ -23,4 +23,8 @@ The project owner has approved **ProgressMiles** as the working brand for the ap
 
 Domain, Cloudflare project name, company name and trademark availability remain unverified. ProgressMiles may be changed later. Obtain final clearance before commercial launch or significant marketing expenditure.
 
-This document records the brand decision only; it does not implement runtime rebranding or authorize expansion of the current product scope.
+This document records the brand decision only; it does not authorize expansion of the current product scope.
+
+## Implementation
+
+2026-12-15 16:41:40 IST (UTC+05:30), 🟠 Claude: runtime rebrand and the Careers label are implemented. The name and tagline live in `packages/resume-schema/src/brand.ts` (imported as `@applymate/resume-schema/brand` by the app and the PDF and Word renderers); `apps/web/index.html` repeats the name for the page before scripts run, and `tests/brand.test.ts` keeps both in step and blocks the old name in visible text. Kept unchanged on purpose: database name and storage keys (`applymate`), backup format id (`applymate-backup`), package names, `APPLYMATE_*` build variables, routes such as `/jobs`, the logo (document icon in #9D426B) and code identifiers. Job-level labels (Search Jobs, Discover Jobs, Saved Jobs) still say jobs; only the navigation item and the section (tab group) say Careers.

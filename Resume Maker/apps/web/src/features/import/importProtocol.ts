@@ -2,6 +2,7 @@
  * Messages between the page and the import worker, and the import step itself (shared by the worker and the
  * main-thread fallback, so both behave the same).
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import type {
   ImportResult,
   importResumeFromLines,
@@ -16,8 +17,7 @@ export type ImportRequest =
 
 export type ImportReply = { ok: true; result: ImportResult } | { ok: false; message: string };
 
-export const NO_TEXT_MESSAGE =
-  'No text was found in this file. It may be a scanned image of a resume, which ApplyMate can’t read.';
+export const NO_TEXT_MESSAGE = `No text was found in this file. It may be a scanned image of a resume, which ${APP_NAME} can’t read.`;
 
 type Engine = {
   importResumeFromLines: typeof importResumeFromLines;

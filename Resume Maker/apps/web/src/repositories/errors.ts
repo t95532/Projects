@@ -30,14 +30,14 @@ export class StorageFullError extends Error {
 
 export class StorageUnavailableError extends Error {
   constructor() {
-    super('Your browser is not allowing ApplyMate to store data on this device.');
+    super(`Your browser is not allowing ${APP_NAME} to store data on this device.`);
     this.name = 'StorageUnavailableError';
   }
 }
 
 export class NewerDataError extends Error {
   constructor() {
-    super('This data was saved by a newer version of ApplyMate. Reload the page to update.');
+    super(`This data was saved by a newer version of ${APP_NAME}. Reload the page to update.`);
     this.name = 'NewerDataError';
   }
 }
@@ -87,3 +87,4 @@ function errorName(e: unknown): string | undefined {
   const n = Reflect.get(e, 'name');
   return typeof n === 'string' ? n : undefined;
 }
+import { APP_NAME } from '@applymate/resume-schema/brand';

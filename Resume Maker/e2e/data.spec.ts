@@ -45,7 +45,7 @@ async function downloadBackup(page: Page): Promise<Buffer> {
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download a backup' }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^ApplyMate-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^ProgressMiles-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const path = await download.path();
   return readFile(path);
 }
@@ -105,7 +105,7 @@ test('replace everything asks for confirmation, offers a backup first, and repla
     page.waitForEvent('download'),
     dialog.getByRole('button', { name: 'Download a backup of current data first' }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^ApplyMate-backup-/);
+  expect(download.suggestedFilename()).toMatch(/^ProgressMiles-backup-/);
   await expectNoAxeViolations(page);
   await dialog.getByRole('button', { name: 'Replace everything' }).click();
   await expect(dialog).toHaveCount(0);
@@ -117,7 +117,7 @@ test('a file that is not a backup is rejected and nothing changes', async ({ pag
   await createResume(page, 'Untouched');
   await chooseBackup(page, Buffer.from('{"hello":"world"}'), 'notes.json');
   await expect(page.getByRole('alert').getByText('This file can’t be restored')).toBeVisible();
-  await expect(page.getByRole('alert').getByText(/not an ApplyMate backup/)).toBeVisible();
+  await expect(page.getByRole('alert').getByText(/not a ProgressMiles backup/)).toBeVisible();
   await page.goto('/resumes');
   await expect(titles(page)).toHaveText(['Untouched']);
 });
@@ -130,14 +130,14 @@ test('delete everything removes the database, and other open tabs stop using it'
 
   await page.goto('/privacy');
   await page.getByRole('button', { name: 'Delete everything…' }).click();
-  const dialog = page.getByRole('alertdialog', { name: 'Delete all ApplyMate data from this browser?' });
+  const dialog = page.getByRole('alertdialog', { name: 'Delete all ProgressMiles data from this browser?' });
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await expect(dialog.getByRole('button', { name: 'Download a backup first' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Delete everything' }).click();
-  await expect(page.getByText('All ApplyMate data was deleted from this browser')).toBeVisible();
+  await expect(page.getByText('All ProgressMiles data was deleted from this browser')).toBeVisible();
 
-  await expect(other.getByText('All ApplyMate data was deleted')).toBeVisible();
-  // No ApplyMate data remains on the device (DATABASE_SCHEMA.md §10).
+  await expect(other.getByText('All ProgressMiles data was deleted')).toBeVisible();
+  // No ProgressMiles data remains on the device (DATABASE_SCHEMA.md §10).
   await expect.poll(() => databases(page)).not.toContain('applymate');
 
   await other.getByRole('button', { name: 'Start again' }).click();

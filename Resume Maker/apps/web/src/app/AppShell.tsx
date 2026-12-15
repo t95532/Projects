@@ -11,7 +11,7 @@ const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/resumes', label: 'My resumes', end: false },
   { to: '/profile', label: 'My profile', end: false },
-  { to: '/jobs', label: 'Jobs', end: false },
+  { to: '/jobs', label: 'Careers', end: false },
   { to: '/privacy', label: 'Privacy', end: false },
 ] as const;
 

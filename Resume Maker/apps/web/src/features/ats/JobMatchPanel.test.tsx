@@ -42,7 +42,7 @@ describe('Job match panel', () => {
           'Requirements\n- Valid work permit\n- Own tools\n- Experience with forklifts\n- Excel\n- 2+ years of experience',
       },
     });
-    expect(await screen.findByText('Most of this ad is outside ApplyMate’s skills list')).toBeTruthy();
+    expect(await screen.findByText('Most of this ad is outside ProgressMiles’s skills list')).toBeTruthy();
     expect(screen.getByText(/recognised in only 1 of 4 requirement lines/)).toBeTruthy();
     const check = screen.getByRole('heading', { name: 'Check these yourself' }).parentElement!;
     expect(
@@ -60,7 +60,7 @@ describe('Job match panel', () => {
       target: { value: 'Requirements\n- Java\n- SQL\n- Docker\n- Valid work permit' },
     });
     await screen.findByRole('heading', { name: 'Check these yourself' });
-    expect(screen.queryByText('Most of this ad is outside ApplyMate’s skills list')).toBeNull();
+    expect(screen.queryByText('Most of this ad is outside ProgressMiles’s skills list')).toBeNull();
   });
 
   it('says so when no listed skill is in the ad', async () => {
@@ -68,6 +68,6 @@ describe('Job match panel', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Job ad' }), {
       target: { value: 'We are hiring a friendly person.' },
     });
-    expect(await screen.findByRole('heading', { name: /No skills from ApplyMate’s list were found/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /No skills from ProgressMiles’s list were found/ })).toBeTruthy();
   });
 });

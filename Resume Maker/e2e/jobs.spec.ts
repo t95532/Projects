@@ -97,14 +97,14 @@ test('career links stay still and fully listed when reduced motion is requested'
   await expectNoAxeViolations(page);
 });
 
-test('Jobs precedes Privacy and supports reload, optional searches and keyboard tabs', async ({
+test('Careers precedes Privacy and supports reload, optional searches and keyboard tabs', async ({
   page,
   browserName,
 }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link')).toHaveText(['Home', 'My resumes', 'My profile', 'Jobs', 'Privacy']);
-  const jobs = nav.getByRole('link', { name: 'Jobs', exact: true });
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'My resumes', 'My profile', 'Careers', 'Privacy']);
+  const jobs = nav.getByRole('link', { name: 'Careers', exact: true });
   const privacy = nav.getByRole('link', { name: 'Privacy' });
   await expect(jobs.locator('svg[aria-hidden="true"]')).toBeVisible();
   if (browserName !== 'webkit') {

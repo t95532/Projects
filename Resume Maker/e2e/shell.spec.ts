@@ -2,10 +2,10 @@ import { expect, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo, WEBKIT_LINK_TAB_REASON } from './helpers.ts';
 
 const PAGES = [
-  { path: '/', h1: 'Build a professional resume, privately', title: 'ApplyMate AI — private resume maker' },
-  { path: '/resumes', h1: 'My resumes', title: 'My resumes · ApplyMate AI' },
-  { path: '/privacy', h1: 'Privacy', title: 'Privacy · ApplyMate AI' },
-  { path: '/no-such-page', h1: 'Page not found', title: 'Page not found · ApplyMate AI' },
+  { path: '/', h1: 'Build a professional resume, privately', title: 'ProgressMiles — private resume maker' },
+  { path: '/resumes', h1: 'My resumes', title: 'My resumes · ProgressMiles' },
+  { path: '/privacy', h1: 'Privacy', title: 'Privacy · ProgressMiles' },
+  { path: '/no-such-page', h1: 'Page not found', title: 'Page not found · ProgressMiles' },
 ];
 
 test('entry actions reach the library, profile and data controls', async ({ page }) => {
@@ -91,7 +91,7 @@ test('keyboard navigation: activating a nav link moves focus to the new h1', asy
 test('pointer navigation announces the new page in the live region', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My resumes' }).click();
-  await expect(page.getByTestId('route-announcer')).toHaveText('My resumes · ApplyMate AI');
+  await expect(page.getByTestId('route-announcer')).toHaveText('My resumes · ProgressMiles');
 });
 
 test('keyboard focus shows a visible indicator of at least 2px (WCAG 2.4.7 / 2.4.13)', async ({ page }) => {

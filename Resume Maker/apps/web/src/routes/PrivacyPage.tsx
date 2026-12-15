@@ -1,3 +1,4 @@
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { lazy, Suspense } from 'react';
 import { Loading } from '../app/StorageNotice.tsx';
 import { Page } from '../components/Page.tsx';
@@ -11,7 +12,7 @@ const DataControls = lazy(async () => {
 const FACTS = [
   {
     q: 'Where is my data stored?',
-    a: 'Only in this browser on this device (its local IndexedDB database for this site). ApplyMate AI has no server that receives your resume.',
+    a: `Only in this browser on this device (its local IndexedDB database for this site). ${APP_NAME} has no server that receives your resume.`,
   },
   {
     q: 'Do I need an account?',
@@ -23,11 +24,11 @@ const FACTS = [
   },
   {
     q: 'How do I move my resumes to another computer?',
-    a: 'Download a backup below, then use “Restore from a backup” in ApplyMate on the other computer. The backup file is created on this device and is not uploaded.',
+    a: `Download a backup below, then use “Restore from a backup” in ${APP_NAME} on the other computer. The backup file is created on this device and is not uploaded.`,
   },
   {
     q: 'How do I delete my data?',
-    a: 'Delete individual resumes from My resumes, or use “Delete everything” below to remove all ApplyMate data from this browser in one step. Clearing your browser’s site data for ApplyMate also removes everything.',
+    a: `Delete individual resumes from My resumes, or use “Delete everything” below to remove all ${APP_NAME} data from this browser in one step. Clearing your browser’s site data for ${APP_NAME} also removes everything.`,
   },
 ] as const;
 

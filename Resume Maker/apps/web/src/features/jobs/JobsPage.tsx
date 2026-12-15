@@ -163,7 +163,7 @@ export function JobsPage() {
       intro={<p>Discover relevant jobs based on your skills, experience and career interests.</p>}
     >
       <Tabs
-        label="Jobs workspace"
+        label="Careers workspace"
         items={[
           { id: 'discover', label: 'Discover Jobs', content: <JobSearch {...picker} /> },
           {

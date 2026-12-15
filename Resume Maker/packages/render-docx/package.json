@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@applymate/layout-engine": "workspace:*",
+    "@applymate/resume-schema": "workspace:*",
     "docx": "^9.16.0"
   }
 }

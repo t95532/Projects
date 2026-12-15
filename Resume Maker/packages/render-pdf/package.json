@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@applymate/layout-engine": "workspace:*",
+    "@applymate/resume-schema": "workspace:*",
     "pdfmake": "^0.3.15"
   }
 }

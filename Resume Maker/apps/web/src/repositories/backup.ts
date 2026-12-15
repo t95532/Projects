@@ -5,6 +5,7 @@
  * written. Records that cannot be used (damaged, or saved by a newer version) are kept as "set aside"
  * entries so an import never drops data silently; they go to the quarantine table.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import {
   describeIssues,
   IdSchema,
@@ -138,16 +139,16 @@ export function parseBackupText(text: string): ParseResult {
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, message: 'This file is not an ApplyMate backup (it is not valid JSON).' };
+    return { ok: false, message: `This file is not a ${APP_NAME} backup (it is not valid JSON).` };
   }
   if (typeof data !== 'object' || data === null || Reflect.get(data, 'format') !== BACKUP_FORMAT) {
-    return { ok: false, message: 'This file is not an ApplyMate backup.' };
+    return { ok: false, message: `This file is not a ${APP_NAME} backup.` };
   }
   const version: unknown = Reflect.get(data, 'formatVersion');
   if (typeof version === 'number' && version > BACKUP_FORMAT_VERSION) {
     return {
       ok: false,
-      message: 'This backup was made by a newer version of ApplyMate. Reload the page to update, then try again.',
+      message: `This backup was made by a newer version of ${APP_NAME}. Reload the page to update, then try again.`,
     };
   }
   const env = EnvelopeSchema.safeParse(data);
@@ -169,7 +170,7 @@ export function parseBackupText(text: string): ParseResult {
       const reason = r.ok
         ? 'Larger than the 1 MB limit for one resume.'
         : r.reason === 'newer-version'
-          ? 'Saved by a newer version of ApplyMate.'
+          ? `Saved by a newer version of ${APP_NAME}.`
           : `Damaged: ${r.issues.slice(0, 5).join('; ')}`;
       setAside.push({ table: 'resumes', reason, record: raw });
       problems.push(`${label}: ${reason}`);
@@ -183,7 +184,7 @@ export function parseBackupText(text: string): ParseResult {
     else {
       const reason =
         p.reason === 'newer-version'
-          ? 'Saved by a newer version of ApplyMate.'
+          ? `Saved by a newer version of ${APP_NAME}.`
           : `Damaged: ${p.issues.slice(0, 5).join('; ')}`;
       setAside.push({ table: 'profiles', reason, record: e.profile });
       problems.push(`Profile: ${reason}`);
@@ -244,4 +245,4 @@ export function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-export const backupFileName = (now: Date) => `ApplyMate-backup-${now.toISOString().slice(0, 10)}.json`;
+export const backupFileName = (now: Date) => `${APP_NAME}-backup-${now.toISOString().slice(0, 10)}.json`;

@@ -1,3 +1,4 @@
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { Button, ButtonLink } from '../components/ui/Button.tsx';
 import { Notice } from '../components/ui/Notice.tsx';
 import { Spinner } from '../components/ui/Spinner.tsx';
@@ -27,14 +28,14 @@ export function StorageNotice({ state }: { state: Exclude<StoreState, { status: 
       );
     case 'newer-version':
       return (
-        <Notice tone="warning" title="A newer version of ApplyMate saved your data">
+        <Notice tone="warning" title={`A newer version of ${APP_NAME} saved your data`}>
           {state.message} Your data has not been changed.
         </Notice>
       );
     case 'erased':
       return (
         <div className="flex flex-col items-start gap-4">
-          <Notice tone="info" title="All ApplyMate data was deleted">
+          <Notice tone="info" title={`All ${APP_NAME} data was deleted`}>
             Everything was deleted from this browser, in this tab or another one.
           </Notice>
           <Button onPress={reset}>Start again</Button>
@@ -57,8 +58,8 @@ export function TemporaryModeBanner({ width = 'max-w-5xl' }: { width?: string })
             <span className="sr-only">Warning: </span>
             Temporary mode.
           </span>{' '}
-          This browser isn’t letting ApplyMate save data, so your changes will be lost when you close this tab. Download
-          a backup to keep them.
+          This browser isn’t letting {APP_NAME} save data, so your changes will be lost when you close this tab.
+          Download a backup to keep them.
         </p>
         <ButtonLink variant="secondary" href="/privacy#your-data">
           Download a backup

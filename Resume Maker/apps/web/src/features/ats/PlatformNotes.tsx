@@ -3,6 +3,7 @@
  * documentation, with sources and the date checked. Platforms without vendor documentation say so and show nothing
  * else. The file check creates the real PDF and DOCX and compares them with the documented formats and limits.
  */
+import { APP_NAME } from '@applymate/resume-schema/brand';
 import { formatBytes, platformFit, PLATFORMS, type FileFormat, type PlatformFit } from '@applymate/ats-engine';
 import type { ResumeDocument } from '@applymate/resume-schema';
 import { useId, useState } from 'react';
@@ -72,8 +73,8 @@ export function PlatformNotes({ doc, renderer }: { doc: ResumeDocument; renderer
 
       {platform && !platform.verified ? (
         <p className="text-sm text-ink-muted">
-          We could not find {platform.name}’s own documentation about resume files, so ApplyMate has no notes for it and
-          does not guess. Every system that documents its formats accepts PDF.
+          We could not find {platform.name}’s own documentation about resume files, so {APP_NAME} has no notes for it
+          and does not guess. Every system that documents its formats accepts PDF.
         </p>
       ) : null}
 

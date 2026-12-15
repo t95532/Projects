@@ -1,3 +1,4 @@
+import { APP_NAME, APP_TAGLINE } from '@applymate/resume-schema/brand';
 import { ButtonLink } from '../components/ui/Button.tsx';
 import { Page } from '../components/Page.tsx';
 
@@ -24,7 +25,7 @@ export function LandingPage() {
   return (
     <Page
       title="Build a professional resume, privately"
-      documentTitle="ApplyMate AI — private resume maker"
+      documentTitle={`${APP_NAME} — private resume maker`}
       intro={<p>Create, refine and download your resume. Your work is saved in this browser on this device.</p>}
     >
       <section
@@ -32,7 +33,7 @@ export function LandingPage() {
         className="mt-6 rounded-card border border-line-subtle bg-surface p-5 sm:p-8"
       >
         <h2 id="start-heading" className="text-xl font-semibold text-ink">
-          Your next application starts here
+          {APP_TAGLINE}
         </h2>
         <p className="mt-2 max-w-prose leading-relaxed text-ink-muted">
           Start a new resume, import a PDF or Word file, or pick up a saved draft in My resumes.
