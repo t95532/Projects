@@ -1,0 +1,49 @@
+/**
+ * Offline use (N11, Phase 9 milestone 5): the rules of the service worker, kept free of browser APIs so they can be
+ * unit-tested. The worker (serviceWorker.ts) stores the app's own built files and nothing else: no resume, profile
+ * or search ever enters its cache, and it never answers for another website.
+ */
+
+/**
+ * Cache names start with this. Internal identifier: it keeps the old name like the database and storage keys
+ * (docs/BRAND_DECISION.md).
+ */
+export const CACHE_PREFIX = 'applymate-offline-';
+
+/** The service worker's own file name, at the root of the app's address. */
+export const SERVICE_WORKER_FILE = 'sw.js';
+
+/**
+ * The built files to store, relative to the app's address. Source maps are for developers and are left out, as is
+ * the service worker itself (the browser keeps that).
+ */
+export function filesToStore(builtFiles: readonly string[]): string[] {
+  return builtFiles
+    .map((file) => file.replaceAll('\\', '/'))
+    .filter((file) => !file.endsWith('.map') && file !== SERVICE_WORKER_FILE)
+    .toSorted();
+}
+
+/**
+ * Which stored file answers a request, or undefined to leave it to the network. Only GET requests for the app's
+ * own address are answered. A page navigation that is not a stored file (an app address such as /resumes) gets
+ * the app page, which then shows the right screen.
+ */
+export function storedFileFor(
+  request: { url: string; method: string; mode: string },
+  scope: string,
+  stored: ReadonlySet<string>,
+): string | undefined {
+  if (request.method !== 'GET') return undefined;
+  const url = new URL(request.url);
+  const base = new URL(scope);
+  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return undefined;
+  const file = decodeURIComponent(url.pathname.slice(base.pathname.length));
+  if (stored.has(file)) return file;
+  return request.mode === 'navigate' && stored.has('index.html') ? 'index.html' : undefined;
+}
+
+/** Caches from earlier versions of the app, to delete once the new version is in place. */
+export function outdatedCaches(cacheNames: readonly string[], current: string): string[] {
+  return cacheNames.filter((name) => name.startsWith(CACHE_PREFIX) && name !== current);
+}

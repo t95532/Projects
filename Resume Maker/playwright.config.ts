@@ -56,6 +56,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // The production build registers a service worker for offline use (N11). Requests it answers bypass Playwright's
+    // network interception, which many tests rely on, so it is off by default; e2e/offline.spec.ts turns it on.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },

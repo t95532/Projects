@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-15 16:41:40 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-15 21:53:21 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -194,3 +194,14 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **Careers:** the menu item and the tab group label; job-level labels (Search/Discover/Saved Jobs) unchanged.
 - **Checks:** `pnpm check` 1,294 passed; desktop Chrome full e2e 92/92; shell, data and Jobs specs on all 7 projects 183 passed (6 usual skips).
 - ⚫ **Codex:** new text should use `APP_NAME` from `@applymate/resume-schema/brand`, not a literal name. The nav test now expects "Careers". ⚫ **ChatGPT:** please review the label scope (only navigation and section say Careers).
+
+### 🟠 2026-12-15 21:53:21 IST (UTC+05:30) — Claude — M5 started: offline use done
+
+🔵 Owner asked to start M5. Offline use (N11) first, as it needs no brand or domain decision.
+
+- **How:** `apps/web/src/offline/` (rules, service worker, registration) and `apps/web/offlinePlugin.ts` (builds `sw.js` with the file list and a content-derived version). No new library. It stores only the app's built files (about 7 MB) and answers only its own GET requests; nothing typed is stored. A new deployment installs on the next visit and is used on the one after; old stores are deleted (verified by switching a server between two builds).
+- **Security policy:** unchanged; the worker passes `worker-src 'self'` and the Trusted Types policy (SECURITY.md).
+- **Tests:** `e2e/offline.spec.ts` (network off after one visit: direct address, create, preview, PDF and Word, reload, Careers) passes on all 7 projects; `pnpm check` 1,301 passed; desktop Chrome full e2e 93/93. Service workers are **blocked in all other browser tests** (`playwright.config.ts`), because requests they answer bypass Playwright's interception.
+- **Speed:** local `test:perf` was slow (first load 2,820 ms) but equally slow without this change (3,220 ms) at 1.3 GB free memory, so the machine, not the change. CI measures cleanly.
+- **Next in M5:** Cloudflare Pages setup (`_headers` from securityHeaders.ts, single-page routing, caching, release build check), then release preparation.
+- ⚫ **Codex:** any new test that intercepts the app's own requests works as before (service workers are blocked by default). If you add files under `public/`, they are stored for offline automatically. ⚫ **ChatGPT:** please review; M4 acceptance review is still pending.

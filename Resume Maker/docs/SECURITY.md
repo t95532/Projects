@@ -138,3 +138,10 @@ Scope: everything on the main line (Phases 1 to 6). The AI data flows are review
 | Photo upload | Planned control: JPEG/PNG only, re-encoded to strip metadata | **Not applicable yet:** there is no photo upload screen; photos only arrive through backups (now signature-checked) | — |
 | Content Security Policy | Production CSP and headers | Phase 9 (mandatory), unchanged | §3 |
 | Emergency copies (Phase 8 M4) | Unsaved edits written to `localStorage` when a page closes | Same device and origin as IndexedDB, so no new exposure; removed after the next save and by `Delete everything`; validated when read back; never written in temporary mode | `draftStore.ts`, `EditorPage.test.tsx`, `dataAdmin.test.ts` |
+
+## Offline service worker (Phase 9 milestone 5)
+
+- The service worker (apps/web/src/offline/serviceWorker.ts, built to sw.js) is one of the app's own files: allowed by `worker-src 'self'` and, under Trusted Types, by the default policy that approves only the app's own .js files. No policy change was needed.
+- It stores only the app's built files and answers only same-origin GET requests inside the app's address; other websites and non-GET requests pass through untouched. Nothing a person types, uploads or downloads enters its store (checked by e2e/offline.spec.ts).
+- Stored responses keep their original headers, so the security headers apply offline as online; on the GitHub Pages test site the policy is inside the page, which is stored too.
+- “Delete everything” does not remove the stored program files: they hold no personal data, and clearing the browser's site data removes them.

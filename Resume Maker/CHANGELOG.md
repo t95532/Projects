@@ -8,6 +8,12 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-15 21:53:21 IST (UTC+05:30) — 🟠 Claude — Phase 9 M5: works offline
+
+- After one visit, the app opens and works with no internet: open any page, create and edit resumes, preview, download PDF and Word. A small service worker of the app's own stores its program files (never your resumes) and picks up new versions automatically on the next visit.
+- The Privacy page answers “Does it work without internet?”.
+- Tests: e2e/offline.spec.ts on all 7 browser projects; unit tests for the worker's rules; service workers stay off in the other browser tests.
+
 ### 2026-12-15 16:41:40 IST (UTC+05:30) — 🟠 Claude — ProgressMiles brand and Careers label
 
 - The app is now called **ProgressMiles** everywhere a person reads it: page titles, header, footer, messages, backup file names (`ProgressMiles-backup-<date>.json`) and PDF/Word file properties. The name and tagline ("Your next milestone starts here", now the home page heading) come from one place, `packages/resume-schema/src/brand.ts`. A test stops the old name from reappearing.

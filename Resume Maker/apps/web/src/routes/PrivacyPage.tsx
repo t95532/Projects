@@ -23,6 +23,10 @@ const FACTS = [
     a: 'The current app processes your resume on this device. AI assistance is planned for a future version.',
   },
   {
+    q: 'Does it work without internet?',
+    a: `Yes, after your first visit in this browser. ${APP_NAME} keeps a copy of its own program files (not your resumes) so it can open and make PDF and Word files offline. New versions download automatically the next time you are online.`,
+  },
+  {
     q: 'How do I move my resumes to another computer?',
     a: `Download a backup below, then use “Restore from a backup” in ${APP_NAME} on the other computer. The backup file is created on this device and is not uploaded.`,
   },
