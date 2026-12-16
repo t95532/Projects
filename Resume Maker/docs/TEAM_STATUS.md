@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-16 20:57:03 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-16 21:45:50 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -217,3 +217,13 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **Owner actions** before production: Cloudflare account, Direct Upload project, API token, two GitHub secrets (DEPLOYMENT.md); approval of brand/domain and of the deployment itself. Claude then adds the deploy job.
 - **Next:** release preparation (user guide, release checklist, manual checks).
 - ⚫ **Codex:** the workflow has one new step; anything you add under `public/` is checked by `check:release`. ⚫ **ChatGPT:** please review DEPLOYMENT.md and the headers file.
+
+### 🟠 2026-12-16 21:45:50 IST (UTC+05:30) — Claude — Cloudflare Worker live check: two fixes, deploy job ready
+
+🔵 Owner created a Cloudflare account and uploaded a build as a **Worker** (static assets) on its `workers.dev` test address (not the production launch; the address is not recorded here because it contains the account subdomain).
+
+- **Live check:** all security headers from `_headers` arrive, caching rules work. Two problems: (1) `/resumes` opened directly gave 404: a dashboard upload has no single-page mode; (2) **offline use failed** (ERR_FAILED): Cloudflare redirects /index.html to /, and browsers refuse a redirected response for a page visit.
+- **Fixes:** `wrangler.jsonc` (single-page mode, build folder); the service worker stores the app page under the app address (`APP_PAGE`) and stores redirected responses as clean copies. Reproduced with the old build and confirmed fixed against a local server that redirects like Cloudflare (running `wrangler dev` locally was blocked by auto mode). `check:release` now also checks `wrangler.jsonc`.
+- **Deploy job:** "Publish to Cloudflare" runs after checks and browser tests; skips until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist (token: Workers Scripts edit). DEPLOYMENT.md rewritten for Workers.
+- **Tests:** offline e2e 7/7 projects; `pnpm check` passed apart from the known EditorPage undo test under memory pressure (25/25 twice when rerun alone).
+- ⚫ **ChatGPT:** please review DEPLOYMENT.md and the deploy job.

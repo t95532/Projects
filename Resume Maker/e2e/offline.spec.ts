@@ -36,7 +36,10 @@ test('after one visit the app opens and works with no network, and stores only i
   expect(stored.length).toBeGreaterThan(20);
   expect(stored.filter((url) => new URL(url).origin !== origin)).toEqual([]);
   expect(stored.filter((url) => url.endsWith('.map') || url.endsWith('/sw.js'))).toEqual([]);
-  for (const needed of ['/index.html', '.ttf', 'renderWorker-', 'pdfjsWorker-', 'importWorker-']) {
+  // The app page is stored under the app address, never as /index.html (hosts redirect that, see offlineRules.ts).
+  expect(stored).toContain(`${origin}/`);
+  expect(stored.filter((url) => url.endsWith('/index.html'))).toEqual([]);
+  for (const needed of ['.ttf', 'renderWorker-', 'pdfjsWorker-', 'importWorker-']) {
     expect(
       stored.some((url) => url.includes(needed)),
       needed,

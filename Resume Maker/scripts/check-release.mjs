@@ -1,12 +1,12 @@
 /**
- * Release build check for Cloudflare Pages (Phase 9 milestone 5, docs/DEPLOYMENT.md). Run after `pnpm build`.
+ * Release build check for Cloudflare (Phase 9 milestone 5, docs/DEPLOYMENT.md). Run after `pnpm build`.
  * Verifies the build in apps/web/dist is what production must serve:
  * - `_headers` is exactly the one generated from apps/web/securityHeaders.ts (the headers every browser test uses);
- * - no top-level 404.html, so Cloudflare Pages treats the app as a single-page app and opens /resumes and other app
+ * - no top-level 404.html, so Cloudflare (single-page mode in wrangler.jsonc) opens /resumes and other app
  *   addresses directly;
  * - the page carries no in-page security policy (production sends real headers; the meta tag is only for the
  *   GitHub Pages test site);
- * - every file is within Cloudflare Pages' limits (25 MiB a file, 20,000 files);
+ * - every file is within Cloudflare limits (25 MiB a file, 20,000 files);
  * - the offline service worker exists and lists every file it must store, and nothing it must not.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -30,7 +30,12 @@ if (!files.includes('_headers')) problems.push('_headers is missing');
 else if (read('_headers') !== cloudflareHeadersFile('/'))
   problems.push('_headers differs from cloudflareHeadersFile("/"): was the build made with another base address?');
 
-if (files.includes('404.html')) problems.push('404.html would turn off single-page routing on Cloudflare Pages');
+// The Worker configuration must serve this build and send app addresses to the app page.
+const wrangler = readFileSync('wrangler.jsonc', 'utf8');
+for (const setting of ['"directory": "./apps/web/dist"', '"not_found_handling": "single-page-application"'])
+  if (!wrangler.includes(setting)) problems.push(`wrangler.jsonc lacks ${setting}`);
+
+if (files.includes('404.html')) problems.push('404.html would take over unknown addresses instead of the app page');
 if (/http-equiv="Content-Security-Policy"/i.test(read('index.html')))
   problems.push('index.html has an in-page security policy (APPLYMATE_CSP_META is for the GitHub Pages test site)');
 
@@ -45,7 +50,8 @@ else {
   const worker = read('sw.js');
   const stored = filesToStore(files);
   for (const file of stored) if (!worker.includes(file)) problems.push(`sw.js does not store ${file}`);
-  for (const file of files.filter((f) => !stored.includes(f) && f !== 'sw.js'))
+  // index.html is stored under the app address (offlineRules.ts, APP_PAGE), so its name may appear in the rules.
+  for (const file of files.filter((f) => !stored.includes(f) && f !== 'sw.js' && f !== 'index.html'))
     if (new RegExp(`[\`'",]${file.replaceAll('.', '\\.')}[\`'",]`).test(worker))
       problems.push(`sw.js would store ${file}`);
 }
@@ -56,6 +62,6 @@ if (problems.length > 0) {
 }
 const megabytes = files.reduce((sum, file) => sum + statSync(join(DIST, file)).size, 0) / 1048576;
 process.stdout.write(
-  `✓ release build ready for Cloudflare Pages: ${files.length} files, ${megabytes.toFixed(1)} MiB, headers match, ` +
+  `✓ release build ready for Cloudflare: ${files.length} files, ${megabytes.toFixed(1)} MiB, headers match, ` +
     `single-page routing, offline list complete\n`,
 );

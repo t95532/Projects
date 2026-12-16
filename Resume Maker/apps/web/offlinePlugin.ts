@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { build, type Plugin, type ResolvedConfig } from 'vite';
-import { filesToStore } from './src/offline/offlineRules.ts';
+import { APP_PAGE, filesToStore } from './src/offline/offlineRules.ts';
 
 /**
  * Offline use (N11, Phase 9 milestone 5). After the app is built, lists its files, derives a version from their
@@ -26,7 +26,8 @@ export const offlineSupport = (): Plugin => {
           .map((entry) => relative(outDir, join(entry.parentPath, entry.name))),
       );
       const hash = createHash('sha256');
-      for (const file of files) hash.update(file).update(readFileSync(join(outDir, file)));
+      for (const file of files)
+        hash.update(file).update(readFileSync(join(outDir, file === APP_PAGE ? 'index.html' : file)));
       await build({
         configFile: false,
         root: config.root,

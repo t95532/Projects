@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CACHE_PREFIX, filesToStore, outdatedCaches, storedFileFor } from './offlineRules.ts';
+import { APP_PAGE, CACHE_PREFIX, filesToStore, outdatedCaches, storedFileFor } from './offlineRules.ts';
 
 const SCOPE = 'https://example.github.io/Projects/';
-const STORED = new Set(['index.html', 'assets/index-abc.js', 'assets/Carlito-Regular-x.ttf', 'licenses/fonts.txt']);
+const STORED = new Set([APP_PAGE, 'assets/index-abc.js', 'assets/Carlito-Regular-x.ttf', 'licenses/fonts.txt']);
 const get = (url: string, mode = 'cors') => ({ url, method: 'GET', mode });
 
 describe('filesToStore', () => {
-  it('keeps the built files, sorted, without source maps, the service worker or hosting files', () => {
+  it('keeps the built files, sorted, without source maps, the service worker or hosting files; the page as the app address', () => {
     expect(
       filesToStore([
         'sw.js',
@@ -17,7 +17,7 @@ describe('filesToStore', () => {
         'assets/b.js.map',
         'assets/a.css',
       ]),
-    ).toEqual(['assets/a.css', 'assets/b.js', 'index.html']);
+    ).toEqual([APP_PAGE, 'assets/a.css', 'assets/b.js']);
   });
 });
 
@@ -29,10 +29,11 @@ describe('storedFileFor', () => {
     );
   });
 
-  it('opens the app page for any app address visited directly', () => {
-    expect(storedFileFor(get(`${SCOPE}resumes`, 'navigate'), SCOPE, STORED)).toBe('index.html');
-    expect(storedFileFor(get(`${SCOPE}edit/123?tab=design`, 'navigate'), SCOPE, STORED)).toBe('index.html');
-    expect(storedFileFor(get(SCOPE, 'navigate'), SCOPE, STORED)).toBe('index.html');
+  it('opens the app page, stored under the app address, for any app address visited directly', () => {
+    expect(storedFileFor(get(`${SCOPE}resumes`, 'navigate'), SCOPE, STORED)).toBe(APP_PAGE);
+    expect(storedFileFor(get(`${SCOPE}edit/123?tab=design`, 'navigate'), SCOPE, STORED)).toBe(APP_PAGE);
+    expect(storedFileFor(get(SCOPE, 'navigate'), SCOPE, STORED)).toBe(APP_PAGE);
+    expect(storedFileFor(get(`${SCOPE}index.html`, 'navigate'), SCOPE, STORED)).toBe(APP_PAGE);
   });
 
   it('serves a stored file even when navigated to directly', () => {

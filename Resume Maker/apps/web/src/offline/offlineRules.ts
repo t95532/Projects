@@ -13,17 +13,24 @@ export const CACHE_PREFIX = 'applymate-offline-';
 /** The service worker's own file name, at the root of the app's address. */
 export const SERVICE_WORKER_FILE = 'sw.js';
 
+/**
+ * The app page is stored and answered under the app's own address ("/" or "/Projects/"), never as index.html: hosts
+ * such as Cloudflare redirect /index.html to /, and browsers refuse a redirected response for a page visit.
+ */
+export const APP_PAGE = '';
+
 /** Instructions for the hosting service (Cloudflare Pages), never served as pages, so never stored. */
 const HOSTING_FILES = new Set(['_headers', '_redirects', '_routes.json']);
 
 /**
- * The built files to store, relative to the app's address. Source maps are for developers and are left out, as are
+ * The built files to store, relative to the app's address (the app page as APP_PAGE). Source maps are for developers and are left out, as are
  * the service worker itself (the browser keeps that) and the hosting service's instruction files.
  */
 export function filesToStore(builtFiles: readonly string[]): string[] {
   return builtFiles
     .map((file) => file.replaceAll('\\', '/'))
     .filter((file) => !file.endsWith('.map') && file !== SERVICE_WORKER_FILE && !HOSTING_FILES.has(file))
+    .map((file) => (file === 'index.html' ? APP_PAGE : file))
     .toSorted();
 }
 
@@ -41,9 +48,10 @@ export function storedFileFor(
   const url = new URL(request.url);
   const base = new URL(scope);
   if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return undefined;
-  const file = decodeURIComponent(url.pathname.slice(base.pathname.length));
+  const path = decodeURIComponent(url.pathname.slice(base.pathname.length));
+  const file = path === 'index.html' ? APP_PAGE : path;
   if (stored.has(file)) return file;
-  return request.mode === 'navigate' && stored.has('index.html') ? 'index.html' : undefined;
+  return request.mode === 'navigate' && stored.has(APP_PAGE) ? APP_PAGE : undefined;
 }
 
 /** Caches from earlier versions of the app, to delete once the new version is in place. */

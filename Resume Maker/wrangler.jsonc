@@ -1,0 +1,12 @@
+// Cloudflare Workers static assets (Phase 9 milestone 5, docs/DEPLOYMENT.md). No server code: Cloudflare serves the
+// built files of apps/web/dist with the headers in its _headers file (generated from apps/web/securityHeaders.ts).
+{
+  // The Worker created in the owner's Cloudflare account; rename only together with the dashboard.
+  "name": "wispy-truth-2d04",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./apps/web/dist",
+    // App addresses such as /resumes get the app page, which shows the right screen.
+    "not_found_handling": "single-page-application",
+  },
+}
