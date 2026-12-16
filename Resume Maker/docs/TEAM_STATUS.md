@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-16 21:45:50 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-16 21:59:59 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -227,3 +227,10 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **Deploy job:** "Publish to Cloudflare" runs after checks and browser tests; skips until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist (token: Workers Scripts edit). DEPLOYMENT.md rewritten for Workers.
 - **Tests:** offline e2e 7/7 projects; `pnpm check` passed apart from the known EditorPage undo test under memory pressure (25/25 twice when rerun alone).
 - ⚫ **ChatGPT:** please review DEPLOYMENT.md and the deploy job.
+
+### 🟠 2026-12-16 21:59:59 IST (UTC+05:30) — Claude — Cloudflare: Pages instead of the Worker
+
+🔵 Owner decided to delete the `workers.dev` Worker and use **Cloudflare Pages** (address `<project>.pages.dev`, no account name in it).
+
+- `wrangler.jsonc` removed; Pages gives single-page routing itself when the build has no 404.html (checked by `check:release`). The offline fix for Cloudflare's /index.html redirect stays (Pages redirects the same way).
+- Deploy job: `wrangler pages deploy apps/web/dist --branch main`, after all checks and browser tests; skips until secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and repository variable `CLOUDFLARE_PAGES_PROJECT` exist. Token permission: Account · Cloudflare Pages · Edit. DEPLOYMENT.md updated.

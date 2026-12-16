@@ -2,8 +2,8 @@
 # Runs when anything under "Resume Maker/" (or this file) changes on main, and on demand.
 # The site is published only if every check and the Chromium and WebKit browser tests pass.
 # Firefox is deferred by owner decision (R16): it runs and reports but cannot block publishing.
-# GitHub Pages is the test host. Cloudflare (Workers static assets, wrangler.jsonc) gets the same build with real headers
-# once the owner has added its two secrets; production launch still needs the owner's approval.
+# GitHub Pages is the test host. Cloudflare Pages gets the same build with real headers once the owner has added the
+# two secrets and the project-name variable; the production launch still needs the owner's approval.
 name: ApplyMate
 
 on:
@@ -174,17 +174,18 @@ jobs:
         uses: actions/deploy-pages@v5
 
   cloudflare:
-    name: Publish to Cloudflare (workers.dev test address)
+    name: Publish to Cloudflare Pages (pages.dev address)
     needs: [checks, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # Publishes only once the owner has added both secrets (Resume Maker/docs/DEPLOYMENT.md); until then it skips.
-      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      # Publishes only once the owner has added both secrets and the project name (Resume Maker/docs/DEPLOYMENT.md);
+      # until then it skips. The project name is a repository variable, so it is not written into the code.
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
     steps:
-      - name: Skip until the Cloudflare secrets exist
+      - name: Skip until the Cloudflare secrets and project name exist
         if: env.HAS_CLOUDFLARE != 'true'
-        run: echo "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so nothing is published (docs/DEPLOYMENT.md)."
+        run: echo "CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_PAGES_PROJECT is not set, so nothing is published (docs/DEPLOYMENT.md)."
         working-directory: .
 
       - uses: actions/checkout@v7
@@ -214,9 +215,10 @@ jobs:
         if: env.HAS_CLOUDFLARE == 'true'
         run: pnpm check:release
 
-      - name: Deploy the static files (wrangler.jsonc)
+      - name: Deploy to Cloudflare Pages (production branch)
         if: env.HAS_CLOUDFLARE == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm dlx wrangler@4 deploy
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: pnpm dlx wrangler@4 pages deploy apps/web/dist --project-name "$PROJECT" --branch main --commit-dirty=true

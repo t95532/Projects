@@ -8,11 +8,10 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
-### 2026-12-16 21:45:50 IST (UTC+05:30) — 🟠 Claude — Cloudflare Worker: offline fix and deploy job
+### 2026-12-16 21:59:59 IST (UTC+05:30) — 🟠 Claude — Cloudflare Pages: offline fix and deploy job
 
 - Fixed: offline use failed on Cloudflare, which redirects /index.html to /; the app page is now stored under the app address and redirected responses are stored as clean copies. Reproduced and confirmed against a local server that redirects like Cloudflare.
-- `wrangler.jsonc` for the owner's Worker (`wispy-truth-2d04`): serves the build with single-page routing, so /resumes opens directly.
-- The workflow publishes to the Worker after all tests pass, once the two Cloudflare secrets exist; until then it skips. DEPLOYMENT.md rewritten for Workers.
+- The owner moved from a Cloudflare Worker to Cloudflare Pages (no account name in the address). The workflow publishes to the Pages project after all tests pass, once two secrets and the project-name variable exist; until then it skips. DEPLOYMENT.md updated.
 
 ### 2026-12-16 20:57:03 IST (UTC+05:30) — 🟠 Claude — Phase 9 M5: ready for Cloudflare Pages
 
