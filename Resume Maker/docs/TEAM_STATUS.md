@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-16 22:52:18 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-16 22:56:31 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -13,7 +13,7 @@ This note says where the application stands and what changed in your area since 
 | 2 · Import accuracy | Done 10 Dec |
 | 3 · Job match | **Done 12 Dec** (this push) |
 | 4 · Reliability | **Done 12 Dec; automated UAT PASSED 14 Dec** (`8339169`). Release gates still open: Word check (R10, **BLOCKED**), real-phone check (owner) |
-| 5 · Offline, deployment, release | Offline use, Cloudflare Pages, user guide, release checklist, Firefox pass; **Brand Identity and Domain Finalization PENDING before production deployment** |
+| 5 · Offline, deployment, release | **In progress.** Offline use done 15 Dec; Cloudflare Pages test site live 16 Dec (https://progressmiles.pages.dev/). Still to do: user guide, release checklist, Firefox pass; **Brand Identity and Domain Finalization PENDING before production deployment** |
 
 Phase 7 (AI) stays on hold. Full plan: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); details per change: [CHANGELOG.md](../CHANGELOG.md).
 
@@ -241,3 +241,23 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **Live check (Chromium):** all security headers incl. HSTS; `sw.js` no-cache; a new visitor opening /resumes directly gets the app; offline after one visit, /resumes and /jobs (12 career links) open; no security policy errors.
 - The earlier run for c06931c failed once in desktop WebKit (`data.spec.ts` restore: restored name empty, plus "blocked inline at :5" style); it passed in this run. That WebKit inline-style message has now appeared three times in this session: to be investigated.
 - Production launch, custom domain and final brand still need owner approval.
+
+### 🟠 2026-12-16 22:56:31 IST (UTC+05:30) — Claude — Today's summary (16 Dec): Cloudflare Pages is live
+
+**For everyone, in short:** ProgressMiles now has a second test site at **https://progressmiles.pages.dev/**, besides GitHub Pages. Both update automatically after every push to `main` once all checks and browser tests pass. This is still a test site, not the production launch.
+
+**What changed today** (commits `314cd7e`, `88bc5db`, `30d7269`, `7be60de`, `4e5ebbc`):
+
+- **Build ready for Cloudflare:** the build writes a `_headers` file from `securityHeaders.ts`, so Cloudflare sends the same security headers plus HSTS; `assets/` is cached for a year and `sw.js` is always rechecked. New `pnpm check:release` checks the built site before every deploy.
+- **Offline fix:** Cloudflare redirects `/index.html` to `/`, which broke offline use. The service worker now stores the app page under the app address and keeps clean copies of redirected responses.
+- **Worker → Pages:** a first upload as a Worker was dropped in favour of Pages (its address doesn't contain the account name). The workflow job "Publish to Cloudflare Pages" creates the project if needed and deploys `apps/web/dist`.
+- **Settings (owner):** secrets `CLOUDFLARE_API_TOKEN` (Cloudflare Pages · Edit) and `CLOUDFLARE_ACCOUNT_ID`, variable `CLOUDFLARE_PAGES_PROJECT`. Steps are in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Live check passed:** headers, direct links like `/resumes`, offline use and the Careers page all work; no security policy errors.
+
+**Per workstream:**
+
+- ⚫ **Codex:** anything you add under `public/` ends up on both sites and is checked by `check:release`. Don't add a top-level `404.html`: it would break direct links on Cloudflare.
+- ⚫ **ChatGPT:** please review [DEPLOYMENT.md](DEPLOYMENT.md) and the `cloudflare` job in `.github/workflows/applymate.yml`.
+- 🔵 **Owner:** delete the old `workers.dev` Worker in the Cloudflare dashboard; production launch, custom domain and final brand still need your approval.
+
+**Next (Claude):** track down the intermittent desktop WebKit failure in `data.spec.ts` (the "blocked inline style" message), then release preparation: user guide, release checklist, Firefox pass.
