@@ -215,6 +215,21 @@ jobs:
         if: env.HAS_CLOUDFLARE == 'true'
         run: pnpm check:release
 
+      # Creates the Pages project on the first run, so the owner never has to use the dashboard's create screen
+      # (since 2026-11 its main options all make a Worker on workers.dev). An existing project is left as it is.
+      - name: Create the Cloudflare Pages project if it does not exist yet
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          if pnpm dlx wrangler@4 pages project list | grep -qw "$PROJECT"; then
+            echo "Pages project $PROJECT exists."
+          else
+            pnpm dlx wrangler@4 pages project create "$PROJECT" --production-branch main
+          fi
+
       - name: Deploy to Cloudflare Pages (production branch)
         if: env.HAS_CLOUDFLARE == 'true'
         env:

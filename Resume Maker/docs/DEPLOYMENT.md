@@ -18,15 +18,16 @@ still need the owner's approval** (docs/BRAND_DECISION.md). The GitHub Pages sit
 ## How it is deployed
 
 The workflow's **Publish to Cloudflare Pages** job runs after the checks and browser tests pass, like the GitHub Pages
-job: `pnpm build`, `pnpm check:release`, then `wrangler pages deploy apps/web/dist` to the production branch of the
-project. Until the two secrets and the project-name variable exist, it only prints a note and publishes nothing.
+job: `pnpm build`, `pnpm check:release`, creates the Pages project if it does not exist yet, then
+`wrangler pages deploy apps/web/dist` to the production branch of the project. Until the two secrets and the project-name variable exist, it only prints a note and publishes nothing.
 
 **Owner steps (one-time, free plan):**
 
-1. Cloudflare → Workers & Pages → Create application → **Continue to Pages** (the "legacy Pages workflow" link) →
-   **Upload assets**. Choose the project name (lowercase letters, digits, dashes); the address is
-   `<name>.pages.dev`. Upload `apps/web/dist` from a fresh `pnpm build` (or any small file) and deploy, which creates
-   the project.
+1. **Do not create the project in the dashboard.** Since November 2026 every main option on the Workers & Pages
+   create screen (including "Upload your static files") makes a Worker on `workers.dev`; Pages is only behind the small
+   "Continue to Pages" link (cloudflare/cloudflare-docs issue #35232). The workflow creates the Pages project itself
+   on its first run (`wrangler pages project create <name> --production-branch main`), which can only make a Pages
+   project. Choose the name now: lowercase letters, digits, dashes; the address is `<name>.pages.dev`.
 2. My Profile → API Tokens → Create Token → custom token with **Account · Cloudflare Pages · Edit** only, for this
    account. Copy it once.
 3. Account ID: Workers & Pages overview, right side.
