@@ -2,7 +2,7 @@
 
 Phase 9 milestone 5. Production hosting is approved as Cloudflare (owner, 2026-12-12). On 2026-12-16 the owner first
 uploaded a build as a Cloudflare Worker, then chose **Cloudflare Pages** instead (its address, `<project>.pages.dev`,
-carries no account name) and deleted the Worker. **The public production launch, a custom domain and the final brand
+carries no account name) and deleted the Worker. The workflow created the Pages project and first deployed it on 2026-12-16: **https://progressmiles.pages.dev/** (test address; checked live: every header, direct /resumes, offline /resumes and /jobs, no security policy errors). **The public production launch, a custom domain and the final brand
 still need the owner's approval** (docs/BRAND_DECISION.md). The GitHub Pages site remains a test site too.
 
 ## What the build provides

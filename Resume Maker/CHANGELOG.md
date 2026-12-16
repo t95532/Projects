@@ -8,6 +8,10 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-16 22:52:18 IST (UTC+05:30) — 🟠 Claude — Live on Cloudflare Pages (test address)
+
+- https://progressmiles.pages.dev/ is published by the workflow after every passing run, with the production security headers; direct addresses and offline use checked on the live site.
+
 ### 2026-12-16 21:59:59 IST (UTC+05:30) — 🟠 Claude — Cloudflare Pages: offline fix and deploy job
 
 - Fixed: offline use failed on Cloudflare, which redirects /index.html to /; the app page is now stored under the app address and redirected responses are stored as clean copies. Reproduced and confirmed against a local server that redirects like Cloudflare.

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-16 21:59:59 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-16 22:52:18 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -234,3 +234,10 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 
 - `wrangler.jsonc` removed; Pages gives single-page routing itself when the build has no 404.html (checked by `check:release`). The offline fix for Cloudflare's /index.html redirect stays (Pages redirects the same way).
 - Deploy job: `wrangler pages deploy apps/web/dist --branch main`, after all checks and browser tests; skips until secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and repository variable `CLOUDFLARE_PAGES_PROJECT` exist. Token permission: Account · Cloudflare Pages · Edit. DEPLOYMENT.md updated.
+
+### 🟠 2026-12-16 22:52:18 IST (UTC+05:30) — Claude — Cloudflare Pages live: https://progressmiles.pages.dev/
+
+- Run 49853281322 (7be60de), attempt 3: all checks and browser tests passed; the workflow created the Pages project and deployed. Attempts 1–2 failed on owner settings, now fixed: the token first had AI permissions instead of **Cloudflare Pages · Edit**, then the account ID secret held invalid characters.
+- **Live check (Chromium):** all security headers incl. HSTS; `sw.js` no-cache; a new visitor opening /resumes directly gets the app; offline after one visit, /resumes and /jobs (12 career links) open; no security policy errors.
+- The earlier run for c06931c failed once in desktop WebKit (`data.spec.ts` restore: restored name empty, plus "blocked inline at :5" style); it passed in this run. That WebKit inline-style message has now appeared three times in this session: to be investigated.
+- Production launch, custom domain and final brand still need owner approval.
