@@ -57,6 +57,9 @@ jobs:
       - name: Production bundle check (no dev-only code, JS size budget)
         run: pnpm check:bundle
 
+      - name: Release build check for Cloudflare Pages (headers, routing, file limits, offline list)
+        run: pnpm check:release
+
       - name: Upload generated documents and visual diffs
         if: always()
         uses: actions/upload-artifact@v7

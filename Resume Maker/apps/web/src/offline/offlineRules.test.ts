@@ -6,12 +6,18 @@ const STORED = new Set(['index.html', 'assets/index-abc.js', 'assets/Carlito-Reg
 const get = (url: string, mode = 'cors') => ({ url, method: 'GET', mode });
 
 describe('filesToStore', () => {
-  it('keeps the built files, sorted, without source maps or the service worker', () => {
-    expect(filesToStore(['sw.js', 'index.html', 'assets\\b.js', 'assets/b.js.map', 'assets/a.css'])).toEqual([
-      'assets/a.css',
-      'assets/b.js',
-      'index.html',
-    ]);
+  it('keeps the built files, sorted, without source maps, the service worker or hosting files', () => {
+    expect(
+      filesToStore([
+        'sw.js',
+        '_headers',
+        '_redirects',
+        'index.html',
+        'assets\\b.js',
+        'assets/b.js.map',
+        'assets/a.css',
+      ]),
+    ).toEqual(['assets/a.css', 'assets/b.js', 'index.html']);
   });
 });
 

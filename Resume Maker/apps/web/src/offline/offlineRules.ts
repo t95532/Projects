@@ -13,14 +13,17 @@ export const CACHE_PREFIX = 'applymate-offline-';
 /** The service worker's own file name, at the root of the app's address. */
 export const SERVICE_WORKER_FILE = 'sw.js';
 
+/** Instructions for the hosting service (Cloudflare Pages), never served as pages, so never stored. */
+const HOSTING_FILES = new Set(['_headers', '_redirects', '_routes.json']);
+
 /**
- * The built files to store, relative to the app's address. Source maps are for developers and are left out, as is
- * the service worker itself (the browser keeps that).
+ * The built files to store, relative to the app's address. Source maps are for developers and are left out, as are
+ * the service worker itself (the browser keeps that) and the hosting service's instruction files.
  */
 export function filesToStore(builtFiles: readonly string[]): string[] {
   return builtFiles
     .map((file) => file.replaceAll('\\', '/'))
-    .filter((file) => !file.endsWith('.map') && file !== SERVICE_WORKER_FILE)
+    .filter((file) => !file.endsWith('.map') && file !== SERVICE_WORKER_FILE && !HOSTING_FILES.has(file))
     .toSorted();
 }
 

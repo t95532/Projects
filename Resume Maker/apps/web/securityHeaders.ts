@@ -55,3 +55,28 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 export const HTTPS_ONLY_HEADERS: Readonly<Record<string, string>> = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
 };
+
+/** Hashed build files (assets/name-HASH.ext) never change under the same name, so browsers may keep them a year. */
+export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
+
+/** One `_headers` rule: the path, then one indented "Name: value" line per header. */
+const headerRule = (path: string, headers: Readonly<Record<string, string>>) =>
+  [path, ...Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`)].join('\n');
+
+/**
+ * Cloudflare Pages `_headers` file (Phase 9 milestone 5), written into the build by vite.config.ts so production
+ * serves exactly the headers every browser test runs under, plus HTTPS-only ones. Cloudflare merges every rule that
+ * matches a path:
+ * - every response: the security headers;
+ * - hashed files: cached for a year;
+ * - the service worker: always rechecked, so a new version is found on the next visit (pages already are: Cloudflare
+ *   revalidates HTML by default).
+ */
+export function cloudflareHeadersFile(base: string): string {
+  return `${[
+    '# Generated from apps/web/securityHeaders.ts by the build. Do not edit here.',
+    headerRule(`${base}*`, { ...SECURITY_HEADERS, ...HTTPS_ONLY_HEADERS }),
+    headerRule(`${base}assets/*`, { 'Cache-Control': IMMUTABLE_CACHE }),
+    headerRule(`${base}sw.js`, { 'Cache-Control': 'no-cache' }),
+  ].join('\n\n')}\n`;
+}

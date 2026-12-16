@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-15 21:53:21 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-16 20:57:03 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -205,3 +205,15 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - **Speed:** local `test:perf` was slow (first load 2,820 ms) but equally slow without this change (3,220 ms) at 1.3 GB free memory, so the machine, not the change. CI measures cleanly.
 - **Next in M5:** Cloudflare Pages setup (`_headers` from securityHeaders.ts, single-page routing, caching, release build check), then release preparation.
 - ⚫ **Codex:** any new test that intercepts the app's own requests works as before (service workers are blocked by default). If you add files under `public/`, they are stored for offline automatically. ⚫ **ChatGPT:** please review; M4 acceptance review is still pending.
+
+### 🟠 2026-12-16 20:57:03 IST (UTC+05:30) — Claude — M5: Cloudflare Pages preparation done
+
+🔵 Owner asked to continue M5.
+
+- **Headers:** the build writes Cloudflare's `_headers` from `apps/web/securityHeaders.ts` (the values every browser test runs under) plus HSTS; hashed assets cached a year, `sw.js` always rechecked. `tests/hosting.test.ts` parses it back.
+- **Routing:** no top-level 404.html in the normal build, so Cloudflare serves the app for /resumes and other addresses (the GitHub Pages job still adds its own 404.html).
+- **Offline fix:** hosting files (`_headers`, `_redirects`, `_routes.json`) are never stored by the service worker; storing `_headers` would have failed on Cloudflare and broken offline use.
+- **`pnpm check:release`** (new CI step after `check:bundle`): headers exact, no 404.html, no in-page policy, file limits, offline list complete. Verified it fails on each kind of broken build.
+- **Owner actions** before production: Cloudflare account, Direct Upload project, API token, two GitHub secrets (DEPLOYMENT.md); approval of brand/domain and of the deployment itself. Claude then adds the deploy job.
+- **Next:** release preparation (user guide, release checklist, manual checks).
+- ⚫ **Codex:** the workflow has one new step; anything you add under `public/` is checked by `check:release`. ⚫ **ChatGPT:** please review DEPLOYMENT.md and the headers file.

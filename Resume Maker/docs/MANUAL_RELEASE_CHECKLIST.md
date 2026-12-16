@@ -72,6 +72,7 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 - [ ] On the deployed site, open the browser's developer tools (Network tab), reload, select the page: the response has `Content-Security-Policy` and the other headers listed in SECURITY.md §3, with the reviewed values.
 - [ ] With the Console open, do a full journey (create, type, preview, "Check now", import a file, download PDF and Word, back up and restore): no "Refused to … Content Security Policy" message appears.
 - [ ] Each header has been reviewed against SECURITY.md §3 and the review is noted below.
+- [ ] Opening an app address directly (for example /resumes) opens the app, and after one visit the app opens and makes a PDF with the network off (DEPLOYMENT.md, "After each production deployment").
 
 ## Record
 

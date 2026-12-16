@@ -8,6 +8,12 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-16 20:57:03 IST (UTC+05:30) — 🟠 Claude — Phase 9 M5: ready for Cloudflare Pages
+
+- The build now includes Cloudflare's `_headers` file, generated from the same security settings the browser tests use, plus HTTPS-only and caching rules. App addresses such as /resumes open directly.
+- New `pnpm check:release` (also in CI) verifies the headers, routing, Cloudflare's file limits and the offline file list.
+- New docs/DEPLOYMENT.md: the owner's one-time Cloudflare steps and the checks after each deployment. Nothing is deployed to production until approved.
+
 ### 2026-12-15 21:53:21 IST (UTC+05:30) — 🟠 Claude — Phase 9 M5: works offline
 
 - After one visit, the app opens and works with no internet: open any page, create and edit resumes, preview, download PDF and Word. A small service worker of the app's own stores its program files (never your resumes) and picks up new versions automatically on the next visit.

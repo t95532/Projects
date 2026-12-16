@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { offlineSupport } from './offlinePlugin.ts';
-import { META_CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from './securityHeaders.ts';
+import { cloudflareHeadersFile, META_CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from './securityHeaders.ts';
 
 /**
  * For hosting that cannot send headers (the GitHub Pages test site): the security policy goes into the page itself,
@@ -26,11 +26,26 @@ const securityPolicyInPage = (): Plugin => ({
   },
 });
 
+/** Cloudflare Pages reads response headers from a `_headers` file in the build (securityHeaders.ts). */
+const hostingHeaders = (): Plugin => {
+  let base = '/';
+  return {
+    name: 'applymate-hosting-headers',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: '_headers', source: cloudflareHeadersFile(base) });
+    },
+  };
+};
+
 export default defineConfig({
   // Where the app is served. '/' locally and on Cloudflare Pages; '/Projects/' for the GitHub Pages test site
   // (set by the deploy workflow through APPLYMATE_BASE).
   base: process.env['APPLYMATE_BASE'] ?? '/',
-  plugins: [react(), tailwindcss(), securityPolicyInPage(), offlineSupport()],
+  plugins: [react(), tailwindcss(), securityPolicyInPage(), hostingHeaders(), offlineSupport()],
   server: {
     port: 5173,
     strictPort: true, // fail loudly instead of silently moving to another port

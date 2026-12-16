@@ -52,7 +52,7 @@ The single source is `apps/web/securityHeaders.ts`. The development server does 
 - **Browser tests:** `vite preview` serves the production build with these headers, so every browser test runs under the real policy. The shared fixture `e2e/fixtures.ts` fails any test during which the browser reports a violation (the page's `securitypolicyviolation` event and the browser's own console message, which also covers workers). Proven by removing one allowance: the tests failed and named the blocked style and its file.
 - **Header check:** `e2e/security-headers.spec.ts` checks every header on the page, a deep link, an unknown address, a script and a worker file.
 - **GitHub Pages test site:** Pages cannot send headers, so the deploy build (`APPLYMATE_CSP_META=1`) puts the same policy into the page as the first element of `<head>`, without `frame-ancestors` (browsers ignore it in a meta tag). Checked in a Pages-like setup (files only, 404 fallback): preview and "Check now" work, no violations.
-- **Production (Cloudflare Pages, milestone 5):** the same values as real headers, plus `Strict-Transport-Security`.
+- **Production (Cloudflare Pages, milestone 5):** the same values as real headers, plus `Strict-Transport-Security`: the build writes them to `_headers` from securityHeaders.ts, and `tests/hosting.test.ts` and `pnpm check:release` confirm the file says exactly that (DEPLOYMENT.md).
 
 ```
 Content-Security-Policy:
