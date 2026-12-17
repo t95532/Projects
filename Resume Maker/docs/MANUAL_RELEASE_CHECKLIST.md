@@ -60,6 +60,7 @@ Firefox testing was set aside during development so it would not block other wor
 
 - [ ] Run `pnpm test:e2e:firefox`. Every test must pass; failures are fixed or recorded with the reason.
 - [ ] With NVDA and Firefox, repeat the essentials of section 3 on the editor, the library and My profile (the automated accessibility scan crashes Firefox on these pages, R11).
+- [ ] **Intro video (2026-12-17):** in a private window, the home page opens the intro and the video plays without sound; Skip closes it. (Playwright's Firefox crashes when it loads the video on GitHub's machines, so the automated Firefox tests block the file and check only the written steps.)
 
 ## 6. Printing and PDF viewers (about 15 minutes)
 

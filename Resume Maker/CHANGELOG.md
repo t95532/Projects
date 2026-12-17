@@ -8,6 +8,10 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-17 16:54:04 IST (UTC+05:30) — 🟠 Claude — Firefox intro tests fixed
+
+- Playwright's Firefox crashed when the intro video loaded on GitHub's machines. Its intro tests now block the video and check the written steps instead; real Firefox playback is a manual release check.
+
 ### 2026-12-17 15:56:54 IST (UTC+05:30) — 🟠 Claude — Anonymous visit counting on the Cloudflare site
 
 - Owner decision: count visits with Cloudflare Web Analytics (free, no cookies, does not identify visitors) on https://progressmiles.pages.dev/ only. It shows visits, pages, referrers, countries, devices and load times; it never receives resumes or anything typed. Not click-through rates.

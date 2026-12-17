@@ -10,6 +10,19 @@ test.use({ firstVisit: true });
 
 const intro = (page: Page) => page.getByRole('dialog', { name: 'How ProgressMiles works' });
 const replay = (page: Page) => page.getByRole('button', { name: 'Watch the 30-second intro' });
+const blockVideo = (page: Page) => page.route('**/intro/intro.webm', (route) => route.abort());
+
+/**
+ * Playwright's Firefox on GitHub's Linux runners crashes the page once the video loads ("Page crashed", run
+ * 50018102791, 2026-12-17), so there every test runs with the file blocked and checks the written-steps fallback.
+ * Real Firefox playing the video is a manual check (MANUAL_RELEASE_CHECKLIST.md §5).
+ */
+test.beforeEach(async ({ page, browserName }) => {
+  if (browserName === 'firefox') await blockVideo(page);
+  // Starting Playwright's Firefox and its first page took over 45 s of the 60 s budget on the loaded 8 GB machine
+  // (2026-12-17); the steps themselves take about 30 s. More time, like the WebKit projects; not a retry.
+  test.slow(browserName === 'firefox', 'slow browser start on loaded machines');
+});
 
 test('opens once on the first visit, plays muted, closes with Skip and can be played again', async ({
   page,
@@ -19,10 +32,16 @@ test('opens once on the first visit, plays muted, closes with Skip and can be pl
   const dialog = intro(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('listitem')).toHaveCount(4);
-  await expectNoAxeViolations(page);
+  // The accessibility scan takes about 20 s in Playwright's Firefox and has crashed it on other pages (R11); the
+  // intro is scanned in Chromium and WebKit.
+  if (browserName !== 'firefox') await expectNoAxeViolations(page);
 
   const video = dialog.locator('video');
-  await expect(video).toHaveJSProperty('muted', true);
+  if (browserName === 'firefox') {
+    await expect(dialog.getByText(/The video can’t be played here/)).toBeVisible(); // blocked, see above
+  } else {
+    await expect(video).toHaveJSProperty('muted', true);
+  }
   // Playback is checked in Chromium only: Playwright's WebKit on Windows reports WebM as playable but never loads
   // the file (seen 2026-12-17). Real Safari is a manual check: MANUAL_RELEASE_CHECKLIST.md.
   if (browserName === 'chromium') {
@@ -45,7 +64,7 @@ test('opens once on the first visit, plays muted, closes with Skip and can be pl
 
 test('shows the written steps with a note when the video cannot be loaded', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright’s WebKit on Windows never requests the video (see above)');
-  await page.route('**/intro/intro.webm', (route) => route.abort());
+  await blockVideo(page);
   await page.goto('/');
   await expect(intro(page).getByText(/The video can’t be played here/)).toBeVisible();
   await expect(intro(page).locator('video')).toHaveCount(0);
@@ -65,7 +84,8 @@ test('does not cover other pages opened directly', async ({ page }) => {
   await expect(intro(page)).toHaveCount(0);
 });
 
-test('does not start by itself when reduced motion is asked for', async ({ page }) => {
+test('does not start by itself when reduced motion is asked for', async ({ page, browserName }) => {
+  test.skip(browserName === 'firefox', 'the video is blocked in Playwright’s Firefox (see above)');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const video = intro(page).locator('video');

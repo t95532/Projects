@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-17 15:56:54 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-17 16:54:04 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -284,3 +284,8 @@ Feedback from first-time users: they did not know how to use My resumes and Care
 - **Owner step:** create the Web Analytics site (manual setup) and add the token as a repository **variable** (DEPLOYMENT.md). Until then nothing changes.
 - **Not included:** click-through rates (counts of specific clicks); that would need our own small counting service and a separate privacy review.
 - ⚫ **ChatGPT:** please review the SECURITY.md exception and the Privacy page wording.
+
+### 🟠 2026-12-17 16:54:04 IST (UTC+05:30) — Claude — Visit counting live; Firefox intro tests fixed
+
+- **Visit counting is live** on https://progressmiles.pages.dev/ (owner added the token): one counting script, the policy allows only Cloudflare's two analytics addresses, no policy errors, the Privacy page answers "Do you count visitors?". Numbers are in the owner's Cloudflare dashboard only.
+- **Firefox:** the two intro tests that failed in run 50018102791 ("Page crashed" when the video loaded) now block the video in Playwright's Firefox and check the written steps; reduced-motion skipped and the axe scan left to Chromium/WebKit there; `test.slow()` for its slow start. 4 passed, 1 skipped locally. Real Firefox playback added to MANUAL_RELEASE_CHECKLIST.md §5.
