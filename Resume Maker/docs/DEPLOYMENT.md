@@ -36,6 +36,14 @@ job: `pnpm build`, `pnpm check:release`, creates the Pages project if it does no
    - **Variables** tab: `CLOUDFLARE_PAGES_PROJECT` = the project name from step 1.
 5. The next push to `main` that passes every test publishes to the project.
 
+**Visit counting (optional, free; owner decision 2026-12-17):** Cloudflare dashboard → **Analytics & Logs → Web
+Analytics → Add a site** → enter the `pages.dev` address and choose the **manual** setup (JavaScript snippet), not the
+automatic one, whose injected script the security policy would block. Copy only the `token` value from the snippet. GitHub
+→ Settings → Secrets and variables → Actions → **Variables** tab: `CLOUDFLARE_ANALYTICS_TOKEN` = that token (a
+variable, not a secret: it is visible in the page). The next deployment adds the counting script and allows its two
+Cloudflare addresses in the policy; the Privacy page then says visits are counted. Empty the variable to turn it off.
+Numbers appear under Web Analytics within minutes; ad blockers stop it, so real visits are somewhat higher.
+
 **Custom domain** (after approval): Pages project → Custom domains. `Strict-Transport-Security` includes subdomains:
 every subdomain of that domain must then be served over HTTPS.
 
@@ -49,6 +57,8 @@ through the workflow.
 2. `https://<address>/resumes` opened directly shows the app.
 3. Open the app once, switch the network off, open `/resumes` and reload: the app opens and makes a PDF.
 4. Browser console during a full journey: no security policy errors.
+5. With visit counting on: the page source has the `static.cloudflareinsights.com/beacon.min.js` script, the Privacy
+   page answers "Do you count visitors?", and a visit appears under Web Analytics.
 
 ## Decisions still open (owner)
 

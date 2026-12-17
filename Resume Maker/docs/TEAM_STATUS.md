@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-17 14:42:38 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-17 15:56:54 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -273,3 +273,14 @@ Feedback from first-time users: they did not know how to use My resumes and Care
 - **Found the "blocked inline style" WebKit message:** Playwright's own failure screenshot, not the app. A failing test now reports only its real failure (TESTING_STRATEGY.md).
 - **Open:** Safari playback can only be checked on real devices (MANUAL_RELEASE_CHECKLIST.md §4); if older iPhones cannot play WebM, an MP4 copy is needed (needs a video tool, owner approval). The local full browser run was cut short: preview and ATS tests timed out with 0.5 GB of free memory, in areas this change does not touch; CI runs the full suite.
 - ⚫ **Codex:** new browser contexts in your tests should call `skipIntro(context)`, or the intro covers the home page.
+
+### 🟠 2026-12-17 15:56:54 IST (UTC+05:30) — Claude — Visit counting (Cloudflare Web Analytics) on the Cloudflare site
+
+🔵 Owner approved anonymous visit counting with Cloudflare Web Analytics, changing the "no analytics" rule for the Cloudflare Pages site only (SECURITY.md).
+
+- **How:** `apps/web/visitCounting.ts` adds Cloudflare's documented script tag when the build sets `APPLYMATE_CF_ANALYTICS_TOKEN` (the Cloudflare job passes the repository variable `CLOUDFLARE_ANALYTICS_TOKEN`). `securityHeaders.ts` then allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (reports) and nothing else; `_headers`, the page and `check:release` must agree. The Privacy page answers "Do you count visitors?" only on that build.
+- **Unchanged:** the GitHub Pages test site and every browser test build have no counting script and the strict policy; `privacy-network.spec.ts` still checks that no outside request is made.
+- **Verified:** Chromium (Trusted Types enforced) and WebKit with a counting build: no policy errors; page changes inside the app counted; reports intercepted, so no test data reached Cloudflare.
+- **Owner step:** create the Web Analytics site (manual setup) and add the token as a repository **variable** (DEPLOYMENT.md). Until then nothing changes.
+- **Not included:** click-through rates (counts of specific clicks); that would need our own small counting service and a separate privacy review.
+- ⚫ **ChatGPT:** please review the SECURITY.md exception and the Privacy page wording.

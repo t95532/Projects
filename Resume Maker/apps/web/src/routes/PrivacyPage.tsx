@@ -9,6 +9,9 @@ const DataControls = lazy(async () => {
   return { default: m.DataControls };
 });
 
+/** Only on the Cloudflare Pages site, which counts visits (apps/web/visitCounting.ts). */
+const VISIT_COUNTING = import.meta.env['VITE_VISIT_COUNTING'] === true;
+
 const FACTS = [
   {
     q: 'Where is my data stored?',
@@ -26,6 +29,14 @@ const FACTS = [
     q: 'Does it work without internet?',
     a: `Yes, after your first visit in this browser. ${APP_NAME} keeps a copy of its own program files (not your resumes) so it can open and make PDF and Word files offline. New versions download automatically the next time you are online.`,
   },
+  ...(VISIT_COUNTING
+    ? [
+        {
+          q: 'Do you count visitors?',
+          a: 'Yes, anonymously. This site uses Cloudflare Web Analytics to count visits, which pages are opened, and the country and type of device. It uses no cookies, does not identify you, and never receives your resumes or anything you type. If an ad blocker stops it, the app works the same.',
+        },
+      ]
+    : []),
   {
     q: 'How do I move my resumes to another computer?',
     a: `Download a backup below, then use “Restore from a backup” in ${APP_NAME} on the other computer. The backup file is created on this device and is not uploaded.`,

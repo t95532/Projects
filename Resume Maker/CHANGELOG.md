@@ -8,6 +8,12 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-17 15:56:54 IST (UTC+05:30) — 🟠 Claude — Anonymous visit counting on the Cloudflare site
+
+- Owner decision: count visits with Cloudflare Web Analytics (free, no cookies, does not identify visitors) on https://progressmiles.pages.dev/ only. It shows visits, pages, referrers, countries, devices and load times; it never receives resumes or anything typed. Not click-through rates.
+- Off until the owner adds the repository variable `CLOUDFLARE_ANALYTICS_TOKEN` (DEPLOYMENT.md). Then the Cloudflare build adds Cloudflare's script, its policy allows exactly Cloudflare's two analytics addresses, and the Privacy page says visits are counted. The GitHub Pages test site and every browser test stay without it; `pnpm check:release` fails if page, headers and setting disagree.
+- Checked in Chromium (with Trusted Types) and WebKit against a counting build: no policy errors, page changes inside the app counted, reports answered locally so no test visits reached Cloudflare.
+
 ### 2026-12-17 13:57:48 IST (UTC+05:30) — 🟠 Claude — First-visit intro video
 
 - People opening the app for the first time did not know how to use My resumes and Careers. The home page now opens a 28-second intro once per browser: a muted video with large captions, recorded from the real app, and the same four steps in writing. "Skip intro", Escape or a click outside closes it; "Watch the 30-second intro" plays it again. It does not start by itself under reduced motion, and is not opened on other pages.

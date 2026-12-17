@@ -3,6 +3,12 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { offlineSupport } from './offlinePlugin.ts';
 import { cloudflareHeadersFile, META_CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from './securityHeaders.ts';
+import { VISIT_COUNTING_ENV, visitCountingTag, visitCountingToken } from './visitCounting.ts';
+
+/** Cloudflare Web Analytics token for the Cloudflare Pages build only (visitCounting.ts); undefined elsewhere. */
+const VISIT_COUNTING_TOKEN = visitCountingToken(process.env);
+if (VISIT_COUNTING_TOKEN && process.env['APPLYMATE_CSP_META'] === '1')
+  throw new Error(`${VISIT_COUNTING_ENV} is for the Cloudflare Pages build, not the GitHub Pages test site`);
 
 /**
  * For hosting that cannot send headers (the GitHub Pages test site): the security policy goes into the page itself,
@@ -36,16 +42,29 @@ const hostingHeaders = (): Plugin => {
       base = config.base;
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: '_headers', source: cloudflareHeadersFile(base) });
+      this.emitFile({
+        type: 'asset',
+        fileName: '_headers',
+        source: cloudflareHeadersFile(base, { visitCounting: VISIT_COUNTING_TOKEN !== undefined }),
+      });
     },
   };
 };
+
+/** Cloudflare Web Analytics script, only when the Cloudflare deploy job sets the token (visitCounting.ts). */
+const visitCounting = (): Plugin => ({
+  name: 'applymate-visit-counting',
+  apply: 'build',
+  transformIndexHtml: () => (VISIT_COUNTING_TOKEN ? [visitCountingTag(VISIT_COUNTING_TOKEN)] : []),
+});
 
 export default defineConfig({
   // Where the app is served. '/' locally and on Cloudflare Pages; '/Projects/' for the GitHub Pages test site
   // (set by the deploy workflow through APPLYMATE_BASE).
   base: process.env['APPLYMATE_BASE'] ?? '/',
-  plugins: [react(), tailwindcss(), securityPolicyInPage(), hostingHeaders(), offlineSupport()],
+  plugins: [react(), tailwindcss(), securityPolicyInPage(), hostingHeaders(), visitCounting(), offlineSupport()],
+  // Lets the Privacy page say visits are counted only on the build that counts them.
+  define: { 'import.meta.env.VITE_VISIT_COUNTING': JSON.stringify(VISIT_COUNTING_TOKEN !== undefined) },
   server: {
     port: 5173,
     strictPort: true, // fail loudly instead of silently moving to another port
