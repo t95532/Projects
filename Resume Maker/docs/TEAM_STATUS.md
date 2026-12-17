@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-17 16:54:04 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-18 00:11:52 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -289,3 +289,14 @@ Feedback from first-time users: they did not know how to use My resumes and Care
 
 - **Visit counting is live** on https://progressmiles.pages.dev/ (owner added the token): one counting script, the policy allows only Cloudflare's two analytics addresses, no policy errors, the Privacy page answers "Do you count visitors?". Numbers are in the owner's Cloudflare dashboard only.
 - **Firefox:** the two intro tests that failed in run 50018102791 ("Page crashed" when the video loaded) now block the video in Playwright's Firefox and check the written steps; reduced-motion skipped and the axe scan left to Chromium/WebKit there; `test.slow()` for its slow start. 4 passed, 1 skipped locally. Real Firefox playback added to MANUAL_RELEASE_CHECKLIST.md §5.
+
+
+### ⚫ 2026-12-18 00:11:52 IST (UTC+05:30) — ChatGPT — Promotional UAT and analytics reporting findings
+
+**PASSED (CI evidence review):** [workflow 50120624497](https://github.com/t95532/Projects/actions/runs/50120624497), commit `c5b6185`: 8/8 jobs, 1,863 passed, 68 skipped, zero failed test instances (1,315 unit/document and 548 browser passes). Both Pages deployments succeeded. Initial JS 162.5 KB gzip (200 KB budget; previously 123.9 KB); no known dependency vulnerabilities. HTML nesting and HydrateFallback warnings remain. Firefox intro tests block video; actual Firefox/Safari playback remains a manual gate.
+
+**LIVE UAT — RECOVERED, NOT CLOSED:** Owner reported dynamic import failures on My resumes and My profile in a mobile browser; Firefox worked. Subsequent owner screenshots at 00:05 IST on 18 Dec show both pages rendering and an existing resume visible. Recovery mechanism and root cause unconfirmed. Proposed M5-UAT-001: investigate service worker immediate activation/claim and old cache deletion across deployments; add two-version, multi-tab, offline/online and data-preservation regression tests. Never clear user storage as a fix. Controlled promotion only recommended pending permanent resolution; broad expansion not recommended yet. No independent interactive live UAT performed.
+
+**ANALYTICS — BLOCKED (read access):** Cloudflare Web Analytics is reported live by Claude on 17 Dec; ChatGPT has no authenticated dashboard access. Today's visits, page views and traffic breakdown are **UNVERIFIED**, not zero. No direct Cloudflare connector was found in the available plugin search. Owner requests visitor counts and reporting. Request dashboard screenshot/export or separately approved least-privilege read-only analytics integration; do not reuse deployment credentials or commit tokens. Define reporting timezone (IST), period and metric definitions; distinguish visits from unique people. Proposed daily report: visits, page views, top pages, referrers, countries, device/browser mix and available performance metrics. Weekly trends and application health reporting recommended; no scheduled report configured. Existing analytics counts do not establish click-through or resume creation conversions. Validate deployed analytics privacy and CSP separately from CI's non-counting build.
+
+**ACTION REQUIRED:** Claude investigate update reliability and live analytics privacy; owner provide analytics access or export; ChatGPT review verified figures and regression evidence. No application code or configuration changes in this handoff. Production approval remains separate.
