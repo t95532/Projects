@@ -8,6 +8,13 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-17 13:57:48 IST (UTC+05:30) — 🟠 Claude — First-visit intro video
+
+- People opening the app for the first time did not know how to use My resumes and Careers. The home page now opens a 28-second intro once per browser: a muted video with large captions, recorded from the real app, and the same four steps in writing. "Skip intro", Escape or a click outside closes it; "Watch the 30-second intro" plays it again. It does not start by itself under reduced motion, and is not opened on other pages.
+- The video (2.8 MB) is left out of the offline copy; offline, or where it cannot be played, the written steps show with a note. "Delete everything" also forgets that the intro was seen.
+- `pnpm record:intro` records the video again after a UI change (`pnpm build` first).
+- Tests: found the cause of the "blocked inline style" message seen in WebKit failures: Playwright's own failure screenshot. Failing tests now report only their real failure.
+
 ### 2026-12-16 22:52:18 IST (UTC+05:30) — 🟠 Claude — Live on Cloudflare Pages (test address)
 
 - https://progressmiles.pages.dev/ is published by the workflow after every passing run, with the production security headers; direct addresses and offline use checked on the live site.

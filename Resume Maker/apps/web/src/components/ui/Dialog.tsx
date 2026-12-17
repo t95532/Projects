@@ -7,6 +7,8 @@ const modalClass = 'w-full max-w-lg rounded-card border border-line-subtle bg-ca
 
 type DialogProps = {
   title: string;
+  /** Wider panel, for media such as the intro video. Default false. */
+  wide?: boolean;
   children: ReactNode | ((opts: { close: () => void }) => ReactNode);
   /** Allow closing by clicking outside. Escape always closes. Default true. */
   isDismissable?: boolean;
@@ -18,10 +20,10 @@ type DialogProps = {
  * restored to the trigger on close; Escape closes; background is inert (aria-modal).
  * Use inside <DialogTrigger> (uncontrolled) or with ModalOverlay isOpen (controlled, see ConfirmDialog).
  */
-export function Dialog({ title, children, isDismissable = true, role = 'dialog' }: DialogProps) {
+export function Dialog({ title, children, wide = false, isDismissable = true, role = 'dialog' }: DialogProps) {
   return (
     <ModalOverlay isDismissable={isDismissable} className={overlayClass}>
-      <Modal className={modalClass}>
+      <Modal className={wide ? modalClass.replace('max-w-lg', 'max-w-3xl') : modalClass}>
         <AriaDialog role={role} className="max-h-[85dvh] overflow-auto p-4 sm:p-6 outline-none">
           {({ close }) => (
             <>

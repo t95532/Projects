@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-16 22:56:31 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-17 14:42:38 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -261,3 +261,15 @@ JD-01 automated development UAT accepted. JD-02 remains in progress. The directo
 - 🔵 **Owner:** delete the old `workers.dev` Worker in the Cloudflare dashboard; production launch, custom domain and final brand still need your approval.
 
 **Next (Claude):** track down the intermittent desktop WebKit failure in `data.spec.ts` (the "blocked inline style" message), then release preparation: user guide, release checklist, Firefox pass.
+
+### 🟠 2026-12-17 14:42:38 IST (UTC+05:30) — Claude — First-visit intro video on the home page
+
+Feedback from first-time users: they did not know how to use My resumes and Careers. Owner approved a short intro with a Skip option.
+
+- **What users see:** on the first visit to the home page, a dialog "How ProgressMiles works" with a 28-second muted video (large captions, recorded from the real app) and the same four steps in writing. "Skip intro", Escape or a click outside closes it; it opens by itself only once per browser; "Watch the 30-second intro" on the home page plays it again. Not opened on other pages; no autoplay under reduced motion.
+- **Files:** `apps/web/src/features/intro/IntroDialog.tsx`, `repositories/local/introStore.ts` (one localStorage flag, cleared by "Delete everything"), `apps/web/public/intro/intro.webm` (2.8 MB, kept out of the offline copy; offline the written steps show), `Dialog` got a `wide` option.
+- **Remaking the video:** `pnpm build && pnpm record:intro` after any UI change it shows (home, My resumes, editor, Careers). Watch it before committing.
+- **Tests:** component tests and `e2e/intro.spec.ts`. Every other browser test starts as a returning visitor (`e2e/fixtures.ts`); contexts a test creates itself call `skipIntro(context)`.
+- **Found the "blocked inline style" WebKit message:** Playwright's own failure screenshot, not the app. A failing test now reports only its real failure (TESTING_STRATEGY.md).
+- **Open:** Safari playback can only be checked on real devices (MANUAL_RELEASE_CHECKLIST.md §4); if older iPhones cannot play WebM, an MP4 copy is needed (needs a video tool, owner approval). The local full browser run was cut short: preview and ATS tests timed out with 0.5 GB of free memory, in areas this change does not touch; CI runs the full suite.
+- ⚫ **Codex:** new browser contexts in your tests should call `skipIntro(context)`, or the intro covers the home page.

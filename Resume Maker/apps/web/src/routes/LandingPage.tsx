@@ -1,6 +1,7 @@
 import { APP_NAME, APP_TAGLINE } from '@applymate/resume-schema/brand';
 import { ButtonLink } from '../components/ui/Button.tsx';
 import { Page } from '../components/Page.tsx';
+import { IntroDialog } from '../features/intro/IntroDialog.tsx';
 
 const PRINCIPLES = [
   {
@@ -43,6 +44,7 @@ export function LandingPage() {
           <ButtonLink href="/profile" variant="secondary">
             Set up my profile
           </ButtonLink>
+          <IntroDialog />
         </div>
         <p className="mt-4 text-sm text-ink-muted">Create and export without an account.</p>
       </section>

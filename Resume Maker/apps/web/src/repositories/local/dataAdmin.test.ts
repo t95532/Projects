@@ -259,10 +259,13 @@ describe('delete everything', () => {
     });
     writeDraft('some-resume-id', 1, structuredClone(allFixtures.shortFresher));
     localStorage.setItem('unrelated-key', 'kept');
+    localStorage.setItem('applymate.introSeen', '1');
     await deleteEverything({ store: s, ...s.location });
     expect((await deps.indexedDB.databases()).map((d) => d.name)).not.toContain(s.location.name);
-    // Emergency copies of unsaved edits live outside IndexedDB and are removed too; other keys are untouched.
+    // Emergency copies of unsaved edits and the "intro seen" flag live outside IndexedDB and are removed too; other
+    // keys are untouched.
     expect(localStorage.getItem('applymate.draft:some-resume-id')).toBeNull();
+    expect(localStorage.getItem('applymate.introSeen')).toBeNull();
     expect(localStorage.getItem('unrelated-key')).toBe('kept');
     vi.unstubAllGlobals();
     await vi.waitFor(() => expect(events).toContainEqual({ type: 'erased' }));

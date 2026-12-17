@@ -23,13 +23,25 @@ export const APP_PAGE = '';
 const HOSTING_FILES = new Set(['_headers', '_redirects', '_routes.json']);
 
 /**
+ * Large media that would slow down every first visit (the intro video, features/intro): left to the network.
+ * Offline, the intro shows its written steps instead.
+ */
+const ONLINE_ONLY_FOLDERS = ['intro/'];
+
+/**
  * The built files to store, relative to the app's address (the app page as APP_PAGE). Source maps are for developers and are left out, as are
- * the service worker itself (the browser keeps that) and the hosting service's instruction files.
+ * the service worker itself (the browser keeps that), the hosting service's instruction files and online-only media.
  */
 export function filesToStore(builtFiles: readonly string[]): string[] {
   return builtFiles
     .map((file) => file.replaceAll('\\', '/'))
-    .filter((file) => !file.endsWith('.map') && file !== SERVICE_WORKER_FILE && !HOSTING_FILES.has(file))
+    .filter(
+      (file) =>
+        !file.endsWith('.map') &&
+        file !== SERVICE_WORKER_FILE &&
+        !HOSTING_FILES.has(file) &&
+        !ONLINE_ONLY_FOLDERS.some((folder) => file.startsWith(folder)),
+    )
     .map((file) => (file === 'index.html' ? APP_PAGE : file))
     .toSorted();
 }

@@ -19,6 +19,13 @@ describe('filesToStore', () => {
       ]),
     ).toEqual([APP_PAGE, 'assets/a.css', 'assets/b.js']);
   });
+
+  it('leaves the intro video to the network', () => {
+    expect(filesToStore(['index.html', 'intro/intro.webm', 'intro\\intro.mp4', 'licenses/fonts.txt'])).toEqual([
+      APP_PAGE,
+      'licenses/fonts.txt',
+    ]);
+  });
 });
 
 describe('storedFileFor', () => {

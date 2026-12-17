@@ -4,7 +4,7 @@
  * CPU and network throttling and the Event Timing API. Numbers are printed so every run leaves evidence.
  */
 import { allFixtures } from '@applymate/resume-schema/fixtures';
-import { expect, test, type Page } from './fixtures.ts';
+import { expect, skipIntro, test, type Page } from './fixtures.ts';
 import { dismissNotifications } from './helpers.ts';
 
 test.describe.configure({ timeout: 120_000, mode: 'default' });
@@ -49,6 +49,7 @@ function twoPager() {
 test('N1: first load on a throttled mid-range phone over 4G', async ({ page, browser }) => {
   // Lighthouse's mobile preset: 4x CPU slowdown, ~150 ms latency, ~1.6 Mbps down, ~750 kbps up.
   const context = await browser.newContext({ viewport: { width: 412, height: 823 }, isMobile: true });
+  await skipIntro(context); // measured as a returning visitor, like before the intro; see intro.spec.ts
   const mobile = await context.newPage();
   const cdp = await context.newCDPSession(mobile);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

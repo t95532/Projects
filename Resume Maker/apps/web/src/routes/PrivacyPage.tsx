@@ -12,7 +12,7 @@ const DataControls = lazy(async () => {
 const FACTS = [
   {
     q: 'Where is my data stored?',
-    a: `Only in this browser on this device (its local IndexedDB database for this site). ${APP_NAME} has no server that receives your resume.`,
+    a: `Only in this browser on this device (its local IndexedDB database for this site). ${APP_NAME} has no server that receives your resume. It also remembers, on this device, that you have seen the intro video.`,
   },
   {
     q: 'Do I need an account?',

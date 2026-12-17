@@ -30,6 +30,7 @@ import { mapStorageError } from '../errors.ts';
 import type { AssetRecord } from '../types.ts';
 import { ChangeBus, CHANNEL_NAME } from './changeBus.ts';
 import { clearAllDrafts } from './draftStore.ts';
+import { clearIntroSeen } from './introStore.ts';
 import { ApplyMateDB, DB_NAME, type DexieDeps } from './db.ts';
 import { META_KEYS } from './metaRepository.ts';
 import type { LocalStore } from './store.ts';
@@ -302,6 +303,7 @@ export async function deleteEverything(
   bus.close();
   opts.store?.close();
   clearAllDrafts(); // emergency copies of unsaved edits live outside IndexedDB
+  clearIntroSeen(); // so is the "intro seen" flag
   try {
     await new ApplyMateDB(opts.name ?? DB_NAME, opts.deps).delete();
   } catch (e) {
