@@ -1,9 +1,8 @@
+import { ResumeActions } from './ResumeActions.tsx';
 import { APP_NAME } from '@applymate/resume-schema/brand';
-import { createResume, createResumeFromProfile, type Profile, type ResumeDocument } from '@applymate/resume-schema';
-import { ImportResume } from '../import/ImportResume.tsx';
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { requestPersistenceOnce, useStoreState } from '../../app/StoreProvider.tsx';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useStoreState } from '../../app/StoreProvider.tsx';
 import { Page } from '../../components/Page.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { ConfirmDialog } from '../../components/ui/Dialog.tsx';
@@ -42,15 +41,12 @@ export function LibraryPage() {
 
 type DialogState =
   | { kind: 'none' }
-  | { kind: 'create' }
   | { kind: 'rename'; item: ResumeSummary }
   | { kind: 'delete'; item: ResumeSummary }
   | { kind: 'delete-quarantined'; entry: QuarantineEntry };
 
 function Library({ store }: { store: LocalStore }) {
   const { state, setSort } = useResumeList(store);
-  const navigate = useNavigate();
-  const profile = useProfile(store);
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const close = () => setDialog({ kind: 'none' });
 
@@ -62,22 +58,6 @@ function Library({ store }: { store: LocalStore }) {
       </Notice>
     );
   }
-
-  const create = async ({
-    title,
-    targetRole,
-    fromProfile,
-  }: {
-    title: string;
-    targetRole: string;
-    fromProfile: boolean;
-  }) => {
-    const doc = fromProfile && profile ? createResumeFromProfile(profile, { title }) : createResume({ title });
-    await store.resumes.create(targetRole ? { ...doc, targetRole } : doc);
-    notify({ tone: 'success', title: `Created “${title}”` });
-    void requestPersistenceOnce(store);
-    void navigate(`/resumes/${doc.id}`);
-  };
 
   const rename = async (item: ResumeSummary, title: string) => {
     try {
@@ -114,24 +94,6 @@ function Library({ store }: { store: LocalStore }) {
     );
   };
 
-  const createFromImport = async (doc: ResumeDocument) => {
-    await store.resumes.create(doc);
-    notify({
-      tone: 'success',
-      title: `Imported “${doc.title}”`,
-      description: 'Check each section: job titles, employers and dates may need fixing.',
-    });
-    void requestPersistenceOnce(store);
-    void navigate(`/resumes/${doc.id}`);
-  };
-
-  const createButton = (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button onPress={() => setDialog({ kind: 'create' })}>Create resume</Button>
-      <ImportResume onCreate={createFromImport} />
-    </div>
-  );
-
   return (
     <div className="flex flex-col gap-6">
       <BackupReminder store={store} items={state.items} />
@@ -153,13 +115,13 @@ function Library({ store }: { store: LocalStore }) {
       ) : null}
 
       {state.items.length === 0 ? (
-        <EmptyState title="No resumes yet" actions={createButton}>
+        <EmptyState title="No resumes yet" actions={<ResumeActions />}>
           <p>Create your first resume. It is saved automatically in this browser — nothing is uploaded.</p>
         </EmptyState>
       ) : (
         <>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            {createButton}
+            <ResumeActions />
             <div className="w-full sm:w-56">
               <SelectField
                 label="Sort by"
@@ -188,16 +150,6 @@ function Library({ store }: { store: LocalStore }) {
         </>
       )}
 
-      <ResumeTitleDialog
-        isOpen={dialog.kind === 'create'}
-        onOpenChange={(open) => !open && close()}
-        heading="Create a resume"
-        submitLabel="Create resume"
-        initialTitle="My resume"
-        withTargetRole
-        withProfileOption={profile !== undefined}
-        onSubmit={create}
-      />
       <ResumeTitleDialog
         isOpen={dialog.kind === 'rename'}
         onOpenChange={(open) => !open && close()}
@@ -312,33 +264,6 @@ function QuarantineNotice({
       </ul>
     </Notice>
   );
-}
-
-/** The master profile, if one exists (kept current across tabs). Unreadable profiles count as none. */
-function useProfile(store: LocalStore): Profile | undefined {
-  const [profile, setProfile] = useState<Profile | undefined>(undefined);
-  useEffect(() => {
-    let cancelled = false;
-    const load = () => {
-      store.profiles.get().then(
-        (p) => {
-          if (!cancelled) setProfile(p);
-        },
-        () => {
-          if (!cancelled) setProfile(undefined);
-        },
-      );
-    };
-    load();
-    const unsubscribe = store.bus.subscribe((e) => {
-      if (e.type === 'cleared' || (e.type !== 'erased' && e.table === 'profiles')) load();
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [store]);
-  return profile;
 }
 
 function plural(n: number, one: string, many: string) {

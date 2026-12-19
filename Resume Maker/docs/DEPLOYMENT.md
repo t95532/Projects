@@ -64,3 +64,14 @@ through the workflow.
 
 - Final brand, production domain and its clearance (BRAND_DECISION.md); approval of the production launch.
 - Source maps: published with the build (the code is public in this repository anyway); can be left out if preferred.
+
+## Verify upgrades with two tabs (M5-UAT-001)
+
+Use two distinct builds on one local or staging origin and a disposable browser profile. Keep unrelated user data out of the test. A refresh can leave the old worker in control while another tab is open.
+
+1. Serve A. Wait for the service worker to control the page. Create a synthetic resume, edit the name, wait for autosave and record the editor URL and current cache name.
+2. Open a second tab on the same origin. Serve B with different asset hashes, request a worker update and wait for its **installed, waiting** state. Confirm both caches exist.
+3. Go offline. In tab two open /profile and /resumes directly. Verify both screens render. In tab one download PDF and Word and confirm both files have content.
+4. Reconnect and close tab two. B must still be waiting and the cache for A must still exist.
+5. Close the editor and reopen its URL. Confirm B activates, A's cache disappears, the saved name remains and both routes still open. Repeat on a real phone with a backgrounded tab.
+6. If this fails, capture browser version, failed asset URL and content type, build IDs and worker states. Keep resume contents out of logs. Never clear site data as a recovery step.

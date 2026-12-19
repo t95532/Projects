@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { APP_NAME, APP_TAGLINE } from '@applymate/resume-schema/brand';
 import { ButtonLink } from '../components/ui/Button.tsx';
 import { Page } from '../components/Page.tsx';
 import { IntroDialog } from '../features/intro/IntroDialog.tsx';
+
+const ResumeActions = lazy(async () => ({
+  default: (await import('../features/library/ResumeActions.tsx')).ResumeActions,
+}));
 
 const PRINCIPLES = [
   {
@@ -17,8 +22,8 @@ const PRINCIPLES = [
     body: 'Clear explanations of how applicant tracking systems may read your resume, without invented vendor scores.',
   },
   {
-    title: 'Reuse your experience',
-    body: 'Keep your experience in My profile and reuse it when creating a resume for another role.',
+    title: 'Reuse your contact details',
+    body: 'Save your contact details and professional links in My profile to use them in new resumes.',
   },
 ] as const;
 
@@ -37,16 +42,23 @@ export function LandingPage() {
           {APP_TAGLINE}
         </h2>
         <p className="mt-2 max-w-prose leading-relaxed text-ink-muted">
-          Start a new resume, import a PDF or Word file, or pick up a saved draft in My resumes.
+          Start from scratch or import a PDF or Word file. Review your changes before downloading.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink href="/resumes">Go to my resumes</ButtonLink>
+        <div className="mt-6 min-h-11">
+          <Suspense fallback={<output>Loading resume tools…</output>}>
+            <ResumeActions />
+          </Suspense>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <ButtonLink variant="secondary" href="/resumes">
+            Go to my resumes
+          </ButtonLink>
           <ButtonLink href="/profile" variant="secondary">
             Set up my profile
           </ButtonLink>
           <IntroDialog />
         </div>
-        <p className="mt-4 text-sm text-ink-muted">Create and export without an account.</p>
+        <p className="mt-4 text-sm text-ink-muted">No account needed. Export to PDF or editable Word for free.</p>
       </section>
 
       <section aria-labelledby="principles-heading" className="mt-12">

@@ -3,7 +3,7 @@
  * delete everything (database really gone, other tabs told), temporary mode when IndexedDB is blocked.
  */
 import { readFile } from 'node:fs/promises';
-import { expect, skipIntro, test, type Page } from './fixtures.ts';
+import { expect, test, type Page } from './fixtures.ts';
 import { expectNoAxeViolations } from './helpers.ts';
 
 const titles = (page: Page) => page.getByRole('list', { name: 'Resumes' }).getByRole('heading', { level: 2 });
@@ -74,7 +74,6 @@ test('download a backup, then restore it as copies in a fresh browser', async ({
 
   // A different browser profile (empty storage).
   const context = await browser.newContext();
-  await skipIntro(context);
   const fresh = await context.newPage();
   await chooseBackup(fresh, backup);
   const dialog = fresh.getByRole('alertdialog', { name: 'Restore from this backup?' });

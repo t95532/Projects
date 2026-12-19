@@ -8,6 +8,13 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-19 20:31:06 IST (UTC+05:30) — ChatGPT and Codex — Safer updates and direct resume actions
+
+- Let replacement service workers wait for open tabs before retiring older cached files. Resume storage is unchanged.
+- Create or import directly from Home through the same controls as My resumes. Opening Home alone does not start IndexedDB.
+- Open the intro on request only and stop writing a viewing flag. Keep the written fallback, keyboard controls and reduced-motion behavior.
+- Describe reusable contact details and the employer directory accurately. Updated automated tests, privacy guidance and the [M5 handoff](docs/TEAM_STATUS.md).
+
 ### 2026-12-17 16:54:04 IST (UTC+05:30) — 🟠 Claude — Firefox intro tests fixed
 
 - Playwright's Firefox crashed when the intro video loaded on GitHub's machines. Its intro tests now block the video and check the written steps instead; real Firefox playback is a manual release check.

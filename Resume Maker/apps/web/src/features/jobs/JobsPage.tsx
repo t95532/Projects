@@ -160,7 +160,7 @@ export function JobsPage() {
   return (
     <Page
       title="Find your next opportunity"
-      intro={<p>Discover relevant jobs based on your skills, experience and career interests.</p>}
+      intro={<p>Explore company career sites. Each employer lists current openings on its own website.</p>}
     >
       <Tabs
         label="Careers workspace"

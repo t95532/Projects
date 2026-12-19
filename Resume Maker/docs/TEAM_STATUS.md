@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-18 00:11:52 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-19 20:31:06 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -300,3 +300,26 @@ Feedback from first-time users: they did not know how to use My resumes and Care
 **ANALYTICS — BLOCKED (read access):** Cloudflare Web Analytics is reported live by Claude on 17 Dec; ChatGPT has no authenticated dashboard access. Today's visits, page views and traffic breakdown are **UNVERIFIED**, not zero. No direct Cloudflare connector was found in the available plugin search. Owner requests visitor counts and reporting. Request dashboard screenshot/export or separately approved least-privilege read-only analytics integration; do not reuse deployment credentials or commit tokens. Define reporting timezone (IST), period and metric definitions; distinguish visits from unique people. Proposed daily report: visits, page views, top pages, referrers, countries, device/browser mix and available performance metrics. Weekly trends and application health reporting recommended; no scheduled report configured. Existing analytics counts do not establish click-through or resume creation conversions. Validate deployed analytics privacy and CSP separately from CI's non-counting build.
 
 **ACTION REQUIRED:** Claude investigate update reliability and live analytics privacy; owner provide analytics access or export; ChatGPT review verified figures and regression evidence. No application code or configuration changes in this handoff. Production approval remains separate.
+
+### 2026-12-19 20:31:06 IST (UTC+05:30) — ChatGPT and Codex — M5 reliability and first visit
+
+**Decision** Keep the existing free stack. No new paid APIs, services, subscriptions, cloud accounts or billing changes. Check usage allowances before new automation. Any spending needs separate owner approval. The assignments below describe responsibilities, not additional agents or scheduled work.
+
+| Order | ChatGPT · product and UAT | Codex · engineering | Exit condition |
+| --- | --- | --- | --- |
+| P0 · implemented locally | Review the mobile incident and test two versions | Let the replacement worker wait for open clients. Retain existing storage and first-install offline support. | Local upgrade check passed. Keep M5-UAT-001 open for affected mobile browser and staging. |
+| P0 · release gates | Collect real Android, iOS, Firefox, Safari, keyboard, NVDA, print and desktop Word evidence against the checklist. Confirm brand and domain with owner. | Recheck main CI, deep links, CSP, export samples and rollback on the candidate. Investigate reproducible failures. | No unresolved critical journeys. Owner approves release. Use Cloudflare for shared routes. GitHub Pages fallback can return 404. |
+| P1 · implemented locally | Align promises with actual profile fields and employer directory | Share create/import actions between home and library. Make the intro opt-in. Keep old data cleanup. | Check first visit, blocked storage, file picker, keyboard focus, fallback and reduced motion. Refresh tour recording before release. |
+| P1 · next | Review Studio homepage, sample resumes for Indian freshers and experienced applicants, FAQs, help and feedback copy | Show real template previews from existing layouts, add accessible template selection and downloadable samples. Preserve #9D426B and the initial JS budget. | Test narrow screens, keyboard operation, accurate preview and PDF/Word parity. |
+| P1 · validation | Define anonymous counts for visits, starts, completed drafts and exports. Gather voluntary feedback from early testers. | Evaluate zero-cost measurement with the existing privacy policy and CSP. No resume content, filenames, job text or persistent identifiers. | Document network destinations and consent decisions before enabling events. Current visits alone cannot measure conversions. |
+| P2 · guidance | Define transparent completeness checks, role examples, guided steps, skill coverage and actionable suggestions | Reuse ATS and job match rules, improve existing backup reminders, add guided creation. | Explain every result, allow optional sections, avoid invented ATS scores. |
+| P2 · retention | Validate demand for role versions, comparisons, application tracking and cover letters | Extend duplication with local history and comparison, link applications to resume versions, add editable letter templates. | Bound storage use, test migration, backup, restore, deletion and offline use. |
+| P3 · optional | Review demand for dark mode and monetization | Audit contrast in both themes. Keep AI, live job ingestion, paid APIs, mandatory login and cloud sync on hold. | JD-01 automated acceptance stands. JD-02 source permission and JD-03 remain gated. |
+
+**Evidence** Base [bee8307](https://github.com/t95532/Projects/actions/runs/50129154121) passed on GitHub. That run predates these changes. See [upgrade procedure](DEPLOYMENT.md#verify-upgrades-with-two-tabs-m5-uat-001) and [manual sign-off](MANUAL_RELEASE_CHECKLIST.md).
+
+**Local results** pnpm check passed with 1,315 passes and 28 skips across 46 files. An earlier concurrent run split one skills edit into two undo groups. The full suite passed when run separately. Monitor timing under load. Bundle and release checks passed at 162.6 KB gzip of 200 KB, 93 files, analytics disabled. Desktop and emulated mobile Chromium 158 passed 96/96 targeted Playwright cases across shell, intro, library, data, import, offline and Jobs. A temporary runner config was restored before the clean browser run. No fresh Firefox or WebKit result.
+
+**Update experiment** Two local production builds using the revised lifecycle, caches 19d2cdbec4d1b07c and 441639cb064fd207. B waited while A served offline profile and library routes. PDF and Word downloads completed in the other tab. After both tabs closed only B remained and the synthetic editor name survived. This mitigates one plausible cause of the mobile incident. Existing broken sessions and real-device upgrade behavior still require verification.
+
+**Rollback** Revert this change as one unit if needed. No database migration. Protect browser data and keep the current stable host available. A deployed worker update takes effect after tabs using the previous version close.
