@@ -4,12 +4,12 @@
  *
  * - Install: stores every built file of this version, fetched fresh (not from the browser's HTTP cache); the app
  *   page under the app's own address (offlineRules.ts, APP_PAGE).
- * - Activate: takes over at once and deletes the stores of earlier versions.
+ * - Activate: waits for tabs using the previous worker to close before removing old caches.
  * - Fetch: answers the app's own files from the store, and app addresses with the app page; everything else
  *   (another website, a non-GET request) goes to the network untouched. Nothing a person types is ever stored.
  *
- * A new deployment changes this file, so the browser installs the new version on the next visit and the page after
- * that uses it. If the worker fails or is unsupported, the app works online as before.
+ * A new deployment changes this file, so the browser installs the new version on the next visit and activates it
+ * once no tabs use the previous version. If the worker fails or is unsupported, the app works online as before.
  *
  * Written against the DOM types the rest of the app uses; the few worker-only APIs are reached through small
  * checks instead of the WebWorker type library, which cannot be combined with DOM in one project.
@@ -32,7 +32,7 @@ const isExtendable = (event: Event): event is ExtendableEventLike => hasMethod(e
 const isFetch = (event: Event): event is FetchEventLike =>
   isExtendable(event) && hasMethod(event, 'respondWith') && Reflect.get(event, 'request') instanceof Request;
 
-/** Calls a worker-only method such as `skipWaiting()` or `clients.claim()`, if the browser provides it. */
+/** Calls a worker-only method such as `clients.claim()`, if the browser provides it. */
 async function callIfPresent(owner: unknown, name: string): Promise<void> {
   if (typeof owner !== 'object' || owner === null) return;
   const method: unknown = Reflect.get(owner, name);
@@ -57,7 +57,7 @@ async function storeFile(cache: Cache, file: string): Promise<void> {
 async function storeThisVersion(): Promise<void> {
   const cache = await caches.open(CACHE);
   await Promise.all([...STORED].map(async (file) => storeFile(cache, file)));
-  await callIfPresent(globalThis, 'skipWaiting');
+  // Keep the old worker and its lazy chunks available to open editors until their last tab closes.
 }
 
 async function replaceEarlierVersions(): Promise<void> {

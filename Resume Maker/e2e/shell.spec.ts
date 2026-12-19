@@ -115,3 +115,19 @@ test('production bundle respects reduced motion preference', async ({ page }) =>
     .evaluate((el) => getComputedStyle(el).animationDuration);
   expect(parseFloat(duration)).toBeLessThan(0.05);
 });
+
+test('home offers creation and file import without opening the tour', async ({ page }) => {
+  await page.goto('/');
+  const create = page.getByRole('button', { name: 'Create resume', exact: true });
+  await expect(create).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await create.click();
+  await expect(page.getByRole('dialog', { name: 'Create a resume' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(create).toBeFocused();
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: /Import a resume/ }).click(),
+  ]);
+  await chooser.setFiles([]);
+});

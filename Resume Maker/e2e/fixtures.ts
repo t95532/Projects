@@ -7,7 +7,7 @@
  * which also covers workers. Pages a test opens in a context it creates itself (`browser.newContext()`) are not
  * watched; the journeys in those tests are covered by other tests in the normal context.
  */
-import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
 export { expect } from '@playwright/test';
 export type { Locator, Page, Request } from '@playwright/test';
@@ -15,33 +15,7 @@ export type { Locator, Page, Request } from '@playwright/test';
 const VIOLATION =
   /CSP violation:|Content[- ]Security[- ]Policy|Refused to (apply|execute|load|evaluate|create|connect|frame)/i;
 
-/** Same key as apps/web/src/repositories/local/introStore.ts. */
-const INTRO_SEEN_KEY = 'applymate.introSeen';
-
-/**
- * Starts a browser context as a returning visitor, so the home page does not open the first-visit intro over the
- * page under test. For contexts a test creates itself; every test's own context does this unless it sets
- * `test.use({ firstVisit: true })` (e2e/intro.spec.ts).
- */
-export async function skipIntro(context: BrowserContext): Promise<void> {
-  await context.addInitScript((key) => {
-    try {
-      localStorage.setItem(key, '1');
-    } catch {
-      // storage blocked: the intro then never opens by itself anyway
-    }
-  }, INTRO_SEEN_KEY);
-}
-
-export const test = base.extend<{ securityPolicyGuard: void; firstVisit: boolean; returningVisitor: void }>({
-  firstVisit: [false, { option: true }],
-  returningVisitor: [
-    async ({ context, firstVisit }, use) => {
-      if (!firstVisit) await skipIntro(context);
-      await use();
-    },
-    { auto: true },
-  ],
+export const test = base.extend<{ securityPolicyGuard: void }>({
   securityPolicyGuard: [
     async ({ context }, use, testInfo) => {
       const violations: string[] = [];

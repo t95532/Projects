@@ -1,5 +1,5 @@
 /**
- * Records the first-visit intro video (apps/web/src/features/intro) from the real app: `pnpm record:intro`.
+ * Records the optional intro video (apps/web/src/features/intro) from the real app: `pnpm record:intro`.
  * Run it again after a UI change that the video shows, then watch the result before committing it.
  *
  * It builds nothing: run `pnpm build` first. It serves apps/web/dist with `vite preview` on its own port, clicks
@@ -180,7 +180,6 @@ try {
     bypassCSP: true,
     serviceWorkers: 'block',
   });
-  await context.addInitScript(() => localStorage.setItem('applymate.introSeen', '1'));
   await context.addInitScript(installOverlay);
   const page = await context.newPage();
   const started = Date.now();

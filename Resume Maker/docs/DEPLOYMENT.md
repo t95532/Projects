@@ -1,4 +1,8 @@
-# Deployment: Cloudflare Pages
+# Deployment · GitHub Pages only
+
+As of 2026-12-19 20:37:22 IST (UTC+05:30), pushes to main and manual runs publish only to [GitHub Pages](https://t95532.github.io/Projects/) after the existing gates. Cloudflare deployment is suspended until explicit owner confirmation. Do not rerun historical dual-deployment workflows. To restore the checkpoint, restore only the Resume Maker directory from bee8307 and retain the current GitHub Pages workflow and deployment instructions.
+
+## Historical Cloudflare configuration (inactive)
 
 Phase 9 milestone 5. Production hosting is approved as Cloudflare (owner, 2026-12-12). On 2026-12-16 the owner first
 uploaded a build as a Cloudflare Worker, then chose **Cloudflare Pages** instead (its address, `<project>.pages.dev`,
@@ -15,9 +19,9 @@ still need the owner's approval** (docs/BRAND_DECISION.md). The GitHub Pages sit
 | Works offline after the first visit | `sw.js` stores the app's own files; the app page under `/`, because Cloudflare redirects `/index.html` to `/` and browsers refuse a redirected page | `e2e/offline.spec.ts`, `pnpm check:release`, a local server that redirects like Cloudflare |
 | Within Cloudflare's limits | 25 MiB a file, 20,000 files (today about 80 files, 22.5 MiB including source maps) | `pnpm check:release` |
 
-## How it is deployed
+## Previous deployment process (inactive)
 
-The workflow's **Publish to Cloudflare Pages** job runs after the checks and browser tests pass, like the GitHub Pages
+The old workflow's **Publish to Cloudflare Pages** job ran after the checks and browser tests pass, like the GitHub Pages
 job: `pnpm build`, `pnpm check:release`, creates the Pages project if it does not exist yet, then
 `wrangler pages deploy apps/web/dist` to the production branch of the project. Until the two secrets and the project-name variable exist, it only prints a note and publishes nothing.
 
@@ -64,3 +68,14 @@ through the workflow.
 
 - Final brand, production domain and its clearance (BRAND_DECISION.md); approval of the production launch.
 - Source maps: published with the build (the code is public in this repository anyway); can be left out if preferred.
+
+## Verify upgrades with two tabs (M5-UAT-001)
+
+Use two distinct builds on one local or staging origin and a disposable browser profile. Keep unrelated user data out of the test. A refresh can leave the old worker in control while another tab is open.
+
+1. Serve A. Wait for the service worker to control the page. Create a synthetic resume, edit the name, wait for autosave and record the editor URL and current cache name.
+2. Open a second tab on the same origin. Serve B with different asset hashes, request a worker update and wait for its **installed, waiting** state. Confirm both caches exist.
+3. Go offline. In tab two open /profile and /resumes directly. Verify both screens render. In tab one download PDF and Word and confirm both files have content.
+4. Reconnect and close tab two. B must still be waiting and the cache for A must still exist.
+5. Close the editor and reopen its URL. Confirm B activates, A's cache disappears, the saved name remains and both routes still open. Repeat on a real phone with a backgrounded tab.
+6. If this fails, capture browser version, failed asset URL and content type, build IDs and worker states. Keep resume contents out of logs. Never clear site data as a recovery step.

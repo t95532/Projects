@@ -1,8 +1,5 @@
 /**
- * First-visit intro (2026-12-17): people opening the app for the first time did not know how to use My resumes and
- * Careers. The home page opens a short, muted video with captions in it once per browser; it can be skipped
- * (button, Escape, click outside) and played again from the home page.
- *
+ * Optional home page tour. Skip, Escape and clicking outside close it.
  * - The video is recorded from the real app by scripts/record-intro.mjs, so it can be remade after UI changes.
  * - It has no sound: browsers only start muted videos by themselves, and many people watch with sound off.
  * - The written steps under it say the same, for screen readers, people who skip it, and browsers that cannot play
@@ -10,12 +7,11 @@
  * - It does not start by itself when the system asks for reduced motion.
  */
 import { APP_NAME } from '@applymate/resume-schema/brand';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, ButtonLink } from '../../components/ui/Button.tsx';
 import { Dialog } from '../../components/ui/Dialog.tsx';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
-import { introSeen, markIntroSeen } from '../../repositories/local/introStore.ts';
 
 /** Served from public/intro/, recorded by scripts/record-intro.mjs. */
 export const INTRO_VIDEO_PATH = 'intro/intro.webm';
@@ -58,14 +54,8 @@ function IntroVideo() {
   );
 }
 
-/** "Watch the intro" button for the home page; opens the intro by itself on the first visit in this browser. */
 export function IntroDialog() {
-  const [isOpen, setOpen] = useState(() => introSeen() === false);
-  useEffect(() => {
-    // Shown once: from now on it opens only from the button.
-    if (isOpen) markIntroSeen();
-  }, [isOpen]);
-
+  const [isOpen, setOpen] = useState(false);
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
       <Button variant="secondary">Watch the 30-second intro</Button>

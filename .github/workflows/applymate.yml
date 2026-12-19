@@ -2,8 +2,7 @@
 # Runs when anything under "Resume Maker/" (or this file) changes on main, and on demand.
 # The site is published only if every check and the Chromium and WebKit browser tests pass.
 # Firefox is deferred by owner decision (R16): it runs and reports but cannot block publishing.
-# GitHub Pages is the test host. Cloudflare Pages gets the same build with real headers once the owner has added the
-# two secrets and the project-name variable; the production launch still needs the owner's approval.
+# GitHub Pages only. Cloudflare publishing requires separate owner approval.
 name: ApplyMate
 
 on:
@@ -58,7 +57,7 @@ jobs:
       - name: Production bundle check (no dev-only code, JS size budget)
         run: pnpm check:bundle
 
-      - name: Release build check for Cloudflare Pages (headers, routing, file limits, offline list)
+      - name: Local release build validation (headers, routing, file limits, offline list)
         run: pnpm check:release
 
       - name: Upload generated documents and visual diffs
@@ -133,6 +132,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -172,71 +172,3 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v5
-
-  cloudflare:
-    name: Publish to Cloudflare Pages (pages.dev address)
-    needs: [checks, e2e]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # Publishes only once the owner has added both secrets and the project name (Resume Maker/docs/DEPLOYMENT.md);
-      # until then it skips. The project name is a repository variable, so it is not written into the code.
-      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
-      # Anonymous visit counting with Cloudflare Web Analytics, on this site only (apps/web/visitCounting.ts). Off while
-      # the repository variable is empty. Used by the build and by the release check, which must agree.
-      APPLYMATE_CF_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_ANALYTICS_TOKEN }}
-    steps:
-      - name: Skip until the Cloudflare secrets and project name exist
-        if: env.HAS_CLOUDFLARE != 'true'
-        run: echo "CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_PAGES_PROJECT is not set, so nothing is published (docs/DEPLOYMENT.md)."
-        working-directory: .
-
-      - uses: actions/checkout@v7
-        if: env.HAS_CLOUDFLARE == 'true'
-
-      - uses: pnpm/action-setup@v6
-        if: env.HAS_CLOUDFLARE == 'true'
-        with:
-          package_json_file: Resume Maker/package.json
-
-      - uses: actions/setup-node@v7
-        if: env.HAS_CLOUDFLARE == 'true'
-        with:
-          node-version-file: Resume Maker/.nvmrc
-          cache: pnpm
-          cache-dependency-path: Resume Maker/pnpm-lock.yaml
-
-      - name: Install dependencies
-        if: env.HAS_CLOUDFLARE == 'true'
-        run: pnpm install --frozen-lockfile
-
-      - name: Production build (real security headers in _headers, no in-page policy)
-        if: env.HAS_CLOUDFLARE == 'true'
-        run: pnpm build
-
-      - name: Release build check
-        if: env.HAS_CLOUDFLARE == 'true'
-        run: pnpm check:release
-
-      # Creates the Pages project on the first run, so the owner never has to use the dashboard's create screen
-      # (since 2026-11 its main options all make a Worker on workers.dev). An existing project is left as it is.
-      - name: Create the Cloudflare Pages project if it does not exist yet
-        if: env.HAS_CLOUDFLARE == 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-        run: |
-          if pnpm dlx wrangler@4 pages project list | grep -qw "$PROJECT"; then
-            echo "Pages project $PROJECT exists."
-          else
-            pnpm dlx wrangler@4 pages project create "$PROJECT" --production-branch main
-          fi
-
-      - name: Deploy to Cloudflare Pages (production branch)
-        if: env.HAS_CLOUDFLARE == 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-        run: pnpm dlx wrangler@4 pages deploy apps/web/dist --project-name "$PROJECT" --branch main --commit-dirty=true

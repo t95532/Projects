@@ -2,7 +2,7 @@
  * Resume library in real browsers: persistence in IndexedDB, keyboard journeys, multiple tabs,
  * damaged-data handling, accessibility and reflow.
  */
-import { expect, skipIntro, test, type Page } from './fixtures.ts';
+import { expect, test, type Page } from './fixtures.ts';
 import { dismissNotifications, expectNoAxeViolations, expectNoHorizontalOverflow, tabTo } from './helpers.ts';
 
 const FIREFOX_AXE_SELECT_CRASH = 'R11: Firefox crashes in axe-core accessible-name computation on the Select trigger';
@@ -29,7 +29,6 @@ async function createResume(page: Page, title: string, { stayInEditor = false } 
 test('pages that do not need storage never open IndexedDB; the library does', async ({ browser }) => {
   // Fresh context: IndexedDB starts empty.
   const context = await browser.newContext();
-  await skipIntro(context);
   const page = await context.newPage();
   const databases = () => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
   for (const path of ['/', '/privacy']) {

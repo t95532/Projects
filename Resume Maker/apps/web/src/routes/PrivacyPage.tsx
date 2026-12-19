@@ -15,7 +15,7 @@ const VISIT_COUNTING = import.meta.env['VITE_VISIT_COUNTING'] === true;
 const FACTS = [
   {
     q: 'Where is my data stored?',
-    a: `Only in this browser on this device (its local IndexedDB database for this site). ${APP_NAME} has no server that receives your resume. It also remembers, on this device, that you have seen the intro video.`,
+    a: `Only in this browser on this device (its local IndexedDB database for this site). ${APP_NAME} has no server that receives your resume.`,
   },
   {
     q: 'Do I need an account?',
@@ -27,7 +27,7 @@ const FACTS = [
   },
   {
     q: 'Does it work without internet?',
-    a: `Yes, after your first visit in this browser. ${APP_NAME} keeps a copy of its own program files (not your resumes) so it can open and make PDF and Word files offline. New versions download automatically the next time you are online.`,
+    a: `Yes, after your first visit in this browser. ${APP_NAME} keeps a copy of its own program files (not your resumes) so it can open and make PDF and Word files offline. New versions download automatically when you are online. Close all open tabs for this site and reopen it to use the update.`,
   },
   ...(VISIT_COUNTING
     ? [
