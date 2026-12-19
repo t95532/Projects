@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useHref, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useHref, useLocation, useNavigate } from 'react-router';
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { APP_NAME } from '../components/Page.tsx';
 import { markRouteFocus } from '../components/routeFocus.ts';
@@ -9,6 +9,7 @@ import { StoreProvider } from './StoreProvider.tsx';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
+  { to: '/#gallery', label: 'Templates', end: true },
   { to: '/resumes', label: 'My resumes', end: false },
   { to: '/profile', label: 'My profile', end: false },
   { to: '/jobs', label: 'Careers', end: false },
@@ -110,35 +111,44 @@ export function AppShell() {
               <ul className="flex flex-wrap justify-center gap-1 sm:justify-end">
                 {NAV.map((item) => (
                   <li key={item.to} className="min-w-0 grow basis-[30%] sm:grow-0 sm:basis-auto">
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) =>
-                        `flex min-h-11 items-center justify-center rounded-control px-1 text-center text-sm font-medium no-underline sm:px-3 ${
-                          isActive
-                            ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4'
-                            : 'text-ink hover:bg-surface-sunken'
-                        }`
-                      }
-                    >
-                      {item.to === '/jobs' && (
-                        <svg
-                          aria-hidden="true"
-                          focusable="false"
-                          className="mr-1.5 size-4 shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <rect x="2" y="7" width="20" height="14" rx="2" />
-                          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3" />
-                        </svg>
-                      )}
-                      {item.label}
-                    </NavLink>
+                    {item.to === '/#gallery' ? (
+                      <Link
+                        to={item.to}
+                        className="flex min-h-11 items-center justify-center rounded-control px-1 text-sm font-medium text-ink no-underline hover:bg-surface-sunken sm:px-3"
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        className={({ isActive }) =>
+                          `flex min-h-11 items-center justify-center rounded-control px-1 text-center text-sm font-medium no-underline sm:px-3 ${
+                            isActive
+                              ? 'bg-primary-subtle text-primary underline decoration-2 underline-offset-4'
+                              : 'text-ink hover:bg-surface-sunken'
+                          }`
+                        }
+                      >
+                        {item.to === '/jobs' && (
+                          <svg
+                            aria-hidden="true"
+                            focusable="false"
+                            className="mr-1.5 size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <rect x="2" y="7" width="20" height="14" rx="2" />
+                            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3" />
+                          </svg>
+                        )}
+                        {item.label}
+                      </NavLink>
+                    )}
                   </li>
                 ))}
               </ul>

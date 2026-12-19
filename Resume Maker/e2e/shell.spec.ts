@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow, tabTo, WEBKIT_LINK_TAB_REASON } from './helpers.ts';
 
 const PAGES = [
-  { path: '/', h1: 'Build a professional resume, privately', title: 'ProgressMiles — private resume maker' },
+  { path: '/', h1: 'Your story, on paper.', title: 'ProgressMiles — private resume maker' },
   { path: '/resumes', h1: 'My resumes', title: 'My resumes · ProgressMiles' },
   { path: '/privacy', h1: 'Privacy', title: 'Privacy · ProgressMiles' },
   { path: '/no-such-page', h1: 'Page not found', title: 'Page not found · ProgressMiles' },
@@ -135,4 +135,17 @@ test('home offers creation and file import without opening the tour', async ({ p
     page.getByRole('button', { name: /Import a resume/ }).click(),
   ]);
   await chooser.setFiles([]);
+});
+
+test('Studio samples and template previews', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Next template' }).click();
+  await page.getByRole('button', { name: 'Open full resume preview' }).click();
+  await expect(page.getByRole('dialog', { name: 'Creative' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Sample job description').selectOption({ label: 'Data analyst' });
+  await expect(page.getByText('Power BI', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Templates', exact: true }).click();
+  await expect(page.locator('#gallery')).toBeInViewport();
+  await expect(page.locator('#gallery button')).toHaveCount(6);
 });

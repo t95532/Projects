@@ -24,7 +24,7 @@ async function axeViolations(container: Element) {
 }
 
 const PAGES = [
-  { path: '/', h1: 'Build a professional resume, privately', title: 'ProgressMiles — private resume maker' },
+  { path: '/', h1: 'Your story, on paper.', title: 'ProgressMiles — private resume maker' },
   { path: '/resumes', h1: 'My resumes', title: 'My resumes · ProgressMiles' },
   { path: '/privacy', h1: 'Privacy', title: 'Privacy · ProgressMiles' },
   { path: '/does-not-exist', h1: 'Page not found', title: 'Page not found · ProgressMiles' },

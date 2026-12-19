@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-19 21:00:11 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-19 21:51:45 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -339,3 +339,7 @@ Tests now check for duplicate destinations, header navigation and the backup anc
 ### 2026-12-19 21:00:11 IST (UTC+05:30) — ChatGPT — Keep the tour button stable
 
 [Tablet WebKit](https://github.com/t95532/Projects/actions/runs/50504512394/job/155835303029) missed the first tour click. A likely cause was movement as Create and Import loaded. Show all three actions together to avoid changing the click target. No assertions, timeouts or release gates changed. The 26 focused component cases passed.
+
+## 2026-12-19 21:51:45 IST (UTC+05:30) · ChatGPT · Studio homepage
+
+GitHub Pages only. Rollback point 00e0fc0. Verify six previews, sample JD comparisons, Create, Import, backup and the optional 90-second tour. The employer submission is simulated. Check real Firefox and Safari playback manually. Cloudflare remains on hold.

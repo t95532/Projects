@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-19 21:51:45 IST · Added Studio home, six template previews, sample Job Match, Careers and a chaptered 90-second MP4/WebM walkthrough with a simulated application.
+
 ### 2026-12-19 20:53:32 IST (UTC+05:30) — ChatGPT — Home navigation
 
 - Removed duplicate resume library and profile links from the Home action area. Both destinations remain in the main navigation. Kept direct creation, import and optional help. The Backup and restore shortcut links directly to the data controls in Privacy.

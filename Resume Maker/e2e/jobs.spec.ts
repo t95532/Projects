@@ -103,7 +103,14 @@ test('Careers precedes Privacy and supports reload, optional searches and keyboa
 }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link')).toHaveText(['Home', 'My resumes', 'My profile', 'Careers', 'Privacy']);
+  await expect(nav.getByRole('link')).toHaveText([
+    'Home',
+    'Templates',
+    'My resumes',
+    'My profile',
+    'Careers',
+    'Privacy',
+  ]);
   const jobs = nav.getByRole('link', { name: 'Careers', exact: true });
   const privacy = nav.getByRole('link', { name: 'Privacy' });
   await expect(jobs.locator('svg[aria-hidden="true"]')).toBeVisible();

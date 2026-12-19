@@ -2,8 +2,8 @@ import { expect, test, type Page } from './fixtures.ts';
 import { expectNoAxeViolations } from './helpers.ts';
 
 const intro = (page: Page) => page.getByRole('dialog', { name: 'How ProgressMiles works' });
-const replay = (page: Page) => page.getByRole('button', { name: 'Watch the 30-second intro' });
-const blockVideo = (page: Page) => page.route('**/intro/intro.webm', (route) => route.abort());
+const replay = (page: Page) => page.getByRole('button', { name: 'How it works · 1:30' });
+const blockVideo = (page: Page) => page.route('**/intro/intro.*', (route) => route.abort());
 
 /**
  * Playwright's Firefox on GitHub's Linux runners crashes the page once the video loads ("Page crashed", run
@@ -39,6 +39,9 @@ test('opens on request, plays muted, closes with Skip and can be played again', 
   // the file (seen 2026-12-17). Real Safari is a manual check: MANUAL_RELEASE_CHECKLIST.md.
   if (browserName === 'chromium') {
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.5);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.duration)).toBeCloseTo(90, 0);
+    await dialog.getByRole('button', { name: 'Job Match' }).click();
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(55);
   }
 
   await dialog.getByRole('button', { name: 'Skip intro' }).click();

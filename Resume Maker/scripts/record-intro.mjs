@@ -4,7 +4,7 @@
  *
  * It builds nothing: run `pnpm build` first. It serves apps/web/dist with `vite preview` on its own port, clicks
  * through the app in Playwright's Chromium at 1280×720 with a visible pointer and a caption bar (both drawn only
- * for the recording), and saves apps/web/public/intro/intro.webm (VP8, no sound). The browser context is
+ * for the recording), and saves intro-draft.webm (VP8, no sound). The browser context is
  * temporary: the resume typed in the video is not stored anywhere.
  */
 import { spawn } from 'node:child_process';
@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const OUT = join(ROOT, 'apps/web/public/intro/intro.webm');
+const OUT = join(ROOT, 'intro-draft.webm');
 const PORT = 4180;
 const URL = `http://localhost:${PORT}`;
 const SIZE = { width: 1280, height: 720 };
