@@ -126,8 +126,6 @@ async function record(page) {
   await pause(1800);
 
   await caption(page, '1. Create a resume');
-  await point(page, page.getByRole('link', { name: 'Go to my resumes' }), { click: true });
-  await page.getByRole('heading', { level: 1, name: 'My resumes' }).waitFor();
   await point(page, page.getByRole('button', { name: 'Create resume' }).first(), { click: true });
   const dialog = page.getByRole('dialog', { name: 'Create a resume' });
   const resumeName = dialog.getByRole('textbox', { name: /Resume name/ });

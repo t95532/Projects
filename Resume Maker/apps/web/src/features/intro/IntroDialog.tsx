@@ -17,7 +17,7 @@ import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 export const INTRO_VIDEO_PATH = 'intro/intro.webm';
 
 export const INTRO_STEPS = [
-  'In My resumes, create a resume, or import a PDF or Word resume you already have.',
+  'On Home, create a resume or import a PDF or Word file. Find saved drafts in My resumes.',
   'Fill in each section. The preview shows the real PDF as you type.',
   'Download your resume as a PDF or Word file.',
   'In Careers, open an employer’s careers page and apply there with the resume you downloaded.',

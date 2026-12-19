@@ -95,11 +95,12 @@ describe('keyboard and focus', () => {
     expect(current[0]?.textContent).toBe('My resumes');
   });
 
-  it('button-styled links navigate client-side', async () => {
+  it('home links directly to backup and restore', async () => {
     const { router } = renderAt('/');
     await screen.findAllByRole('heading', { level: 1 });
-    await userEvent.click(screen.getByRole('link', { name: 'Go to my resumes' }));
-    await screen.findByRole('heading', { level: 1, name: 'My resumes' });
-    expect(router.state.location.pathname).toBe('/resumes');
+    await userEvent.click(screen.getByRole('link', { name: 'Backup and restore' }));
+    await screen.findByRole('heading', { level: 1, name: 'Privacy' });
+    expect(router.state.location.pathname).toBe('/privacy');
+    expect(router.state.location.hash).toBe('#your-data');
   });
 });

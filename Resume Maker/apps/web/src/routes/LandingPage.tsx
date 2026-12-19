@@ -44,18 +44,10 @@ export function LandingPage() {
         <p className="mt-2 max-w-prose leading-relaxed text-ink-muted">
           Start from scratch or import a PDF or Word file. Review your changes before downloading.
         </p>
-        <div className="mt-6 min-h-11">
+        <div className="mt-6 flex min-h-11 flex-wrap items-center gap-3">
           <Suspense fallback={<output>Loading resume tools…</output>}>
             <ResumeActions />
           </Suspense>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <ButtonLink variant="secondary" href="/resumes">
-            Go to my resumes
-          </ButtonLink>
-          <ButtonLink href="/profile" variant="secondary">
-            Set up my profile
-          </ButtonLink>
           <IntroDialog />
         </div>
         <p className="mt-4 text-sm text-ink-muted">No account needed. Export to PDF or editable Word for free.</p>
@@ -87,7 +79,7 @@ export function LandingPage() {
           </p>
         </div>
         <ButtonLink href="/privacy#your-data" variant="secondary">
-          How your data is handled
+          Backup and restore
         </ButtonLink>
       </section>
     </Page>

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-19 20:37:22 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-19 20:53:32 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -329,3 +329,9 @@ Feedback from first-time users: they did not know how to use My resumes and Care
 Owner decision supersedes prior dual publishing. Use main for development and [GitHub Pages](https://t95532.github.io/Projects/) for UAT. No Cloudflare publish, project changes or rollback without explicit owner confirmation. The previous workflow also deployed Cloudflare, so do not rerun old deployments or restore that workflow when reverting application files.
 
 [Pre-change checkpoint](https://github.com/t95532/Projects/commit/bee83076147f0dc8ba722d429d8c03bde454ccc7) and verified private source archive saved. Integrated the M5 changes from ab3a86f. Local /Projects/ build with CSP metadata passed. Verify Actions and the hosted page before acceptance. The two hosts use separate browser storage.
+
+### 2026-12-19 20:53:32 IST (UTC+05:30) — ChatGPT — Home navigation
+
+Removed duplicate resume library and profile links from the Home action area. Both destinations remain in the main navigation. Kept direct creation, import and optional help. The Backup and restore shortcut links directly to the data controls in Privacy.
+
+Tests now check for duplicate destinations, header navigation and the backup anchor. Updated tour text and recording script. The existing video still shows the previous layout. Local checks passed with 26 component cases and 50 Chromium desktop and mobile cases, lint and types. GitHub Pages only. Previous checkpoint fdcde84.

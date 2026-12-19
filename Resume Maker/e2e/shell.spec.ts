@@ -10,16 +10,21 @@ const PAGES = [
 
 test('entry actions reach the library, profile and data controls', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Go to my resumes' }).click();
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(page.getByRole('button', { name: 'Create resume', exact: true })).toBeVisible();
+  for (const path of ['/resumes', '/profile']) {
+    await expect(page.getByRole('main').locator(`a[href$="${path}"]`)).toHaveCount(0);
+  }
+  await nav.getByRole('link', { name: 'My resumes', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'My resumes' })).toBeVisible();
   await page.goto('/');
-  await page.getByRole('link', { name: 'Set up my profile' }).click();
+  await nav.getByRole('link', { name: 'My profile', exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await expect(
     page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My profile' }),
   ).toHaveAttribute('aria-current', 'page');
   await page.goto('/');
-  await page.getByRole('link', { name: 'How your data is handled' }).click();
+  await page.getByRole('link', { name: 'Backup and restore' }).click();
   await expect(page).toHaveURL(/\/privacy#your-data$/);
   // The link lands on the data controls (not the top of Privacy) and moves focus there.
   await expect(page.getByRole('heading', { level: 2, name: 'Your data' })).toBeFocused();

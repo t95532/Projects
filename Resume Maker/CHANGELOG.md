@@ -8,6 +8,10 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### 2026-12-19 20:53:32 IST (UTC+05:30) — ChatGPT — Home navigation
+
+- Removed duplicate resume library and profile links from the Home action area. Both destinations remain in the main navigation. Kept direct creation, import and optional help. The Backup and restore shortcut links directly to the data controls in Privacy.
+
 ### 2026-12-19 20:37:22 IST (UTC+05:30) — GitHub Pages only
 
 - Publish main to GitHub Pages after checks. Explicitly grant checkout read access. Remove the Cloudflare job from push and manual runs pending owner approval. Preserve local build validation.
