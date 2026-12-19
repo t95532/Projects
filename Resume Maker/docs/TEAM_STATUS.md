@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-19 20:53:32 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-19 21:00:11 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -335,3 +335,7 @@ Owner decision supersedes prior dual publishing. Use main for development and [G
 Removed duplicate resume library and profile links from the Home action area. Both destinations remain in the main navigation. Kept direct creation, import and optional help. The Backup and restore shortcut links directly to the data controls in Privacy.
 
 Tests now check for duplicate destinations, header navigation and the backup anchor. Updated tour text and recording script. The existing video still shows the previous layout. Local checks passed with 26 component cases and 50 Chromium desktop and mobile cases, lint and types. GitHub Pages only. Previous checkpoint fdcde84.
+
+### 2026-12-19 21:00:11 IST (UTC+05:30) — ChatGPT — Keep the tour button stable
+
+[Tablet WebKit](https://github.com/t95532/Projects/actions/runs/50504512394/job/155835303029) missed the first tour click. A likely cause was movement as Create and Import loaded. Show all three actions together to avoid changing the click target. No assertions, timeouts or release gates changed. The 26 focused component cases passed.

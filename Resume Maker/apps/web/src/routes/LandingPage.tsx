@@ -47,8 +47,8 @@ export function LandingPage() {
         <div className="mt-6 flex min-h-11 flex-wrap items-center gap-3">
           <Suspense fallback={<output>Loading resume tools…</output>}>
             <ResumeActions />
+            <IntroDialog />
           </Suspense>
-          <IntroDialog />
         </div>
         <p className="mt-4 text-sm text-ink-muted">No account needed. Export to PDF or editable Word for free.</p>
       </section>
