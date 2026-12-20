@@ -29,6 +29,10 @@ export function isSafeHref(href: string): boolean {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^[0-9+()\-.\s]{6,25}$/;
+/** Guidance accepts either contact method, even if the other still needs correction. */
+export function hasContactMethod({ email, phone }: ResumeDocument['basics']): boolean {
+  return Boolean((email && EMAIL.test(email)) || (phone && PHONE.test(phone) && phone.replace(/\D/g, '').length >= 6));
+}
 const LONG_BULLET = 250;
 
 const dateValue = (d: PartialDate) => d.year * 12 + (d.month ?? 1);

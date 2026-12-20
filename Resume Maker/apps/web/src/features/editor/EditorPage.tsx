@@ -1,3 +1,5 @@
+import { CompletenessPanel } from './CompletenessPanel.tsx';
+import type { GuidanceTarget } from '../../lib/completeness.ts';
 import {
   checkResume,
   createSection,
@@ -276,6 +278,31 @@ export function Editor({
     }
   }, [ed.restoredDraft]);
 
+  const goToGuidance = (target: GuidanceTarget) => {
+    setMode('Content');
+    if (target.kind === 'basic') {
+      focusLater([fieldDomId(['basics', target.field])]);
+      return;
+    }
+    if (target.kind === 'add') {
+      focusLater([ADD_SECTION_ID]);
+      return;
+    }
+    const { id, hidden, field } = target;
+    const base = ['sections', id];
+    if (!hidden)
+      setCollapsed((old) => {
+        const next = new Set(old);
+        next.delete(id);
+        return next;
+      });
+    const control = hidden
+      ? fieldDomId(base) + '-visible'
+      : field
+        ? fieldDomId([...base, ...field])
+        : fieldDomId([...base, 'items']) + '-add';
+    focusLater([control, sectionToggleId(id)]);
+  };
   const goToIssue = (issue: CheckIssue) => {
     setMode('Content');
     const path = issue.code === 'no-contact' ? NO_CONTACT_FIELD : issue.path;
@@ -488,7 +515,9 @@ export function Editor({
                             </MenuButton>
                           </div>
                         ) : (
-                          <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
+                          <p id={ADD_SECTION_ID} tabIndex={-1} className="text-ink-muted">
+                            A resume can have up to {SECTIONS_MAX} sections.
+                          </p>
                         )}
                       </div>
                     </>
@@ -515,6 +544,7 @@ export function Editor({
                       </Button>
                     </div>
 
+                    {mode === 'Review' && <CompletenessPanel doc={doc} onGo={goToGuidance} />}
                     <Panel
                       title="ATS check"
                       description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."

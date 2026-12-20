@@ -124,6 +124,7 @@ export const SectionPanel = memo(function SectionPanel({
         </h2>
         <div className="flex flex-wrap items-center gap-1">
           <Switch
+            id={`${base}-visible`}
             isSelected={section.visible}
             onChange={(visible) =>
               commands.editSection(section.id, { label: visible ? `Show ${title}` : `Hide ${title}` }, (s) => ({

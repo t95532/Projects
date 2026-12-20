@@ -1,3 +1,4 @@
+import { completeness } from '../../lib/completeness.ts';
 import {
   sectionHasContent,
   sectionTitle,
@@ -27,11 +28,7 @@ const byteSize = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).len
 
 function outline(d: ResumeDocument) {
   const visible = d.sections.filter((s) => s.visible && sectionHasContent(s));
-  const missing: string[] = [];
-  if (!d.basics.fullName.trim()) missing.push('name');
-  if (!d.basics.email?.trim() && !d.basics.phone?.trim()) missing.push('email or phone');
-  if (!visible.length) missing.push('a section with content');
-  return { labels: visible.slice(0, 4).map(sectionTitle), missing };
+  return { labels: visible.slice(0, 4).map(sectionTitle), percent: completeness(d).percent };
 }
 const summarize = (d: ResumeDocument): ResumeSummary => ({
   id: d.id,

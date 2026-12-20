@@ -9,7 +9,7 @@ export type ResumeSummary = {
   title: string;
   targetRole: string | undefined;
   fullName: string;
-  outline?: { labels: string[]; missing: string[] };
+  outline?: { labels: string[]; percent: number };
   templateId: string;
   createdAt: string;
   updatedAt: string;

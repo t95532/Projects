@@ -289,7 +289,7 @@ function ResumeCard({
   onDelete: () => void;
 }) {
   const template = TEMPLATES[item.templateId];
-  const missing = item.outline?.missing ?? [];
+
   return (
     <li className="flex min-w-0 flex-col rounded-card border border-line-subtle bg-surface p-3 shadow-sm transition-shadow hover:shadow-md">
       {grid && (
@@ -347,10 +347,20 @@ function ResumeCard({
             : 'flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle px-2 pt-3'
         }
       >
-        <p className="text-sm text-ink-muted">
+        <div className="min-w-0 grow text-sm text-ink-muted">
           {!grid && <strong>{template?.name} · </strong>}
-          {missing.length ? 'Add ' + missing.join(', ') : 'Name, contact and content added'}
-        </p>
+          {item.outline && (
+            <>
+              Completeness <strong className="text-primary">{item.outline.percent}%</strong>
+              <progress
+                className="mt-2 block h-1.5 w-full max-w-xs overflow-hidden rounded-full accent-primary"
+                aria-label={`Completeness of ${item.title}`}
+                value={item.outline.percent}
+                max={100}
+              />
+            </>
+          )}
+        </div>
         <DialogTrigger>
           <Button variant="secondary">Preview and download</Button>
           <Dialog title={item.title} wide>

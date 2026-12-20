@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 09:38:54 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 10:09:50 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -367,3 +367,7 @@ Checkpoint 5c7afb5. Create resume now uses the visual layout gallery with ATS St
 ## 2026-12-20 09:38:54 IST (UTC+05:30) · ChatGPT · Studio profile and editor navigation
 
 Checkpoint eb80cb6. My profile groups personal details, location and links with a live contact card. Copying to new resumes remains optional. Content has a section picker in document order. Design groups template, layout and type settings. Review includes ATS checks and a shortcut to Job match. Checks and preview remain available across modes. Arrow keys, Home and End move between tabs. Panels stay mounted to retain field drafts and unsaved job text. Verify profile isolation, keyboard navigation, field jumps, undo, template persistence, exports and mobile reflow. Real-device Safari verification remains open. GitHub Pages only. Cloudflare remains on hold.
+
+## 2026-12-20 10:09:50 IST (UTC+05:30) · ChatGPT · RG-01 and RG-02
+
+Checkpoint 698a814. My resumes and Studio Review use one local calculation. Name, contact, skills and background each count for 25%. Contact accepts a formatted email or a phone matching the existing format with six or more digits. Visible education (qualification and institution), projects (name), volunteering or employment (role and organisation) count equally as background. A single visible technical or soft skill covers skills. Blank entries and hidden sections do not count. A missing item links to its field, visibility switch or add control. Scores are derived, never stored or exported. These checks leave ATS, Job match and download validation unchanged. No service dependency or schema migration. GitHub Pages only. Cloudflare stays on hold.

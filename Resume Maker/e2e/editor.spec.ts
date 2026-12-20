@@ -316,3 +316,33 @@ test('Studio navigation works from the keyboard and the section picker', async (
   await page.getByRole('combobox', { name: 'Jump to section' }).selectOption({ label: 'Personal details' });
   await expect(page.getByRole('textbox', { name: /Full name/ })).toBeFocused();
 });
+
+test('completeness follows the draft, directs focus and appears in My resumes', async ({ page }) => {
+  await newResume(page, 'Progress test');
+  const review = page.getByRole('tab', { name: 'Review', exact: true });
+  const meter = page.getByRole('progressbar', { name: 'Resume completeness' });
+  await review.click();
+  await expect(meter).toHaveAttribute('value', '0');
+  await page.getByRole('button', { name: 'Edit name', exact: true }).click();
+  await expect(fullNameField(page)).toBeFocused();
+  await fullNameField(page).fill('Meera Shah');
+  await review.click();
+  await expect(meter).toHaveAttribute('value', '25');
+  await page.getByRole('button', { name: 'Edit contact' }).click();
+  const email = page.getByRole('textbox', { name: /^Email/ });
+  await expect(email).toBeFocused();
+  await email.fill('meera@example.com');
+  await review.click();
+  await page.getByRole('button', { name: 'Edit skills' }).click();
+  const add = page.getByRole('button', { name: 'Add skill group', exact: true }).first();
+  await expect(add).toBeFocused();
+  await add.click();
+  await page.getByRole('textbox', { name: 'Skills', exact: true }).fill('SQL, Excel');
+  await review.click();
+  await expect(meter).toHaveAttribute('value', '75');
+  await page.getByRole('button', { name: 'Edit background' }).click();
+  await expect(section(page, 'Education').getByRole('button', { name: /Add/ }).first()).toBeFocused();
+  await expectSaved(page);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My resumes' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Completeness of Progress test' })).toHaveAttribute('value', '75');
+});
