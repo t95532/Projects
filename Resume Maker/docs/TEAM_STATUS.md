@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 08:55:48 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 09:04:17 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -355,3 +355,7 @@ Desktop WebKit flagged adjacent targets on populated cards in run 50574305478. G
 ### 2026-12-20 08:55:48 IST (UTC+05:30) · ChatGPT · WebKit verification
 
 Run 50574924782 passed the target-size scan. It exposed two intermittent failures. Update the editor dirty flag before paint and restore focus after invalid input on mobile. Retain the one-shot IndexedDB assertion and all browser gates. Check physical Safari before production.
+
+### 2026-12-20 09:04:17 IST (UTC+05:30) · ChatGPT · Name validation
+
+Run 50575610422 passed desktop backup but reproduced mobile focus loss. Use controlled form validation with an explicit focus call on submit. Cover empty and whitespace-only names without relying on browser invalid event timing. Recheck tablet navigation timeout on the full run.
