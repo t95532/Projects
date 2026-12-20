@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-19 21:51:45 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 08:40:45 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -343,3 +343,7 @@ Tests now check for duplicate destinations, header navigation and the backup anc
 ## 2026-12-19 21:51:45 IST (UTC+05:30) · ChatGPT · Studio homepage
 
 GitHub Pages only. Rollback point 00e0fc0. Verify six previews, sample JD comparisons, Create, Import, backup and the optional 90-second tour. The employer submission is simulated. Check real Firefox and Safari playback manually. Cloudflare remains on hold.
+
+## 2026-12-20 08:40:45 IST (UTC+05:30) · ChatGPT · UI-04 library and creation
+
+Checkpoint 7ea7c5f. GitHub Pages only. Search by draft, candidate or role, switch grid/list, and open Preview and download. Thumbnails summarize visible sections. The basic checklist covers name, contact and content only. Existing browser storage, backups, profile copying and import remain in place. Samples create independent drafts with fictional data. Verify sample creation, PDF and Word downloads, keyboard focus, empty results and cross-tab changes. Real-device testing remains open. Cloudflare stays on hold.

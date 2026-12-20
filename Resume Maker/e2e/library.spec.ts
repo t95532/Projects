@@ -193,3 +193,36 @@ test.describe('populated library', () => {
     await expectNoHorizontalOverflow(page);
   });
 });
+
+test('create from a sample, filter the list and preview the saved draft', async ({ page, browserName }) => {
+  await page.getByRole('button', { name: 'Create resume' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+  await dialog.getByLabel('Resume name').fill('Analyst draft');
+  await dialog.getByLabel('Starting point').selectOption('switch');
+  await dialog.getByRole('combobox', { name: 'Template' }).selectOption('modern');
+  await dialog.getByRole('button', { name: 'Create resume' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Analyst draft' })).toBeVisible();
+  await navLink(page).click();
+  await expect(list(page).getByText('Modern', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Search resumes' });
+  await search.fill('neha');
+  await expect(titles(page)).toHaveText(['Analyst draft']);
+  await search.fill('unrelated');
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await list(page).getByRole('button', { name: 'Preview and download' }).click();
+  const preview = page.getByRole('dialog', { name: 'Analyst draft' });
+  await expect(preview.getByRole('button', { name: 'Download Word' })).toBeEnabled();
+  if (browserName === 'chromium') {
+    for (const [label, ext] of [
+      ['Download PDF', '.pdf'],
+      ['Download Word', '.docx'],
+    ] as const) {
+      const download = page.waitForEvent('download');
+      await preview.getByRole('button', { name: label }).click();
+      expect((await download).suggestedFilename().endsWith(ext)).toBe(true);
+    }
+  }
+  await preview.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(preview).toHaveCount(0);
+});

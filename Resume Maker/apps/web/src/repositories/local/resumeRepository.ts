@@ -1,4 +1,6 @@
 import {
+  sectionHasContent,
+  sectionTitle,
   assertValidResume,
   cloneWithNewIds,
   parseResumeDocument,
@@ -23,11 +25,20 @@ export const MAX_RESUME_BYTES = 1_000_000;
 
 const byteSize = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
 
+function outline(d: ResumeDocument) {
+  const visible = d.sections.filter((s) => s.visible && sectionHasContent(s));
+  const missing: string[] = [];
+  if (!d.basics.fullName.trim()) missing.push('name');
+  if (!d.basics.email?.trim() && !d.basics.phone?.trim()) missing.push('email or phone');
+  if (!visible.length) missing.push('a section with content');
+  return { labels: visible.slice(0, 4).map(sectionTitle), missing };
+}
 const summarize = (d: ResumeDocument): ResumeSummary => ({
   id: d.id,
   title: d.title,
   targetRole: d.targetRole,
   fullName: d.basics.fullName,
+  outline: outline(d),
   templateId: d.templateId,
   createdAt: d.createdAt,
   updatedAt: d.updatedAt,
