@@ -89,8 +89,8 @@ function SkillChoices({ doc, edit, guide, close }: PickerProps & { close: () => 
             }}
           >
             <option value={general.role}>Choose a role</option>
-            {[...guides]
-              .sort((a, b) => a.role.localeCompare(b.role))
+            {guides
+              .toSorted((a, b) => a.role.localeCompare(b.role))
               .map((g) => (
                 <option key={g.role} value={g.role}>
                   {g.role}
@@ -163,10 +163,10 @@ function SkillChoices({ doc, edit, guide, close }: PickerProps & { close: () => 
         </div>
       </div>
       <div className="sticky -bottom-4 flex items-center justify-between gap-2 border-t border-line-subtle bg-canvas py-3 sm:-bottom-6">
-        <p role="status" className="text-sm text-ink-muted wrap-anywhere">
+        <output className="text-sm text-ink-muted wrap-anywhere">
           <span className="sr-only">{message} </span>
           {chosen.length} selected in this group
-        </p>
+        </output>
         <Button onPress={close}>Done</Button>
       </div>
     </div>
@@ -186,7 +186,7 @@ export function RoleGuidance({
         <select
           className="min-h-11 min-w-0 rounded-control border border-line-strong bg-surface px-2 text-base text-ink"
           value={stage}
-          onChange={(e) => onStage(e.target.value as Stage)}
+          onChange={(e) => onStage(stages.find((s) => s === e.target.value) ?? 'General')}
         >
           {stages.map((s) => (
             <option key={s} value={s}>

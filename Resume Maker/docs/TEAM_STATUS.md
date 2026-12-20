@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 15:10:09 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 15:12:50 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -385,3 +385,7 @@ Desktop and mobile Chromium checks covered selection, undo and redo, reloading, 
 Checkpoint 34f3279. Reproduced a disabled Python button after selection. Skill suggestions and Manage technical skills now open the same searchable picker. Selecting a skill again removes it from the active group. Changes are immediate, undoable and autosaved. Other groups and hidden sections stay intact. Select the group containing a skill to remove it. Role family can be changed inside the picker without changing the target role. Suggestions include tools from visible work and project entries. Unmatched titles no longer produce a generic skill list or unrelated example. Writing examples appear when the user opens the draft prompts.
 
 Content keeps a left section list on screens at least 1280 CSS pixels wide. The sticky toolbar holds a compact Sections menu on smaller screens. Selecting an entry expands the section and moves keyboard focus. Design, Review and My profile omit this navigation. Test search, deselection, undo, redo, reload, changing role, keyboard focus, collapsed sections, scrolling and reflow. Existing GitHub Pages workflow only. Cloudflare remains on hold.
+
+## 2026-12-20 15:12:50 IST (UTC+05:30) · ChatGPT · Studio follow-up checks
+
+The original skill button count caused an accessible name mismatch during local verification. The revised label passed the repeat scan. All eight targeted Chromium checks passed with one worker. A separate check at 320, 390, 768, 1024, 1280 and 1440 CSS pixels verified section focus below the toolbar, no horizontal page overflow, multiple skill groups and reload. Run 50608851722 stopped before deployment on six lint errors. This follow-up corrects the scroll effect dependency, variable naming, sorting, status markup and career-stage parsing. Verify the replacement workflow before treating the version as live.

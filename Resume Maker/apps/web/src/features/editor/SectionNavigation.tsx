@@ -74,6 +74,7 @@ export function SectionRail({ items, onJump }: Props) {
     };
   }, [items]);
   useEffect(() => {
+    if (!active) return;
     const list = rail.current;
     const button = list?.querySelector<HTMLElement>('[aria-current]');
     if (!list || !button || list.contains(document.activeElement)) return;

@@ -307,10 +307,10 @@ export function removeSuggestedSkill(doc: ResumeDocument, skill: string, groupId
   return { ...doc, sections: doc.sections.map((s) => (s === section ? { ...s, groups } : s)) };
 }
 
-const catalogue = [...new Set(guides.flatMap((g) => g.skills))].sort();
-export function skillOptions(guide: Guide, query: string, chosen: string[], technologies: string[]) {
+const catalogue = [...new Set(guides.flatMap((g) => g.skills))].toSorted();
+export function skillOptions(family: Guide, query: string, chosen: string[], technologies: string[]) {
   const term = key(query);
-  const suggestions = guide === general ? [] : guide.skills;
+  const suggestions = family === general ? [] : family.skills;
   const options = [...suggestions, ...technologies, ...chosen, ...(term ? catalogue : [])];
   const seen = new Set<string>();
   return options.filter((skill) => {
