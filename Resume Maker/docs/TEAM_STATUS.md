@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 09:04:17 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 09:22:02 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -359,3 +359,7 @@ Run 50574924782 passed the target-size scan. It exposed two intermittent failure
 ### 2026-12-20 09:04:17 IST (UTC+05:30) · ChatGPT · Name validation
 
 Run 50575610422 passed desktop backup but reproduced mobile focus loss. Use controlled form validation with an explicit focus call on submit. Cover empty and whitespace-only names without relying on browser invalid event timing. Recheck tablet navigation timeout on the full run.
+
+## 2026-12-20 09:22:02 IST (UTC+05:30) · ChatGPT · Simplified resume creation
+
+Checkpoint 5c7afb5. Create resume now uses the visual layout gallery with ATS Standard as the default. The profile checkbox remains available when a profile exists. Resume examples sit below the Templates gallery. Previewing is read-only. Use this example saves a separate editable draft with fictional content. Check create, rename, import, profile copy, example dismissal, editing and both downloads. GitHub Pages only. Cloudflare remains on hold.

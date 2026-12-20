@@ -194,24 +194,47 @@ test.describe('populated library', () => {
   });
 });
 
-test('create from a sample, filter the list and preview the saved draft', async ({ page, browserName }) => {
+test('choose a visual template without sample content', async ({ page }) => {
   await page.getByRole('button', { name: 'Create resume' }).click();
   const dialog = page.getByRole('dialog', { name: 'Create a resume' });
   await dialog.getByLabel('Resume name').fill('Analyst draft');
-  await dialog.getByLabel('Starting point').selectOption('switch');
-  await dialog.getByRole('combobox', { name: 'Template' }).selectOption('modern');
+  await expect(dialog.getByText('Starting point')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Choose a template…' }).click();
+  const gallery = page.getByRole('dialog', { name: 'Choose a template' });
+  await gallery.getByText('Modern', { exact: true }).click();
+  await gallery.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog.getByText('Modern', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Create resume' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Analyst draft' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('');
   await navLink(page).click();
   await expect(list(page).getByText('Modern', { exact: true })).toBeVisible();
+});
+test('preview and copy a sample, filter and download the saved draft', async ({ page, browserName }) => {
+  await page.getByRole('link', { name: 'browse resume examples' }).click();
+  const examples = page.getByRole('region', { name: 'Resume examples' });
+  await expect(examples.getByRole('button')).toHaveCount(4);
+  const name = 'Career change · Finance to analytics';
+  const example = examples.getByRole('button', { name: /Career change/ });
+  await example.click();
+  const reader = page.getByRole('dialog', { name });
+  await expect(reader.getByText('Neha Rao', { exact: true })).toBeVisible();
+  await reader.getByRole('button', { name: 'Close' }).click();
+  await navLink(page).click();
+  await expect(page.getByRole('heading', { name: 'No resumes yet' })).toBeVisible();
+  await page.getByRole('link', { name: 'browse resume examples' }).click();
+  await example.click();
+  await reader.getByRole('button', { name: 'Use this example' }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await navLink(page).click();
   await page.getByRole('button', { name: 'List', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Search resumes' });
   await search.fill('neha');
-  await expect(titles(page)).toHaveText(['Analyst draft']);
+  await expect(titles(page)).toHaveText([name]);
   await search.fill('unrelated');
   await page.getByRole('button', { name: 'Clear search' }).click();
   await list(page).getByRole('button', { name: 'Preview and download' }).click();
-  const preview = page.getByRole('dialog', { name: 'Analyst draft' });
+  const preview = page.getByRole('dialog', { name });
   await expect(preview.getByRole('button', { name: 'Download Word' })).toBeEnabled();
   if (browserName === 'chromium') {
     for (const [label, ext] of [

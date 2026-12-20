@@ -11,6 +11,9 @@ const ResumeActions = lazy(async () => ({
   default: (await import('../features/library/ResumeActions.tsx')).ResumeActions,
 }));
 
+const ResumeExamples = lazy(async () => ({
+  default: (await import('../features/library/ResumeExamples.tsx')).ResumeExamples,
+}));
 const templates = [
   ['modern', 'Modern'],
   ['creative', 'Creative'],
@@ -187,6 +190,9 @@ export function LandingPage() {
             ))}
           </div>
         </section>
+        <Suspense fallback={<output>Loading examples…</output>}>
+          <ResumeExamples />
+        </Suspense>
         <section className="careers">
           <div>
             <h2>Ready to apply?</h2>

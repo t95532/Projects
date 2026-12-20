@@ -136,8 +136,11 @@ function Library({ store }: { store: LocalStore }) {
             <p className="text-sm font-semibold tracking-widest text-primary uppercase">Resume studio</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight">No resumes yet</h2>
             <p className="my-5 max-w-md leading-relaxed text-ink-muted">
-              Start with a blank resume or adapt a sample to your experience. Already have a PDF or Word file? Import it
-              and review the details.
+              Create a resume or{' '}
+              <Link className="text-primary underline" to="/#examples">
+                browse resume examples
+              </Link>
+              . Already have a PDF or Word file? Import it and review the details.
             </p>
             <ResumeActions />
           </div>

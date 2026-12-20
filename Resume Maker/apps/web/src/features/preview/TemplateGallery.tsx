@@ -79,10 +79,12 @@ function useThumbnails(content: ResumeDocument, renderer: DocumentRenderer) {
 }
 
 function GalleryBody({
+  creating,
   doc,
   renderer,
   onChoose,
 }: {
+  creating?: boolean;
   doc: ResumeDocument;
   renderer: DocumentRenderer;
   onChoose: (t: TemplateDefinition) => void;
@@ -95,15 +97,17 @@ function GalleryBody({
   const thumbs = useThumbnails(content, renderer);
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex items-center gap-2 self-start text-sm text-ink">
-        <input
-          type="checkbox"
-          checked={useSample}
-          onChange={(e) => setUseSample(e.target.checked)}
-          className="size-5 shrink-0 accent-primary"
-        />
-        Show previews with sample content
-      </label>
+      {!creating && (
+        <label className="flex items-center gap-2 self-start text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={useSample}
+            onChange={(e) => setUseSample(e.target.checked)}
+            className="size-5 shrink-0 accent-primary"
+          />
+          Show previews with sample content
+        </label>
+      )}
       <p className="text-sm text-ink-muted" aria-live="polite">
         {useSample
           ? 'Previews show an invented example person so you can see each layout. Only the template is applied, not the sample text.'
@@ -177,6 +181,7 @@ function GalleryBody({
 }
 
 export function TemplateGallery(props: {
+  creating?: boolean;
   doc: ResumeDocument;
   renderer: DocumentRenderer;
   onChoose: (t: TemplateDefinition) => void;
@@ -197,7 +202,11 @@ export function TemplateGallery(props: {
                   </Heading>
                   <Button onPress={close}>Done</Button>
                 </div>
-                <p className="px-4 pt-3 text-sm text-ink-muted">Your choice applies straight away and can be undone.</p>
+                <p className="px-4 pt-3 text-sm text-ink-muted">
+                  {props.creating
+                    ? 'Select a layout, then choose Done. You can change it later in Design.'
+                    : 'Your choice applies straight away and can be undone.'}
+                </p>
                 <div className="min-h-0 flex-1 overflow-auto p-4">
                   <GalleryBody {...props} />
                 </div>

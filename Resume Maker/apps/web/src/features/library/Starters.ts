@@ -1,7 +1,6 @@
 import { cloneWithNewIds, createResume, newId, type ResumeDocument } from '@applymate/resume-schema';
 
 export const starters = [
-  { id: 'blank', label: 'Start from scratch' },
   { id: 'fresher', label: 'Fresher · Software engineer' },
   { id: 'senior', label: 'Experienced · Data engineering' },
   { id: 'operations', label: 'Operations coordinator' },

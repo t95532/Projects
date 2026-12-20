@@ -1,4 +1,3 @@
-import { sampleResume } from './Starters.ts';
 import { createResume, createResumeFromProfile, type Profile, type ResumeDocument } from '@applymate/resume-schema';
 import { ImportResume } from '../import/ImportResume.tsx';
 import { useEffect, useState } from 'react';
@@ -21,22 +20,18 @@ export function ResumeActions() {
     targetRole,
     fromProfile,
     templateId,
-    starter,
   }: {
     title: string;
     targetRole: string;
     fromProfile: boolean;
     templateId: string;
-    starter: string;
   }) => {
     if (!store) throw new Error('Storage is unavailable. Reopen My resumes.');
     const source =
-      starter !== 'blank'
-        ? await sampleResume(starter, title)
-        : fromProfile && profile
-          ? createResumeFromProfile(profile, { title })
-          : createResume({ title });
-    const doc = { ...source, templateId, ...(targetRole ? { targetRole } : {}) };
+      fromProfile && profile
+        ? createResumeFromProfile(profile, { title, templateId })
+        : createResume({ title, templateId });
+    const doc = { ...source, ...(targetRole ? { targetRole } : {}) };
     await store.resumes.create(doc);
     notify({ tone: 'success', title: `Created “${title}”` });
     void requestPersistenceOnce(store);
