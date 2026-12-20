@@ -313,12 +313,12 @@ function ResumeCard({
           </span>
         </div>
       )}
-      <div className="flex grow items-start justify-between gap-2 px-2 py-3">
-        <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold">
+      <div className="flex grow items-start justify-between gap-3 px-2 py-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold">
             <Link
               to={`/resumes/${item.id}`}
-              className="rounded-control text-primary underline-offset-4 hover:underline"
+              className="flex min-h-11 items-center rounded-control wrap-anywhere text-primary underline-offset-4 hover:underline"
             >
               {item.title.trim() || 'Untitled resume'}
             </Link>
