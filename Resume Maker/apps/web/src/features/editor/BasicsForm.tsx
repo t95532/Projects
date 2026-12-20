@@ -35,16 +35,18 @@ export function BasicsForm({
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <EditorTextField
-          path={[...p, 'fullName']}
-          label="Full name"
-          isRequired
-          autoComplete="name"
-          value={basics.fullName}
-          max={100}
-          onChange={(v, m) => set(m, (b) => ({ ...b, fullName: v }))}
-        />
-        {personalOnly ? null : (
+        <div className={personalOnly ? 'sm:col-span-2' : 'min-w-0'}>
+          <EditorTextField
+            path={[...p, 'fullName']}
+            label="Full name"
+            isRequired
+            autoComplete="name"
+            value={basics.fullName}
+            max={100}
+            onChange={(v, m) => set(m, (b) => ({ ...b, fullName: v }))}
+          />
+        </div>
+        {!personalOnly && (
           <EditorTextField
             path={[...p, 'headline']}
             label="Headline (optional)"
@@ -75,8 +77,8 @@ export function BasicsForm({
         />
       </div>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-base font-semibold text-ink">Location (optional)</legend>
+      <fieldset className="flex min-w-0 flex-col gap-3 border-t border-line-subtle pt-4">
+        <legend className="pr-3 text-base font-semibold text-ink">Location (optional)</legend>
         <p className="-mt-1 text-sm text-ink-muted">
           City and country are usually enough. Never include your full address.
         </p>
@@ -108,7 +110,7 @@ export function BasicsForm({
         </div>
       </fieldset>
 
-      <section aria-labelledby={`${extraId}-links`} className="flex flex-col gap-3">
+      <section aria-labelledby={`${extraId}-links`} className="flex flex-col gap-3 border-t border-line-subtle pt-4">
         <h3 id={`${extraId}-links`} className="text-base font-semibold text-ink">
           Links (optional)
         </h3>

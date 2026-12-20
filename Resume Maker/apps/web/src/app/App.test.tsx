@@ -8,7 +8,12 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes.tsx';
 
 // jsdom does not implement scrolling; real browsers do.
-beforeAll(() => vi.spyOn(window, 'scrollTo').mockImplementation(() => {}));
+beforeAll(() => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  if (!('scrollIntoView' in Element.prototype)) {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: () => {} });
+  }
+});
 afterEach(cleanup);
 
 function renderAt(path: string) {

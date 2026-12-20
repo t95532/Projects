@@ -48,6 +48,7 @@ test('a full journey makes no request outside the app (create, preview, download
   await Promise.all([page.waitForEvent('download'), preview.getByRole('button', { name: 'Download Word' }).click()]);
 
   // ATS read-back and Job match.
+  await page.getByRole('tab', { name: 'Review', exact: true }).click();
   const ats = page.getByRole('region', { name: 'ATS check' });
   await ats.getByRole('button', { name: 'Check now' }).click();
   await expect(ats.getByRole('list', { name: 'Read-back results' })).toBeVisible({ timeout: 60_000 });

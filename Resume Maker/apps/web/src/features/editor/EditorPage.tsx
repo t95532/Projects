@@ -28,6 +28,7 @@ import { EditorTextField } from './fields.tsx';
 import { createIssueTracker, describeLocation, displayKey, fieldDomId, NO_CONTACT_FIELD } from './issues.ts';
 import { SectionPanel, sectionToggleId, type SectionCommands } from './SectionPanel.tsx';
 import { useResumeEditor, type EditorRepository, type SaveStatus } from './useResumeEditor.ts';
+import { ProfileCard } from '../profile/ProfileCard.tsx';
 import { docToProfile, PROFILE_TITLE } from '../profile/profileDocument.ts';
 import { PreviewDialog } from '../preview/PreviewDialog.tsx';
 import { PreviewPanel } from '../preview/PreviewPanel.tsx';
@@ -135,6 +136,17 @@ export function Editor({
 }) {
   const navigate = useNavigate();
   const isProfile = variant === 'profile';
+  const [mode, setMode] = useState<Mode>('Content');
+  const toolbarScope = useRef<HTMLDivElement>(null);
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    const scope = toolbarScope.current;
+    if (scope && scope.getBoundingClientRect().top < 0) scope.scrollIntoView({ block: 'start' });
+  };
+  const panelProps = (name: Mode) =>
+    isProfile
+      ? {}
+      : { role: 'tabpanel', id: 'studio-' + name, 'aria-labelledby': 'tab-' + name, hidden: mode !== name };
   const subject = isProfile ? 'Your profile' : 'This resume';
   const ed = useResumeEditor(repo, initial, { emergencyCopies: !store.temporary });
   // Preview: side by side on large screens, in a dialog otherwise. One render worker per editor.
@@ -265,6 +277,7 @@ export function Editor({
   }, [ed.restoredDraft]);
 
   const goToIssue = (issue: CheckIssue) => {
+    setMode('Content');
     const path = issue.code === 'no-contact' ? NO_CONTACT_FIELD : issue.path;
     if (path[0] === 'sections' && path[1] !== undefined) {
       const sectionId = path[1];
@@ -311,16 +324,17 @@ export function Editor({
         intro={
           isProfile ? (
             <p>
-              Save your contact details and professional links once. New resumes can start from them; editing your
-              profile never changes resumes you already made. Saved automatically in this browser.
+              Save contact details and professional links for future resumes. Changes are saved automatically in this
+              browser.
             </p>
           ) : (
             <p>Changes are saved automatically in this browser.</p>
           )
         }
       >
-        <div data-sticky-toolbar-scope className="flex flex-col gap-6">
+        <div ref={toolbarScope} data-sticky-toolbar-scope className="flex flex-col gap-6">
           <Toolbar
+            navigation={isProfile ? null : <StudioTabs mode={mode} onSelect={switchMode} />}
             status={ed.status}
             onRetry={() => void ed.flush()}
             undoLabel={ed.undoLabel}
@@ -360,7 +374,7 @@ export function Editor({
           <div
             className={
               isProfile
-                ? 'flex flex-col gap-6'
+                ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]'
                 : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
             }
           >
@@ -375,101 +389,152 @@ export function Editor({
                 onGo={goToIssue}
               />
 
-              {isProfile ? null : (
-                <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <EditorTextField
-                      path={['title']}
-                      label="Resume name"
-                      value={doc.title}
-                      max={120}
-                      onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
-                    />
-                    <EditorTextField
-                      path={['targetRole']}
-                      label="Target role (optional)"
-                      value={doc.targetRole}
-                      max={120}
-                      onChange={(v, m) =>
-                        change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
-                      }
-                    />
-                  </div>
-                </Panel>
-              )}
-
-              {isProfile ? null : (
-                <Panel
-                  title="Design"
-                  description="Template, page size and style. The preview updates as you change them."
-                >
-                  <DesignPanel doc={doc} renderer={renderer} change={(m, fn) => change(m.label, fn, m.key)} />
-                </Panel>
-              )}
-
-              <Panel title="Personal details">
-                <BasicsForm basics={doc.basics} edit={(m, fn) => change(m.label, fn, m.key)} personalOnly={isProfile} />
-              </Panel>
-
-              {isProfile ? (
-                <Notice tone="info" title="Build your career history in My resumes">
-                  Education, experience, skills and other resume content belong in individual resumes. Previously saved
-                  profile content is preserved and can still be copied into a new resume.
-                </Notice>
-              ) : (
-                <>
-                  {doc.sections.map((s, i) => (
-                    <SectionPanel
-                      key={s.id}
-                      section={s}
-                      index={i}
-                      count={doc.sections.length}
-                      collapsed={collapsed.has(s.id)}
-                      commands={commands}
-                    />
-                  ))}
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    {doc.sections.length < SECTIONS_MAX ? (
-                      <div id={ADD_SECTION_ID} className="contents">
-                        <MenuButton
-                          label="Add section"
-                          actions={addable.map((k) => ({
-                            id: k,
-                            label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
-                            onAction: () => addSection(k),
-                          }))}
-                        >
-                          {icons.plus}
-                          Add section
-                        </MenuButton>
+              <div {...panelProps('Content')}>
+                <div className="flex flex-col gap-6">
+                  {!isProfile && (
+                    <label className="flex min-w-0 flex-wrap items-center gap-3 text-sm font-semibold text-ink">
+                      Jump to section
+                      <select
+                        className="min-h-11 min-w-0 flex-1 basis-48 rounded-control border border-line-strong bg-surface px-3 text-base font-normal"
+                        value=""
+                        onChange={(event) => {
+                          const id = event.target.value;
+                          if (!id) return;
+                          if (id === 'personal') {
+                            focusLater([fieldDomId(['basics', 'fullName'])]);
+                            return;
+                          }
+                          setCollapsed((old) => {
+                            const next = new Set(old);
+                            next.delete(id);
+                            return next;
+                          });
+                          focusLater([sectionToggleId(id)]);
+                        }}
+                      >
+                        <option value="">Choose a section</option>
+                        <option value="personal">Personal details</option>
+                        {doc.sections.map((section, index) => (
+                          <option key={section.id} value={section.id}>
+                            {index + 1}. {sectionTitle(section)}
+                            {section.visible ? '' : ' (hidden)'}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {isProfile ? null : (
+                    <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <EditorTextField
+                          path={['title']}
+                          label="Resume name"
+                          value={doc.title}
+                          max={120}
+                          onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
+                        />
+                        <EditorTextField
+                          path={['targetRole']}
+                          label="Target role (optional)"
+                          value={doc.targetRole}
+                          max={120}
+                          onChange={(v, m) =>
+                            change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
+                          }
+                        />
                       </div>
-                    ) : (
-                      <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
-                    )}
+                    </Panel>
+                  )}
+
+                  <Panel title="Personal details">
+                    <BasicsForm
+                      basics={doc.basics}
+                      edit={(m, fn) => change(m.label, fn, m.key)}
+                      personalOnly={isProfile}
+                    />
+                  </Panel>
+
+                  {isProfile ? (
+                    <p className="text-sm text-ink-muted">
+                      Add education, work history and skills in each resume. Previously saved profile sections are still
+                      available when you copy your profile.
+                    </p>
+                  ) : (
+                    <>
+                      {doc.sections.map((s, i) => (
+                        <SectionPanel
+                          key={s.id}
+                          section={s}
+                          index={i}
+                          count={doc.sections.length}
+                          collapsed={collapsed.has(s.id)}
+                          commands={commands}
+                        />
+                      ))}
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        {doc.sections.length < SECTIONS_MAX ? (
+                          <div id={ADD_SECTION_ID} className="contents">
+                            <MenuButton
+                              label="Add section"
+                              actions={addable.map((k) => ({
+                                id: k,
+                                label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
+                                onAction: () => addSection(k),
+                              }))}
+                            >
+                              {icons.plus}
+                              Add section
+                            </MenuButton>
+                          </div>
+                        ) : (
+                          <p className="text-ink-muted">A resume can have up to {SECTIONS_MAX} sections.</p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+              {!isProfile && (
+                <div {...panelProps('Design')}>
+                  <Panel
+                    title="Design"
+                    description="Template, page size and style. The preview updates as you change them."
+                  >
+                    <DesignPanel doc={doc} renderer={renderer} change={(m, fn) => change(m.label, fn, m.key)} />
+                  </Panel>
+                </div>
+              )}
+              {!isProfile && (
+                <div {...panelProps('Review')}>
+                  <div className="flex flex-col gap-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-primary-subtle p-4">
+                      <p className="text-sm font-medium">Have a job description?</p>
+                      <Button variant="secondary" onPress={() => focusLater(['job-comparison'])}>
+                        Jump to Job match
+                      </Button>
+                    </div>
+
+                    <Panel
+                      title="ATS check"
+                      description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
+                    >
+                      <AtsPanel doc={doc} renderer={renderer} />
+                    </Panel>
+
+                    <Panel
+                      title="Job match"
+                      description="Paste a job ad to see which of its skills your resume shows. Nothing is added for you."
+                    >
+                      <div id="job-comparison">
+                        <JobMatchPanel doc={doc} />
+                      </div>
+                    </Panel>
                   </div>
-                </>
-              )}
-
-              {/* Review tools come after the content: build the resume first, then check it. */}
-              {isProfile ? null : (
-                <Panel
-                  title="ATS check"
-                  description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
-                >
-                  <AtsPanel doc={doc} renderer={renderer} />
-                </Panel>
-              )}
-
-              {isProfile ? null : (
-                <Panel
-                  title="Job match"
-                  description="Paste a job ad to see which of its skills your resume shows. Nothing is added for you."
-                >
-                  <JobMatchPanel doc={doc} />
-                </Panel>
+                </div>
               )}
             </div>
+            {isProfile && <ProfileCard basics={doc.basics} />}
             {!isProfile && wide ? (
               <aside aria-label="Preview and download" className="min-w-0">
                 <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto pr-1">
@@ -493,7 +558,7 @@ function Panel({ title, description, children }: { title: string; description?: 
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-card border border-line-strong bg-surface p-3 sm:p-4"
+      className="flex flex-col gap-4 rounded-2xl border border-line-subtle bg-surface p-4 sm:p-5"
     >
       <div>
         <h2 id={headingId} className="text-xl font-semibold text-ink">
@@ -507,7 +572,54 @@ function Panel({ title, description, children }: { title: string; description?: 
 }
 
 // ── Toolbar ─────────────────────────────────────────────────────────
+const modes = ['Content', 'Design', 'Review'] as const;
+type Mode = (typeof modes)[number];
+function StudioTabs({ mode, onSelect }: { mode: Mode; onSelect: (mode: Mode) => void }) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Resume studio"
+      className="grid w-full max-w-sm grid-cols-3 gap-1 rounded-xl bg-surface-sunken p-1"
+    >
+      {modes.map((name, i) => (
+        <button
+          type="button"
+          key={name}
+          role="tab"
+          id={'tab-' + name}
+          aria-controls={'studio-' + name}
+          aria-selected={mode === name}
+          tabIndex={mode === name ? 0 : -1}
+          className="min-h-11 cursor-pointer rounded-control text-sm font-semibold text-ink hover:bg-primary-subtle aria-selected:bg-primary aria-selected:text-on-primary"
+          onClick={() => onSelect(name)}
+          onKeyDown={(event) => {
+            const next =
+              event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? modes.length - 1
+                  : event.key === 'ArrowLeft'
+                    ? (i + modes.length - 1) % modes.length
+                    : event.key === 'ArrowRight'
+                      ? (i + 1) % modes.length
+                      : undefined;
+            if (next === undefined) return;
+            event.preventDefault();
+            const target = modes[next];
+            if (target) {
+              onSelect(target);
+              document.getElementById('tab-' + target)?.focus({ preventScroll: true });
+            }
+          }}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
 function Toolbar({
+  navigation,
   status,
   onRetry,
   undoLabel,
@@ -516,6 +628,7 @@ function Toolbar({
   onRedo,
   onDownloadCopy,
 }: {
+  navigation: ReactNode;
   status: SaveStatus;
   onRetry: () => void;
   onDownloadCopy: () => void;
@@ -525,10 +638,11 @@ function Toolbar({
   onRedo: () => void;
 }) {
   return (
-    <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 border-b border-line-subtle bg-canvas px-4 py-2 sm:-mx-6 sm:px-6">
+    <div className="[@media(min-height:540px)]:sticky top-0 z-30 -mx-4 flex flex-col gap-2 border-b border-line-subtle bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      {navigation}
       {/* The status text changes length as autosave runs ("Unsaved changes" / "Saved"). On small screens it gets
           its own row, so the toolbar's height never changes and nothing below it jumps under the user's finger. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:grow">
         <SaveIndicator status={status} />
         <div className="flex flex-wrap gap-2">
           <Button

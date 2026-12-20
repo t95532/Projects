@@ -51,8 +51,8 @@ export function DesignPanel({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold text-ink">Template</p>
+      <div className="flex flex-col gap-2 rounded-card bg-primary-subtle p-4">
+        <h3 className="font-semibold text-ink">Template</h3>
         <p className="text-ink">
           <span className="font-medium">{current?.name ?? doc.templateId}</span>
           {current ? (
@@ -69,6 +69,7 @@ export function DesignPanel({
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
+        <h3 className="font-semibold text-ink sm:col-span-2">Page layout</h3>
         <NativeSelectField
           id={`${ids}-size`}
           label="Page size"
@@ -89,6 +90,7 @@ export function DesignPanel({
             if (margins) set('Change margins', { margins });
           }}
         />
+        <h3 className="border-t border-line-subtle pt-4 font-semibold text-ink sm:col-span-2">Text and colour</h3>
         <NativeSelectField
           id={`${ids}-scale`}
           label="Text size"

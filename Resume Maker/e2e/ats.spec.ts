@@ -23,6 +23,7 @@ async function newResume(page: Page) {
 
 test('read-back test on the real PDF: text, order, headings and contact details', async ({ page }) => {
   await newResume(page);
+  await page.getByRole('tab', { name: 'Review', exact: true }).click();
   const ats = page.getByRole('region', { name: 'ATS check' });
   await expect(ats.getByText(/no overall score/)).toBeVisible();
   await ats.getByRole('button', { name: 'Check now' }).click();
@@ -37,6 +38,7 @@ test('read-back test on the real PDF: text, order, headings and contact details'
 
 test('platform notes: sourced facts and a check of the real PDF and DOCX files', async ({ page }) => {
   await newResume(page);
+  await page.getByRole('tab', { name: 'Review', exact: true }).click();
   const ats = page.getByRole('region', { name: 'ATS check' });
   await ats.getByRole('button', { name: /Application system/ }).click();
   await page.getByRole('option', { name: 'Greenhouse', exact: true }).click();
@@ -59,10 +61,12 @@ test('platform notes: sourced facts and a check of the real PDF and DOCX files',
 
 test('a two-column template is flagged as a risk, with why and how to fix', async ({ page, browserName }) => {
   await newResume(page);
+  await page.getByRole('tab', { name: 'Design', exact: true }).click();
   await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
   const gallery = page.getByRole('dialog', { name: 'Choose a template' });
   await gallery.getByText('Professional Two-Column', { exact: true }).click();
   await gallery.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('tab', { name: 'Review', exact: true }).click();
   const ats = page.getByRole('region', { name: 'ATS check' });
   await expect(ats.getByText('Two-column layout')).toBeVisible();
   await expect(ats.getByText(/choose an ATS-safe template/)).toBeVisible();

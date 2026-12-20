@@ -30,7 +30,11 @@
    * into view (WCAG 2.4.11 Focus Not Obscured).
    */
   [data-sticky-toolbar-scope] :is(input, select, textarea, button, h2, h3) {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 13rem;
+    scroll-margin-bottom: 5rem;
+    @media (min-width: 1024px) {
+      scroll-margin-top: 7rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

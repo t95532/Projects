@@ -144,6 +144,7 @@ test('the whole journey works without any built-in newer than the oldest support
   await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
 
   // Job match.
+  await page.getByRole('tab', { name: 'Review', exact: true }).click();
   const match = page.getByRole('region', { name: 'Job match' });
   await match
     .getByRole('textbox', { name: 'Job ad' })

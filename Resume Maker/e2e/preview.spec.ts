@@ -123,6 +123,7 @@ test.describe('wide screens: preview beside the editor', () => {
     await newResume(page);
     await fillBasics(page);
     await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    await page.getByRole('tab', { name: 'Design', exact: true }).click();
     const design = page.getByRole('region', { name: 'Design' });
     await design.getByRole('button', { name: 'Choose a template…' }).click();
     const gallery = page.getByRole('dialog', { name: 'Choose a template' });
@@ -139,6 +140,8 @@ test.describe('wide screens: preview beside the editor', () => {
 
     await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
     await page.reload();
+    await page.getByRole('tab', { name: 'Design', exact: true }).click();
+
     await expect(
       page.getByRole('region', { name: 'Design' }).getByText('Professional Two-Column', { exact: true }),
     ).toBeVisible();
@@ -155,6 +158,7 @@ test.describe('template gallery', () => {
     test.fixme(browserName === 'firefox', 'R11: Firefox content process crashes while axe-core runs on the editor');
     await newResume(page);
     await fillBasics(page);
+    await page.getByRole('tab', { name: 'Design', exact: true }).click();
     await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
     const gallery = page.getByRole('dialog', { name: 'Choose a template' });
     await expect(gallery.getByRole('radio')).toHaveCount(14);
@@ -165,6 +169,7 @@ test.describe('template gallery', () => {
 
   test('a brand-new resume shows sample content in the thumbnails; only the template is applied', async ({ page }) => {
     await newResume(page);
+    await page.getByRole('tab', { name: 'Design', exact: true }).click();
     await page.getByRole('region', { name: 'Design' }).getByRole('button', { name: 'Choose a template…' }).click();
     const gallery = page.getByRole('dialog', { name: 'Choose a template' });
     await expect(gallery.getByRole('checkbox', { name: 'Show previews with sample content' })).toBeChecked();
@@ -173,6 +178,7 @@ test.describe('template gallery', () => {
     await gallery.getByText('Modern', { exact: true }).click();
     await gallery.getByRole('button', { name: 'Done' }).click();
     // The sample is never copied into the resume.
+    await page.getByRole('tab', { name: 'Content', exact: true }).click();
     await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('');
   });
 });
@@ -199,6 +205,7 @@ test.describe('small screens: preview in a dialog', () => {
     // Reported on an Android phone (2026-12-04): the button was only at the top of the long editor.
     await newResume(page);
     await fillBasics(page);
+    await page.getByRole('tab', { name: 'Review', exact: true }).click();
     await page.getByRole('region', { name: 'Job match' }).scrollIntoViewIfNeeded();
     const open = page.getByRole('button', { name: 'Show preview and download' });
     await expect(open).toBeInViewport();

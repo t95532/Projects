@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 09:22:02 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 09:38:54 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -363,3 +363,7 @@ Run 50575610422 passed desktop backup but reproduced mobile focus loss. Use cont
 ## 2026-12-20 09:22:02 IST (UTC+05:30) · ChatGPT · Simplified resume creation
 
 Checkpoint 5c7afb5. Create resume now uses the visual layout gallery with ATS Standard as the default. The profile checkbox remains available when a profile exists. Resume examples sit below the Templates gallery. Previewing is read-only. Use this example saves a separate editable draft with fictional content. Check create, rename, import, profile copy, example dismissal, editing and both downloads. GitHub Pages only. Cloudflare remains on hold.
+
+## 2026-12-20 09:38:54 IST (UTC+05:30) · ChatGPT · Studio profile and editor navigation
+
+Checkpoint eb80cb6. My profile groups personal details, location and links with a live contact card. Copying to new resumes remains optional. Content has a section picker in document order. Design groups template, layout and type settings. Review includes ATS checks and a shortcut to Job match. Checks and preview remain available across modes. Arrow keys, Home and End move between tabs. Panels stay mounted to retain field drafts and unsaved job text. Verify profile isolation, keyboard navigation, field jumps, undo, template persistence, exports and mobile reflow. Real-device Safari verification remains open. GitHub Pages only. Cloudflare remains on hold.

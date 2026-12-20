@@ -351,6 +351,7 @@ describe('sections and entries', () => {
 describe('design', () => {
   it('changes template and page settings with undo, and saves them', async () => {
     renderEditor();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Design' }));
     const design = await screen.findByRole('region', { name: 'Design' });
     await userEvent.click(within(design).getByRole('button', { name: 'Choose a template…' }));
     const gallery = await screen.findByRole('dialog', { name: 'Choose a template' });
@@ -380,19 +381,24 @@ describe('design', () => {
 describe('ATS check', () => {
   it('explains formatting risks for a new resume and updates as the resume is filled in', async () => {
     renderEditor();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Review' }));
     const ats = await screen.findByRole('region', { name: 'ATS check' });
     expect(within(ats).getByText(/no overall score/)).toBeTruthy();
     expect(within(ats).getByText('Name missing')).toBeTruthy();
     expect(within(ats).getAllByText(/^How to fix:/).length).toBeGreaterThan(0);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Content' }));
     await userEvent.type(screen.getByRole('textbox', { name: /Full name/ }), 'Asha Rao');
+    await userEvent.click(await screen.findByRole('tab', { name: 'Review' }));
     expect(within(ats).getByText('Name present')).toBeTruthy();
     expect(within(ats).queryByText('Name missing')).toBeNull();
   });
 
   it('ATS check and Job match come after the resume content (build first, then check)', async () => {
     renderEditor();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Review' }));
     const ats = await screen.findByRole('region', { name: 'ATS check' });
     const job = screen.getByRole('region', { name: 'Job match' });
+    await userEvent.click(await screen.findByRole('tab', { name: 'Content' }));
     const addSection = screen.getByRole('button', { name: 'Add section' });
     expect(addSection.compareDocumentPosition(ats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ats.compareDocumentPosition(job) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

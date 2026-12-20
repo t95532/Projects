@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-20 09:38:54 IST · Redesigned My profile with a live contact preview. Added Content, Design and Review tabs, keyboard navigation, section jumps and a Job match shortcut to Resume Studio.
+
 - 2026-12-20 09:22:02 IST · Removed Starting point from Create resume, replaced the layout dropdown with visual previews and moved all four editable examples below Templates.
 
 - 2026-12-20 08:55:48 IST · Enlarged resume links, improved invalid name focus and synchronized the save indicator before paint.

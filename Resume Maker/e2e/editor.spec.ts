@@ -146,6 +146,7 @@ test('inline checks: errors appear after leaving a field and are linked from the
   await expect(email).toHaveAttribute('aria-invalid', 'true');
   // The message is linked to the field (and also listed under Checks).
   await expect(email).toHaveAccessibleDescription(/Enter an email like name@example\.com\./);
+  await page.getByRole('tab', { name: 'Review', exact: true }).click();
   await page.getByText(/^Checks:/).click();
   await page.getByRole('button', { name: 'Go to field: Personal details, Enter your full name.' }).click();
   await expect(page.getByRole('textbox', { name: /Full name/ })).toBeFocused();
@@ -300,4 +301,18 @@ test('unknown resume shows a not-found message', async ({ page }) => {
   await page.goto('/resumes/00000000-0000-4000-8000-000000000000');
   await expect(page.getByText('Resume not found')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Go to My resumes' })).toBeVisible();
+});
+
+test('Studio navigation works from the keyboard and the section picker', async ({ page }) => {
+  await newResume(page);
+  const content = page.getByRole('tab', { name: 'Content', exact: true });
+  await content.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tabpanel', { name: 'Design' })).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tabpanel', { name: 'Review' })).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect(content).toBeFocused();
+  await page.getByRole('combobox', { name: 'Jump to section' }).selectOption({ label: 'Personal details' });
+  await expect(page.getByRole('textbox', { name: /Full name/ })).toBeFocused();
 });
