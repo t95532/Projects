@@ -313,7 +313,21 @@ test('Studio navigation works from the keyboard and the section picker', async (
   await expect(page.getByRole('tabpanel', { name: 'Review' })).toBeVisible();
   await page.keyboard.press('Home');
   await expect(content).toBeFocused();
-  await page.getByRole('combobox', { name: 'Jump to section' }).selectOption({ label: 'Personal details' });
+  const rail = page.getByRole('navigation', { name: 'Jump to section' });
+  const picker = page.getByRole('combobox', { name: 'Jump to section' });
+  const large = await page.evaluate(() => matchMedia('(min-width: 1280px)').matches);
+  async function jump(label: string) {
+    if (large) await rail.getByRole('button', { name: 'Jump to ' + label, exact: true }).click();
+    else await picker.selectOption({ label });
+  }
+  const projects = page.getByRole('button', { name: 'Projects', exact: true });
+  await projects.click();
+  await expect(projects).toHaveAttribute('aria-expanded', 'false');
+  await expect(large ? rail : picker).toBeInViewport();
+  await jump('Projects');
+  await expect(projects).toBeFocused();
+  await expect(projects).toHaveAttribute('aria-expanded', 'true');
+  await jump('Personal details');
   await expect(page.getByRole('textbox', { name: /Full name/ })).toBeFocused();
 });
 
@@ -351,22 +365,25 @@ test('role suggestions are opt-in, undoable and persist only confirmed content',
   await newResume(page);
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const field = (name: string) => page.getByRole('textbox', { name, exact: true });
-  await button('See skill suggestions by target role').click();
   const role = page.getByRole('textbox', { name: /Target role/ });
-  await expect(role).toBeFocused();
+  const stage = page.getByRole('combobox', { name: 'Career stage' });
   await role.fill('Data Scientist');
+  await expect(field('Skills')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Skill suggestions/ }).click();
   for (const skill of ['Python', 'SQL', 'Machine Learning', 'Pandas', 'Power BI'])
     await expect(button('Add ' + skill)).toBeVisible();
-  await expect(field('Skills')).toHaveCount(0);
   await button('Add Python').press('Enter');
+  await expect(button('Remove Python')).toHaveAttribute('aria-pressed', 'true');
+  await button('Done').click();
   await expect(field('Skills')).toHaveValue('Python');
-  await expect(button('Python already listed')).toBeDisabled();
   await button('Undo: Add Python').click();
   await expect(field('Skills')).toHaveCount(0);
   await button('Redo: Add Python').click();
+  await button('Manage technical skills').click();
   await button('Add SQL').click();
+  await button('Done').click();
   await expect(field('Skills')).toHaveValue('Python, SQL');
-  await button('Fresher').click();
+  await stage.selectOption('Fresher');
   await button('Draft a summary').click();
   await field('Your degree or training').fill('Statistics graduate');
   await field('Relevant skills').fill('Python and SQL');
@@ -381,17 +398,21 @@ test('role suggestions are opt-in, undoable and persist only confirmed content',
   await page.reload();
   await expect(field('Summary')).toHaveValue(result);
   await expect(field('Skills')).toHaveValue('Python, SQL');
-  await expect(button('General')).toHaveAttribute('aria-pressed', 'true');
+  await expect(stage).toHaveValue('General');
   await role.fill('Frontend Developer');
+  await page.getByRole('button', { name: /^Skill suggestions/ }).click();
   await expect(button('Add CSS')).toBeVisible();
+  await expect(button('Remove Python')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(field('Skills')).toHaveValue('Python, SQL');
 });
 
 test('writing guidance preserves work, project and achievement text', async ({ page }) => {
   await newResume(page);
-  await page.getByRole('button', { name: 'Career change', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Career stage' }).selectOption('Career change');
   const work = section(page, 'Work Experience');
   await work.getByRole('button', { name: 'Add position' }).click();
+  await work.getByRole('button', { name: 'Draft a work bullet' }).click();
   await expect(work.getByText(/Show how a skill from your previous work/)).toBeVisible();
   await work.getByRole('button', { name: 'Add bullet point' }).click();
   await work.getByRole('textbox', { name: 'Bullet 1' }).fill('Worked on reports');
@@ -417,4 +438,35 @@ test('writing guidance preserves work, project and achievement text', async ({ p
   await award.getByRole('button', { name: 'Add to details' }).click();
   await expect(details).toHaveValue('Team award. Automated reports using Python. Saved time.');
   await expect(work.getByRole('textbox', { name: 'Bullet 1' })).toHaveValue('Worked on reports');
+});
+
+test('skill picker supports search, deselection, undo and reload', async ({ page, browserName }) => {
+  await newResume(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const skills = page.getByRole('textbox', { name: 'Skills', exact: true });
+  await page.getByRole('textbox', { name: /Target role/ }).fill('Data Scientist');
+  await page.getByRole('button', { name: /^Skill suggestions/ }).click();
+  await button('Add Python').click();
+  await button('Add SQL').click();
+  await button('Remove Python').press('Space');
+  await expect(button('Add Python')).toHaveAttribute('aria-pressed', 'false');
+  await expect(button('Remove SQL')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search all skills' }).fill('figm');
+  await expect(button('Add Figma')).toBeVisible();
+  await expect(button('Add Python')).toHaveCount(0);
+  if (browserName !== 'firefox') await expectNoAxeViolations(page);
+  await button('Done').click();
+  await expect(skills).toHaveValue('SQL');
+  await button('Undo: Remove Python').click();
+  await expect(skills).toHaveValue('Python, SQL');
+  await button('Redo: Remove Python').click();
+  await expect(skills).toHaveValue('SQL');
+  await expectSaved(page);
+  await page.reload();
+  await expect(skills).toHaveValue('SQL');
+  await button('Manage technical skills').click();
+  await button('Remove SQL').click();
+  await expect(button('Add SQL')).toBeVisible();
+  await button('Done').click();
+  await expect(skills).toHaveValue('');
 });

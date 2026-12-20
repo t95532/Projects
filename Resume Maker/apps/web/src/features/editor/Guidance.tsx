@@ -1,11 +1,16 @@
 import { createContext, useContext, useState, useRef } from 'react';
 import { newId, type ResumeDocument } from '@applymate/resume-schema';
+import { DialogTrigger } from 'react-aria-components';
+import { Dialog } from '../../components/ui/Dialog.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/TextField.tsx';
 import { useEditor, type Edit } from './context.ts';
 import { cleanText } from './docOps.ts';
 import {
   addSuggestedSkill,
+  removeSuggestedSkill,
+  skillOptions,
+  guides,
   general,
   includesSkill,
   savedSkills,
@@ -19,113 +24,177 @@ import {
 
 export const GuidanceContext = createContext<{ stage: Stage; guide: Guide }>({ stage: 'General', guide: general });
 
-export function RoleGuidance({
-  doc,
-  edit,
-  guide,
-  stage,
-  onStage,
-}: {
-  doc: ResumeDocument;
-  edit: Edit<ResumeDocument>;
-  guide: Guide;
-  stage: Stage;
-  onStage: (value: Stage) => void;
-}) {
+type PickerProps = { doc: ResumeDocument; edit: Edit<ResumeDocument>; guide: Guide };
+
+export function SkillPicker({ doc, edit, guide, compact = false }: PickerProps & { compact?: boolean }) {
+  return (
+    <DialogTrigger>
+      <Button variant="secondary">
+        {compact ? 'Manage technical skills' : 'Skill suggestions'}
+        {!compact && guide !== general && (
+          <span className="ml-2 rounded-full bg-primary-subtle px-2 text-xs text-primary">{guide.skills.length}</span>
+        )}
+      </Button>
+      <Dialog title="Skill suggestions">
+        {({ close }) => <SkillChoices doc={doc} edit={edit} guide={guide} close={close} />}
+      </Dialog>
+    </DialogTrigger>
+  );
+}
+
+function SkillChoices({ doc, edit, guide, close }: PickerProps & { close: () => void }) {
   const [choice, setChoice] = useState<string>();
-  const { announce } = useEditor();
+  const [query, setQuery] = useState('');
+  const [family, setFamily] = useState(guide);
+  const [message, setMessage] = useState('');
   const section = doc.sections.find((s) => s.kind === 'technicalSkills');
   const groups = section?.groups ?? [];
   const groupId =
-    choice !== undefined && (choice === '' || groups.some((g) => g.id === choice))
-      ? choice
-      : (groups.find((g) => !g.name?.trim() && g.skills.length < 100)?.id ??
-        (groups.length >= 30 ? (groups[0]?.id ?? '') : ''));
-  const { error } = skillDestination(doc, groupId);
+    choice !== undefined && (choice === '' || groups.some((g) => g.id === choice)) ? choice : (groups[0]?.id ?? '');
+  const { group, error } = skillDestination(doc, groupId);
+  const chosen = group?.skills ?? [];
   const selected = savedSkills(doc);
-  const hasRole = Boolean(doc.targetRole?.trim());
-  function add(skill: string) {
-    const ids = { group: newId(), section: newId() };
-    edit({ label: 'Add ' + skill }, (current) => addSuggestedSkill(current, skill, groupId, ids));
-    if (!groupId) setChoice(ids.group);
-    announce(skill + ' added to technical skills. Use Undo to remove it.');
+  const technologies = doc.sections.flatMap((s) =>
+    s.visible && (s.kind === 'experience' || s.kind === 'projects') ? s.items.flatMap((i) => i.technologies ?? []) : [],
+  );
+  const options = skillOptions(family, query, chosen, technologies);
+  const active = new Set(chosen.map((s) => s.trim().toLowerCase().replace(/\s+/g, ' ')));
+  function toggle(skill: string, listed: boolean) {
+    if (listed) {
+      edit({ label: 'Remove ' + skill }, (current) => removeSuggestedSkill(current, skill, groupId));
+      setMessage(skill + ' removed.');
+    } else {
+      const ids = { group: newId(), section: newId() };
+      edit({ label: 'Add ' + skill }, (current) => addSuggestedSkill(current, skill, groupId, ids));
+      if (!groupId) setChoice(ids.group);
+      setMessage(skill + ' added.');
+    }
   }
+  const selectClass =
+    'mt-1 min-h-11 w-full min-w-0 rounded-control border border-line-strong bg-surface px-2 text-base font-normal';
   return (
-    <div className="space-y-4 rounded-card bg-primary-subtle p-4">
-      <div>
-        <h3 className="font-semibold text-ink">Skill suggestions</h3>
-        {!hasRole ? (
-          <p className="mt-1 text-sm text-ink-muted">
-            Enter a target role above, such as Data Scientist, to see skills you can add.
-          </p>
-        ) : (
-          <>
-            <p className="mt-1 text-sm text-ink-muted" aria-live="polite">
-              {guide === general ? 'Showing general skills for an unrecognised title.' : guide.role + ' skills.'} Select
-              only skills you can demonstrate. A tick means the skill is already listed.
-            </p>
-            {groups.length > 0 && (
-              <label className="mt-3 flex flex-wrap items-center gap-2 text-sm font-medium">
-                Add skills to
-                <select
-                  className="min-h-11 min-w-0 flex-1 basis-44 rounded-control border border-line-strong bg-canvas px-2 text-base"
-                  value={groupId}
-                  onChange={(e) => setChoice(e.target.value)}
-                >
-                  {groups.map((g, i) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name?.trim() || 'Skill group ' + (i + 1)}
-                    </option>
-                  ))}
-                  {groups.length < 30 && <option value="">New skill group</option>}
-                </select>
-              </label>
-            )}
-            {!groups.length && <p className="mt-2 text-sm text-ink-muted">Your selections go into Technical Skills.</p>}
-            {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {guide.skills.map((skill) => {
-                const listed = includesSkill(selected, skill);
-                return (
-                  <button
-                    key={skill}
-                    type="button"
-                    aria-label={listed ? skill + ' already listed' : 'Add ' + skill}
-                    aria-disabled={listed || !!error}
-                    onClick={() => {
-                      if (!listed && !error) add(skill);
-                    }}
-                    className={`min-h-11 max-w-full cursor-pointer rounded-full border px-3 text-sm font-medium wrap-anywhere aria-disabled:cursor-default ${listed ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-canvas text-primary hover:border-primary'}`}
-                  >
-                    <span aria-hidden="true">{listed ? '✓' : '+'}</span> {skill}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
+    <div className="space-y-3 sm:space-y-4">
+      <p className="text-sm text-ink-muted">
+        Select a skill to add it, or select it again to remove it. Changes save automatically.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="min-w-0 text-sm font-semibold">
+          Role family
+          <select
+            value={family.role}
+            className={selectClass}
+            onChange={(e) => {
+              setFamily(guides.find((g) => g.role === e.target.value) ?? general);
+              setQuery('');
+            }}
+          >
+            <option value={general.role}>Choose a role</option>
+            {[...guides]
+              .sort((a, b) => a.role.localeCompare(b.role))
+              .map((g) => (
+                <option key={g.role} value={g.role}>
+                  {g.role}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="min-w-0 text-sm font-semibold">
+          Skill group
+          <select
+            className={selectClass}
+            value={groupId}
+            onChange={(e) => {
+              setChoice(e.target.value);
+              setMessage('');
+            }}
+          >
+            {groups.map((g, i) => (
+              <option key={g.id} value={g.id}>
+                {g.name?.trim() || 'Group ' + (i + 1)}
+              </option>
+            ))}
+            {groups.length < 30 && <option value="">New skill group</option>}
+          </select>
+        </label>
       </div>
-      <fieldset className="min-w-0 border-t border-line-subtle pt-2">
-        <legend className="pr-2 text-sm font-semibold">
-          Career guidance <span className="font-normal text-ink-muted">· This session</span>
-        </legend>
-        <div className="flex flex-wrap gap-1">
-          {stages.map((s) => (
-            <button
-              type="button"
-              key={s}
-              aria-pressed={s === stage}
-              onClick={() => onStage(s)}
-              className="min-h-11 cursor-pointer rounded-control px-3 text-sm font-semibold text-ink aria-pressed:bg-primary aria-pressed:text-on-primary"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        <p aria-live="polite" className="mt-2 text-sm leading-relaxed text-ink-muted">
-          {stageTips[stage]}
+      <TextField
+        label="Search all skills"
+        value={query}
+        maxLength={80}
+        onChange={setQuery}
+        placeholder="Try Python or Excel"
+      />
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <div>
+        <p className="mb-2 text-sm font-semibold">
+          {query.trim()
+            ? 'Search results'
+            : family === general
+              ? 'Your skills and tools'
+              : 'Suggested for ' + family.role}
         </p>
-      </fieldset>
+        <div className="flex flex-wrap gap-2 p-1">
+          {options.map((skill) => {
+            const listed = includesSkill(active, skill);
+            const elsewhere = !listed && includesSkill(selected, skill);
+            const blocked = listed ? !section?.visible : elsewhere || !!error;
+            return (
+              <button
+                key={skill}
+                type="button"
+                aria-pressed={listed}
+                aria-label={elsewhere ? skill + ' in another group' : (listed ? 'Remove ' : 'Add ') + skill}
+                disabled={blocked}
+                onClick={() => toggle(skill, listed)}
+                className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-surface px-3 text-sm font-medium text-primary hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:cursor-default disabled:opacity-70"
+              >
+                <span className="min-w-0 wrap-anywhere">{skill}</span>
+                <span aria-hidden="true">{elsewhere ? 'Listed elsewhere' : listed ? '×' : '+'}</span>
+              </button>
+            );
+          })}
+          {!options.length && (
+            <p className="text-sm text-ink-muted">
+              {query.trim()
+                ? 'No matches. You can type any skill in Technical Skills.'
+                : 'Choose a role family or search for a skill to get started.'}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="sticky -bottom-4 flex items-center justify-between gap-2 border-t border-line-subtle bg-canvas py-3 sm:-bottom-6">
+        <p role="status" className="text-sm text-ink-muted wrap-anywhere">
+          <span className="sr-only">{message} </span>
+          {chosen.length} selected in this group
+        </p>
+        <Button onPress={close}>Done</Button>
+      </div>
+    </div>
+  );
+}
+
+export function RoleGuidance({
+  stage,
+  onStage,
+  ...props
+}: PickerProps & { stage: Stage; onStage: (value: Stage) => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-3">
+      <SkillPicker {...props} />
+      <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-ink-muted">
+        Career stage
+        <select
+          className="min-h-11 min-w-0 rounded-control border border-line-strong bg-surface px-2 text-base text-ink"
+          value={stage}
+          onChange={(e) => onStage(e.target.value as Stage)}
+        >
+          {stages.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }
@@ -201,25 +270,24 @@ export function WritingCoach({
       : stageTips[stage]
     : writingHint(current, stage);
   return (
-    <div className="rounded-control bg-primary-subtle p-3 text-sm text-ink">
-      <p>
-        <strong>{labels[kind][0]?.toUpperCase() + labels[kind].slice(1)} tip</strong>
-      </p>
-      <p className="mt-1 leading-relaxed">{hint}</p>
-      <p className="mt-2 text-ink-muted">
-        <strong>Example</strong> · {example}
-      </p>
+    <div className="text-sm text-ink">
       <button
         type="button"
         ref={toggle}
         aria-expanded={open}
-        className="mt-1 min-h-11 cursor-pointer font-semibold text-primary underline underline-offset-4"
+        className="min-h-11 cursor-pointer font-semibold text-primary hover:underline underline-offset-4"
         onClick={() => setOpen(!open)}
       >
         {open ? 'Hide prompts' : kind === 'achievement' ? 'Draft an achievement' : 'Draft a ' + labels[kind]}
       </button>
       {open && (
-        <div className="mt-2 space-y-3">
+        <div className="space-y-3 rounded-control bg-primary-subtle p-3">
+          <p className="leading-relaxed">{hint}</p>
+          {guide !== general && (
+            <p className="text-ink-muted">
+              <strong>Example</strong> · {example}
+            </p>
+          )}
           <p>Use your own facts. Only the text you confirm below will be saved.</p>
           <TextField
             label={summary ? lead[stage] : 'What you did'}

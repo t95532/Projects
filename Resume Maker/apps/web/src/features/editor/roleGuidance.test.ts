@@ -7,7 +7,16 @@ import {
   type SectionOf,
 } from '@applymate/resume-schema';
 import { it, expect } from 'vitest';
-import { guideFor, general, guides, addSuggestedSkill, writingHint, skillDestination } from './roleGuidance.ts';
+import {
+  removeSuggestedSkill,
+  skillOptions,
+  guideFor,
+  general,
+  guides,
+  addSuggestedSkill,
+  writingHint,
+  skillDestination,
+} from './roleGuidance.ts';
 
 const ids = { section: newId(), group: newId() };
 const base = createResume({ title: 'Example' });
@@ -72,4 +81,26 @@ it('adapts tips to the stage and writing without inventing numbers', () => {
   expect(writingHint('', 'Career change')).toContain('previous work');
   expect(writingHint('Saved time.\nWorked on dashboards', 'General')).toContain('precise verb');
   expect(writingHint('Built a dashboard', 'General')).toContain('verify');
+});
+it('removes only the requested group entry, including from a full group', () => {
+  const g1 = { id: newId(), name: 'Tools', skills: ['SQL', 'Python'] };
+  const g2 = { id: newId(), name: 'Languages', skills: ['python', ...Array.from({ length: 99 }, (_, i) => String(i))] };
+  const doc = withSkills({ groups: [g1, g2] });
+  const next = removeSuggestedSkill(doc, ' PYTHON ', g2.id);
+  expect(skillDestination(next, g2.id).section?.groups).toEqual([g1, { ...g2, skills: g2.skills.slice(1) }]);
+  expect(g2.skills).toHaveLength(100);
+  expect(ResumeDocumentSchema.safeParse(next).success).toBe(true);
+  expect(removeSuggestedSkill(next, 'Python', g2.id)).toBe(next);
+  const hidden = withSkills({ visible: false, groups: [g1] });
+  expect(removeSuggestedSkill(hidden, 'SQL', g1.id)).toBe(hidden);
+});
+it('avoids generic filler and allows search beyond the selected role', () => {
+  expect(skillOptions(general, '', [], [])).toEqual([]);
+  const guide = guideFor('Data scientist');
+  expect(skillOptions(guide, '', ['Python', 'Django'], ['python', 'Scala'])).toEqual([
+    ...guide.skills,
+    'Scala',
+    'Django',
+  ]);
+  expect(skillOptions(guide, 'figm', [], [])).toEqual(['Figma']);
 });

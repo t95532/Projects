@@ -295,3 +295,28 @@ export function writingHint(text: string, stage: Stage) {
   if (stage === 'Experienced') return 'Show the scope you owned and the outcome for your team or customers.';
   return 'Describe what you did, how you did it and what changed.';
 }
+
+// Restrict changes to the group the user is looking at, even when the same skill also appears elsewhere.
+export function removeSuggestedSkill(doc: ResumeDocument, skill: string, groupId: string): ResumeDocument {
+  const { section, group } = skillDestination(doc, groupId);
+  if (!section?.visible || !group || !skill.trim()) return doc;
+  const index = group.skills.findIndex((s) => key(s) === key(skill));
+  if (index < 0) return doc;
+  const skills = group.skills.filter((_, i) => i !== index);
+  const groups = section.groups.map((g) => (g === group ? { ...g, skills } : g));
+  return { ...doc, sections: doc.sections.map((s) => (s === section ? { ...s, groups } : s)) };
+}
+
+const catalogue = [...new Set(guides.flatMap((g) => g.skills))].sort();
+export function skillOptions(guide: Guide, query: string, chosen: string[], technologies: string[]) {
+  const term = key(query);
+  const suggestions = guide === general ? [] : guide.skills;
+  const options = [...suggestions, ...technologies, ...chosen, ...(term ? catalogue : [])];
+  const seen = new Set<string>();
+  return options.filter((skill) => {
+    const name = key(skill);
+    if (!name || skill.length > 80 || !name.includes(term) || seen.has(name)) return false;
+    seen.add(name);
+    return true;
+  });
+}

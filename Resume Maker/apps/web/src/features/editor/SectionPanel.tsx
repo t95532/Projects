@@ -1,7 +1,7 @@
 import { DEFAULT_SECTION_TITLES, type Section, type SectionKind, type SectionOf } from '@applymate/resume-schema';
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Switch } from '../../components/ui/Checkbox.tsx';
-import { useEditor } from './context.ts';
+
 import { IconButton, icons } from '../../components/ui/IconButton.tsx';
 import type { ChangeMeta, Edit } from './context.ts';
 import { forKind, sectionTitle } from './docOps.ts';
@@ -30,19 +30,6 @@ export type SectionCommands = {
 
 /** DOM id of the section's expand/collapse button (focus target after add/move). */
 export const sectionToggleId = (sectionId: string) => `${fieldDomId(['sections', sectionId])}-toggle`;
-
-function SkillShortcut() {
-  const { focusLater } = useEditor();
-  return (
-    <button
-      type="button"
-      className="min-h-11 cursor-pointer text-sm font-semibold text-primary underline underline-offset-4"
-      onClick={() => focusLater([fieldDomId(['targetRole'])])}
-    >
-      See skill suggestions by target role
-    </button>
-  );
-}
 
 function SectionForm({ section, commands }: { section: Section; commands: SectionCommands }) {
   const path = ['sections', section.id];
@@ -89,6 +76,7 @@ function SectionForm({ section, commands }: { section: Section; commands: Sectio
 }
 
 type SectionPanelProps = {
+  skillPicker?: ReactNode;
   section: Section;
   index: number;
   count: number;
@@ -101,6 +89,7 @@ type SectionPanelProps = {
  * (or when inline checks change), so typing stays fast on long resumes.
  */
 export const SectionPanel = memo(function SectionPanel({
+  skillPicker,
   section,
   index,
   count,
@@ -194,7 +183,7 @@ export const SectionPanel = memo(function SectionPanel({
             )
           }
         />
-        {section.kind === 'technicalSkills' && <SkillShortcut />}
+        {skillPicker}
         <SectionForm section={section} commands={commands} />
       </div>
     </section>

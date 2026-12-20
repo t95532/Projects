@@ -24,7 +24,8 @@ import { downloadBlob, formatDateTime } from '../../lib/download.ts';
 import { NewerDataError, RecordQuarantinedError } from '../../repositories/errors.ts';
 import type { LocalStore } from '../../repositories/local/store.ts';
 import { BasicsForm } from './BasicsForm.tsx';
-import { GuidanceContext, RoleGuidance } from './Guidance.tsx';
+import { destinations, SectionPicker, SectionRail, type Destination } from './SectionNavigation.tsx';
+import { GuidanceContext, RoleGuidance, SkillPicker } from './Guidance.tsx';
 import { guideFor, type Stage } from './roleGuidance.ts';
 import { EditorContext, type EditorServices } from './context.ts';
 import { moveById, removeById, replaceById, sectionTitle } from './docOps.ts';
@@ -176,6 +177,24 @@ export function Editor({
   const touch = useCallback((key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key))), []);
 
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const rail = useMediaQuery('(min-width: 1280px)');
+  const inContent = !isProfile && mode === 'Content';
+  const items = useMemo(() => destinations(doc.sections), [doc.sections]);
+  const jump = (item: Destination) => {
+    const id = item.sectionId;
+    if (id)
+      setCollapsed((old) => {
+        const next = new Set(old);
+        next.delete(id);
+        return next;
+      });
+    requestAnimationFrame(() => {
+      const el = document.getElementById(item.target);
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'start' });
+    });
+  };
   const [message, setMessage] = useState({ text: '', n: 0 });
   const announce = useCallback((text: string) => setMessage((m) => ({ text, n: m.n + 1 })), []);
   const focusLater = useCallback((ids: readonly string[]) => {
@@ -366,6 +385,7 @@ export function Editor({
       >
         <div ref={toolbarScope} data-sticky-toolbar-scope className="flex flex-col gap-6">
           <Toolbar
+            picker={inContent && !rail ? <SectionPicker items={items} onJump={jump} /> : null}
             navigation={isProfile ? null : <StudioTabs mode={mode} onSelect={switchMode} />}
             status={ed.status}
             onRetry={() => void ed.flush()}
@@ -407,9 +427,12 @@ export function Editor({
             className={
               isProfile
                 ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]'
-                : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
+                : inContent && rail
+                  ? 'grid gap-5 grid-cols-[11rem_minmax(0,1fr)_27rem]'
+                  : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
             }
           >
+            {inContent && rail ? <SectionRail items={items} onJump={jump} /> : null}
             {/* On smaller screens the preview button floats at the bottom: leave room so it never covers the last field. */}
             <div className={`flex min-w-0 flex-col gap-6 ${!isProfile && !wide ? 'pb-20' : ''}`}>
               {!isProfile && !wide ? (
@@ -423,42 +446,10 @@ export function Editor({
 
               <div {...panelProps('Content')}>
                 <div className="flex flex-col gap-6">
-                  {!isProfile && (
-                    <label className="flex min-w-0 flex-wrap items-center gap-3 text-sm font-semibold text-ink">
-                      Jump to section
-                      <select
-                        className="min-h-11 min-w-0 flex-1 basis-48 rounded-control border border-line-strong bg-surface px-3 text-base font-normal"
-                        value=""
-                        onChange={(event) => {
-                          const id = event.target.value;
-                          if (!id) return;
-                          if (id === 'personal') {
-                            focusLater([fieldDomId(['basics', 'fullName'])]);
-                            return;
-                          }
-                          setCollapsed((old) => {
-                            const next = new Set(old);
-                            next.delete(id);
-                            return next;
-                          });
-                          focusLater([sectionToggleId(id)]);
-                        }}
-                      >
-                        <option value="">Choose a section</option>
-                        <option value="personal">Personal details</option>
-                        {doc.sections.map((section, index) => (
-                          <option key={section.id} value={section.id}>
-                            {index + 1}. {sectionTitle(section)}
-                            {section.visible ? '' : ' (hidden)'}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
                   {isProfile ? null : (
                     <Panel
                       title="About this resume"
-                      description="Your target role guides suggestions. Neither field appears on the resume."
+                      description="Target role guides skill ideas. Career stage adjusts writing tips for this session."
                     >
                       <div className="grid gap-4 sm:grid-cols-2">
                         <EditorTextField
@@ -507,6 +498,16 @@ export function Editor({
                         {doc.sections.map((s, i) => (
                           <SectionPanel
                             key={s.id}
+                            skillPicker={
+                              s.kind === 'technicalSkills' ? (
+                                <SkillPicker
+                                  compact
+                                  doc={doc}
+                                  edit={(m, fn) => change(m.label, fn, m.key)}
+                                  guide={guide}
+                                />
+                              ) : null
+                            }
                             section={s}
                             index={i}
                             count={doc.sections.length}
@@ -666,6 +667,7 @@ function StudioTabs({ mode, onSelect }: { mode: Mode; onSelect: (mode: Mode) => 
   );
 }
 function Toolbar({
+  picker,
   navigation,
   status,
   onRetry,
@@ -675,6 +677,7 @@ function Toolbar({
   onRedo,
   onDownloadCopy,
 }: {
+  picker: ReactNode;
   navigation: ReactNode;
   status: SaveStatus;
   onRetry: () => void;
@@ -690,7 +693,10 @@ function Toolbar({
       {/* The status text changes length as autosave runs ("Unsaved changes" / "Saved"). On small screens it gets
           its own row, so the toolbar's height never changes and nothing below it jumps under the user's finger. */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:grow">
-        <SaveIndicator status={status} />
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          {picker}
+          <SaveIndicator status={status} />
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
@@ -753,7 +759,7 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
       {status.kind === 'saving' ? <Spinner label="Saving" size="sm" /> : null}
       <span>{text[status.kind]}</span>
       {status.kind === 'saved' ? (
-        <span className="hidden sm:inline">
+        <span className="hidden xl:inline">
           · <time dateTime={status.at}>{formatDateTime(status.at)}</time>
         </span>
       ) : null}
