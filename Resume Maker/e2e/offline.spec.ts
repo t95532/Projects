@@ -25,8 +25,9 @@ test('after one visit the app opens and works with no network, and stores only i
   context,
   baseURL,
 }) => {
-  const origin = new URL(baseURL ?? 'http://localhost').origin;
-  await page.goto('/');
+  const base = new URL('.', baseURL ?? 'http://localhost/');
+  const { origin } = base;
+  await page.goto(base.href);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -37,7 +38,7 @@ test('after one visit the app opens and works with no network, and stores only i
   expect(stored.filter((url) => new URL(url).origin !== origin)).toEqual([]);
   expect(stored.filter((url) => url.endsWith('.map') || url.endsWith('/sw.js'))).toEqual([]);
   // The app page is stored under the app address, never as /index.html (hosts redirect that, see offlineRules.ts).
-  expect(stored).toContain(`${origin}/`);
+  expect(stored).toContain(base.href);
   expect(stored.filter((url) => url.endsWith('/index.html'))).toEqual([]);
   for (const needed of ['.ttf', 'renderWorker-', 'pdfjsWorker-', 'importWorker-']) {
     expect(
@@ -49,7 +50,7 @@ test('after one visit the app opens and works with no network, and stores only i
   await context.setOffline(true);
 
   // An app address opened directly, then a whole journey that needs the workers and fonts.
-  await page.goto('/resumes');
+  await page.goto(new URL('resumes', base).href);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My resumes');
   await page.getByRole('button', { name: 'Create resume' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Create a resume' });
@@ -76,8 +77,20 @@ test('after one visit the app opens and works with no network, and stores only i
   // A reload and another section still work offline.
   await page.reload();
   await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('Meera Offline');
-  await page.goto('/jobs');
+  await page.goto(new URL('jobs', base).href);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your next opportunity');
+
+  // Follow actual links: a client-side transition can work even if the URL
+  // escapes the service worker's scope and the next offline reload fails.
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await nav.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page).toHaveURL(base.href);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Create resume', exact: true })).toBeVisible();
+  await nav.getByRole('link', { name: 'Templates', exact: true }).click();
+  await expect(page).toHaveURL(base.href + '#gallery');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Choose a template', exact: true })).toBeInViewport();
 
   // Nothing typed was stored: the offline store holds exactly the files it held before.
   expect(await storedAddresses(page)).toEqual(stored);

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 19:52:58 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 20:31:27 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -413,3 +413,11 @@ Local evidence before publication. Lint and type checks passed. Seven Chromium j
 Verify the publishing workflow, the four direct links and Privacy#your-data. Keep physical phones, screen readers, keyboard-only creation and native Word acceptance open. Job matching coverage and Jobs acceptance are unchanged. Production remains on hold.
 
 Local GitHub Pages build verification passed for all four direct routes, selected navigation state, preserved query strings and the Your data anchor. Verified skill selection, removal, multiple groups and reload. At 320, 390, 768, 1024, 1280 and 1440 CSS pixels the section jump stayed visible, focused the correct heading below the toolbar and introduced no horizontal overflow.
+
+## 2026-12-20 20:31:27 IST (UTC+05:30) · ChatGPT · RG-07B · Offline reliability
+
+Rollback checkpoint [2b58557](https://github.com/t95532/Projects/commit/2b5855745c5a1d1415425188f53cdd424e79fa65). The previous Home and Templates links dropped the final slash of /Projects/. Navigation worked inside the app, but reloading /Projects or /Projects#gallery offline fell outside the service worker scope. Preserve the complete Vite base in the browser router. The new links are /Projects/ and /Projects/#gallery. No change to worker scope, document storage, cache policy, dependencies, hosting configuration or Cloudflare.
+
+Regression evidence before publishing. The router test reproduced the missing slash at /Projects/ with the old behavior and passed at /. After the fix all 40 focused tests passed. Type checks, lint and the local GitHub Pages build passed. The offline Playwright journey passed desktop and emulated mobile Chromium with the /Projects/ base, including creating a resume, PDF and Word downloads, reloading the editor, following Home and Templates, reloading each and checking the gallery position. Cache addresses remained unchanged. A separate upgrade check kept the earlier editor open while the new worker waited. The saved edit survived activation, an offline reopen and both offline navigation checks.
+
+For existing sessions, connect and visit the site, wait for the new version to download, let open resumes finish saving, close all ProgressMiles tabs and reopen online before testing offline. Keep browser site data intact. Old bookmarks should use the trailing slash. Verify the GitHub Pages workflow and published artifacts separately. Performance targets, device and desktop Word acceptance, Jobs and production approval remain open.

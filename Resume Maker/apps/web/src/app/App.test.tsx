@@ -1,11 +1,11 @@
 // The app opens IndexedDB on start; jsdom has none, so install an in-memory implementation.
 import 'fake-indexeddb/auto';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { routes } from './routes.tsx';
+import { createAppRouter, routes } from './routes.tsx';
 
 // jsdom does not implement scrolling; real browsers do.
 beforeAll(() => {
@@ -21,6 +21,25 @@ function renderAt(path: string) {
   const utils = render(<RouterProvider router={router} />);
   return { router, ...utils };
 }
+
+it.each(['/', '/Projects/'])('keeps navigation links in offline scope at %s', async (base) => {
+  const original = window.location.href;
+  const state: unknown = window.history.state;
+  window.history.replaceState(null, '', base + 'privacy');
+  const router = createAppRouter(base);
+  const view = render(<RouterProvider router={router} />);
+  try {
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const menu = within(nav);
+    expect(menu.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe(base);
+    expect(menu.getByRole('link', { name: 'Templates' }).getAttribute('href')).toBe(base + '#gallery');
+    for (const link of menu.getAllByRole('link')) expect(link.getAttribute('href')?.startsWith(base)).toBe(true);
+  } finally {
+    view.unmount();
+    router.dispose();
+    window.history.replaceState(state, '', original);
+  }
+});
 
 /** axe in jsdom: colour contrast is not computable here — it is covered by tokens.test.ts. */
 async function axeViolations(container: Element) {

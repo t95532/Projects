@@ -1,4 +1,5 @@
-import type { RouteObject } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
+import { pagesPath } from './pagesPaths.ts';
 import { AppShell } from './AppShell.tsx';
 import { LandingPage } from '../routes/LandingPage.tsx';
 import { PrivacyPage } from '../routes/PrivacyPage.tsx';
@@ -58,3 +59,10 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
+
+// Keep links to the app root inside the service worker's scope, including on GitHub Pages.
+export function createAppRouter(base = import.meta.env.BASE_URL) {
+  const canonical = pagesPath(new URL(window.location.href), base);
+  if (canonical) window.history.replaceState(window.history.state, '', canonical);
+  return createBrowserRouter(routes, { basename: base });
+}

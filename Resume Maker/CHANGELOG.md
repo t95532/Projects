@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-20 20:31:27 IST · RG-07B · Home and Templates now retain the GitHub Pages trailing slash so they can reload offline after the first successful online visit. Added routing and offline reload regression coverage.
+
 - 2026-12-20 19:52:58 IST · RG-07A · Show Home content and a smaller resume preview sooner, avoid redundant Studio updates, reuse the PDF preview worker and generate direct entry pages for My resumes, My profile, Careers and Privacy on GitHub Pages. Performance acceptance remains open.
 
 - 2026-12-20 15:47:06 IST · Added local job file reading, skill coverage, confirmed skill additions, dismissible writing prompts and independently editable tailored copies in Review → Job match.
