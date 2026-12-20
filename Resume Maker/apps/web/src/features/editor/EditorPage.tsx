@@ -428,7 +428,7 @@ export function Editor({
               isProfile
                 ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]'
                 : inContent && rail
-                  ? 'grid gap-5 grid-cols-[11rem_minmax(0,1fr)_27rem]'
+                  ? 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[11rem_minmax(0,1fr)_27rem]'
                   : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
             }
           >

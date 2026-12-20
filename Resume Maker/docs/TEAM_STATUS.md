@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 15:12:50 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 15:20:37 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -389,3 +389,7 @@ Content keeps a left section list on screens at least 1280 CSS pixels wide. The 
 ## 2026-12-20 15:12:50 IST (UTC+05:30) · ChatGPT · Studio follow-up checks
 
 The original skill button count caused an accessible name mismatch during local verification. The revised label passed the repeat scan. All eight targeted Chromium checks passed with one worker. A separate check at 320, 390, 768, 1024, 1280 and 1440 CSS pixels verified section focus below the toolbar, no horizontal page overflow, multiple skill groups and reload. Run 50608851722 stopped before deployment on six lint errors. This follow-up corrects the scroll effect dependency, variable naming, sorting, status markup and career-stage parsing. Verify the replacement workflow before treating the version as live.
+
+## 2026-12-20 15:20:37 IST (UTC+05:30) · ChatGPT · Immediate editor reflow
+
+Run 50609077228 passed build checks, Chromium and Firefox. Desktop WebKit measured a 664 px page immediately after a resize to 320 px with an open experience bullet. The fixed desktop columns and gaps account for 648 px plus the 16 px left gutter. Gate both the three-column layout and left navigation with the CSS breakpoint so the narrow layout takes effect before the media query listener finishes updating React. Keep the immediate width assertion. Tablet WebKit passed the Studio checks and timed out separately on Backup and restore from Home. Recheck both in the full workflow.
