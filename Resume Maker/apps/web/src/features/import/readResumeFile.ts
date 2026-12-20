@@ -51,6 +51,34 @@ export function fileKind(bytes: Uint8Array): 'pdf' | 'docx' | undefined {
 }
 
 export async function readResumeFile(file: File): Promise<ImportResult> {
+  const reply = await readDocument(file, false);
+  if (!reply.ok) throw new ImportError(reply.message);
+  if (!('result' in reply)) throw new ImportError('The resume could not be read.');
+  return reply.result;
+}
+
+export async function readJobFile(file: File): Promise<string> {
+  if (file.size > MAX_IMPORT_BYTES) throw new ImportError('Choose a file up to 10 MB.');
+  let text: string;
+  if (/\.txt$/i.test(file.name)) {
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    } catch {
+      throw new ImportError('Choose a UTF-8 text file or paste the job description.');
+    }
+    if (text.includes(String.fromCharCode(0))) throw new ImportError('Choose a plain text file.');
+  } else {
+    if (!/\.(pdf|docx)$/i.test(file.name)) throw new ImportError('Choose a PDF, DOCX or TXT job description.');
+    const reply = await readDocument(file, true);
+    if (!reply.ok) throw new ImportError(reply.message);
+    if (!('text' in reply)) throw new ImportError('The job description could not be read.');
+    text = reply.text;
+  }
+  if (!text.trim()) throw new ImportError('No readable text found. Paste the description if the file is a scan.');
+  return text.trim();
+}
+
+async function readDocument(file: File, textOnly: boolean): Promise<ImportReply> {
   if (file.size > MAX_IMPORT_BYTES) {
     throw new ImportError('This file is larger than 10 MB. Resumes are usually well under 1 MB.');
   }
@@ -76,9 +104,7 @@ export async function readResumeFile(file: File): Promise<ImportResult> {
     if (e instanceof ImportError) throw e;
     throw new ImportError('This file could not be read.', { cause: e });
   }
-  const reply = await importOffMainThread(request);
-  if (!reply.ok) throw new ImportError(reply.message);
-  return reply.result;
+  return importOffMainThread({ ...request, textOnly });
 }
 
 /** Longest a file may take to read before it is abandoned (a damaged or hostile file must not hang the page). */

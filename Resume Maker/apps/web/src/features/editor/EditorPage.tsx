@@ -2,6 +2,7 @@ import { CompletenessPanel } from './CompletenessPanel.tsx';
 import type { GuidanceTarget } from '../../lib/completeness.ts';
 import {
   checkResume,
+  cloneWithNewIds,
   createSection,
   DEFAULT_SECTION_TITLES,
   newId,
@@ -48,10 +49,23 @@ const SECTIONS_MAX = 30;
 const ADD_SECTION_ID = 'add-section';
 
 // ── Route ───────────────────────────────────────────────────────────
+type Handoff = { id: string; ad: string };
+type Transfer = (value: Handoff | undefined) => void;
 export function EditorPage() {
+  // Pass the job text to a new draft in memory only. Nothing goes in history, the URL or storage.
+  const [handoff, setHandoff] = useState<Handoff>();
   const { id = '' } = useParams();
   const storeState = useStoreState();
-  if (storeState.status === 'ready') return <EditorLoader key={id} store={storeState.store} id={id} />;
+  if (storeState.status === 'ready')
+    return (
+      <EditorLoader
+        key={id}
+        store={storeState.store}
+        id={id}
+        initialAd={handoff?.id === id ? (handoff?.ad ?? '') : ''}
+        transfer={setHandoff}
+      />
+    );
   return (
     <Page title="Edit resume">
       <StorageNotice state={storeState} />
@@ -65,7 +79,21 @@ type LoadState =
   | { status: 'missing' }
   | { status: 'failed'; title: string; message: string };
 
-function EditorLoader({ store, id }: { store: LocalStore; id: string }) {
+function EditorLoader({
+  store,
+  id,
+  initialAd,
+  transfer,
+}: {
+  store: LocalStore;
+  id: string;
+  initialAd: string;
+  transfer: Transfer;
+}) {
+  const [ad] = useState(initialAd);
+  useEffect(() => {
+    if (ad) transfer(undefined);
+  }, [ad, transfer]);
   const validId = ID_PATTERN.test(id);
   const [loaded, setState] = useState<LoadState>({ status: 'loading' });
   const state: LoadState = validId ? loaded : { status: 'missing' };
@@ -92,7 +120,8 @@ function EditorLoader({ store, id }: { store: LocalStore; id: string }) {
     };
   }, [store, id, validId]);
 
-  if (state.status === 'ready') return <Editor store={store} repo={store.resumes} initial={state.doc} />;
+  if (state.status === 'ready')
+    return <Editor store={store} repo={store.resumes} initial={state.doc} initialAd={ad} transfer={transfer} />;
   return (
     <Page title="Edit resume">
       {state.status === 'loading' ? <Loading label="Loading your resume" /> : null}
@@ -133,15 +162,19 @@ export function Editor({
   repo,
   initial,
   variant = 'resume',
+  initialAd = '',
+  transfer,
 }: {
   store: LocalStore;
   repo: EditorRepository;
   initial: ResumeDocument;
   variant?: 'resume' | 'profile';
+  initialAd?: string;
+  transfer?: Transfer;
 }) {
   const navigate = useNavigate();
   const isProfile = variant === 'profile';
-  const [mode, setMode] = useState<Mode>('Content');
+  const [mode, setMode] = useState<Mode>(initialAd ? 'Review' : 'Content');
   const toolbarScope = useRef<HTMLDivElement>(null);
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -209,6 +242,9 @@ export function Editor({
     });
   }, []);
 
+  useEffect(() => {
+    if (initialAd) focusLater(['job-comparison']);
+  }, [initialAd, focusLater]);
   const services = useMemo<EditorServices>(
     () => ({ issues: checks.index, touched, touch, focusLater, announce }),
     [checks.index, touched, touch, focusLater, announce],
@@ -572,10 +608,47 @@ export function Editor({
 
                     <Panel
                       title="Job match"
-                      description="Paste a job ad to see which of its skills your resume shows. Nothing is added for you."
+                      description="Compare a job description with this resume. Review each change before adding it."
                     >
                       <div id="job-comparison">
-                        <JobMatchPanel doc={doc} />
+                        <JobMatchPanel
+                          doc={doc}
+                          initialAd={initialAd}
+                          actions={{
+                            edit: (m, fn) => change(m.label, fn, m.key),
+                            canCopy: ed.status.kind === 'saved',
+                            onCopy: async (copyName, ad) => {
+                              const created = await store.resumes.create(cloneWithNewIds(doc, copyName));
+                              transfer?.({ id: created.id, ad });
+                              void navigate('/resumes/' + created.id);
+                            },
+                            onGo: (kind) => {
+                              const section = doc.sections.find((s) => s.kind === kind);
+                              setMode('Content');
+                              if (!section) {
+                                if (doc.sections.length < SECTIONS_MAX) addSection(kind);
+                                return;
+                              }
+                              const base = ['sections', section.id];
+                              if (!section.visible) {
+                                focusLater([fieldDomId(base) + '-visible']);
+                                return;
+                              }
+                              setCollapsed((old) => {
+                                const next = new Set(old);
+                                next.delete(section.id);
+                                return next;
+                              });
+                              const target =
+                                section.kind === 'summary'
+                                  ? fieldDomId([...base, 'content'])
+                                  : 'items' in section && section.items.length
+                                    ? sectionToggleId(section.id)
+                                    : fieldDomId([...base, 'items']) + '-add';
+                              focusLater([target, sectionToggleId(section.id)]);
+                            },
+                          }}
+                        />
                       </div>
                     </Panel>
                   </div>

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 15:20:37 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 15:47:06 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -393,3 +393,9 @@ The original skill button count caused an accessible name mismatch during local 
 ## 2026-12-20 15:20:37 IST (UTC+05:30) · ChatGPT · Immediate editor reflow
 
 Run 50609077228 passed build checks, Chromium and Firefox. Desktop WebKit measured a 664 px page immediately after a resize to 320 px with an open experience bullet. The fixed desktop columns and gaps account for 648 px plus the 16 px left gutter. Gate both the three-column layout and left navigation with the CSS breakpoint so the narrow layout takes effect before the media query listener finishes updating React. Keep the immediate width assertion. Tablet WebKit passed the Studio checks and timed out separately on Backup and restore from Home. Recheck both in the full workflow.
+
+## 2026-12-20 15:47:06 IST (UTC+05:30) · ChatGPT · RG-06 job tailoring and RG-07 verification
+
+Checkpoint e2a8f18. In Studio Review, open Job match and paste a description or use Load job file for PDF, DOCX or TXT. The ad is processed locally. Create tailored copy opens an independently editable copy with the ad carried in memory. The user must confirm each skill. Dismissing a suggestion does not increase coverage. Skill coverage counts distinct recognised terms in visible resume content. It is not an ATS or hiring prediction. Review unrecognised requirements manually. Writing prompts point to Summary, Work Experience and Projects. No paid service, account or schema change.
+
+RG-07 follows implementation. Focused local verification covered matching, copy isolation, cancel, dismiss, restore, confirmation, section jumps, undo, redo, autosave and reload. Synthetic PDF and DOCX ads both yielded one of five matches. Checked 320, 390, 768, 1024 and 1366 px. The held-out ad set recognised 61 of 77 requirements with one false find. Check the final workflow for full-suite results and recheck intermittent Backup and restore navigation in WebKit. Native Word, screen readers and physical devices require separate sign-off. No changes to Jobs acceptance or live feeds. GitHub Pages only. Cloudflare stays on hold.

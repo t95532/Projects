@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-20 15:47:06 IST · Added local job file reading, skill coverage, confirmed skill additions, dismissible writing prompts and independently editable tailored copies in Review → Job match.
+
 - 2026-12-20 15:10:09 IST · Made skill suggestions searchable and reversible. Moved writing examples behind the draft controls and kept section navigation available while scrolling in Studio Content.
 
 - 2026-12-20 10:56:11 IST · Added skill suggestions for 24 role families below Target role, career-stage guidance and optional writing prompts for summaries, experience, projects and achievements. Only confirmed choices enter the resume.

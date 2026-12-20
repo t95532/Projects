@@ -71,3 +71,30 @@ describe('Job match panel', () => {
     expect(await screen.findByRole('heading', { name: /No skills from ProgressMiles’s list were found/ })).toBeTruthy();
   });
 });
+
+it('counts each recognised skill once and ignores hidden skills and benefit lines', async () => {
+  const doc = structuredClone(allFixtures.shortFresher);
+  doc.basics.headline = 'Apache Spark';
+  doc.sections = [
+    {
+      id: 'test-group',
+      kind: 'technicalSkills',
+      visible: false,
+      groups: [{ id: 'test', skills: ['PySpark', 'Azure'] }],
+    },
+  ];
+  const { rerender } = render(<JobMatchPanel doc={doc} />);
+  const ad = screen.getByRole('textbox', { name: 'Job ad' });
+  fireEvent.change(ad, {
+    target: { value: 'Requirements\n- PySpark\n- MLflow\n- MLflow\nPreferred\n- Azure\nBenefits\n- Excel' },
+  });
+  expect((await screen.findByRole('progressbar', { name: 'Recognised skills covered' })).getAttribute('value')).toBe(
+    '0',
+  );
+  expect(screen.getByText('Required gaps (2) · Other gaps (1)')).toBeTruthy();
+  rerender(<JobMatchPanel doc={{ ...doc, sections: doc.sections.map((s) => ({ ...s, visible: true })) }} />);
+  expect(screen.getByRole('progressbar').getAttribute('value')).toBe('67');
+  fireEvent.change(ad, { target: { value: 'No matching terms here' } });
+  await screen.findByRole('heading', { name: /No skills from/ });
+  expect(screen.queryByRole('progressbar')).toBeNull();
+});

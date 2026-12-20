@@ -12,10 +12,12 @@ import type {
 } from '@applymate/ats-engine';
 import { ImportFileError } from '@applymate/ats-engine';
 
-export type ImportRequest =
-  { kind: 'docx'; bytes: Uint8Array; title: string } | { kind: 'pdf'; pages: PdfTextItemLike[][]; title: string };
+export type ImportRequest = { textOnly?: boolean } & (
+  { kind: 'docx'; bytes: Uint8Array; title: string } | { kind: 'pdf'; pages: PdfTextItemLike[][]; title: string }
+);
 
-export type ImportReply = { ok: true; result: ImportResult } | { ok: false; message: string };
+export type ImportReply =
+  { ok: true; text: string } | { ok: true; result: ImportResult } | { ok: false; message: string };
 
 export const NO_TEXT_MESSAGE = `No text was found in this file. It may be a scanned image of a resume, which ${APP_NAME} can’t read.`;
 
@@ -28,6 +30,7 @@ type Engine = {
 export async function runImport(req: ImportRequest, engine: Engine): Promise<ImportReply> {
   try {
     const lines = req.kind === 'pdf' ? engine.linesFromPdfItems(req.pages) : await engine.linesFromDocx(req.bytes);
+    if (req.textOnly) return { ok: true, text: lines.map((line) => line.parts.join(' ')).join('\n') };
     if (lines.length === 0) return { ok: false, message: NO_TEXT_MESSAGE };
     return { ok: true, result: engine.importResumeFromLines(lines, { title: req.title }) };
   } catch (e) {

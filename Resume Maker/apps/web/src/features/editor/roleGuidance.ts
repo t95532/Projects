@@ -241,14 +241,17 @@ export function savedSkills(doc: ResumeDocument) {
 }
 export const includesSkill = (skills: ReadonlySet<string>, value: string) => skills.has(key(value));
 
-export function skillDestination(doc: ResumeDocument, groupId: string) {
-  const section = doc.sections.find((s): s is SectionOf<'technicalSkills'> => s.kind === 'technicalSkills');
+type SkillsKind = 'technicalSkills' | 'softSkills';
+export function skillDestination(doc: ResumeDocument, groupId: string, kind: SkillsKind = 'technicalSkills') {
+  const section = doc.sections.find((s): s is SectionOf<SkillsKind> => s.kind === kind);
   const group = section?.groups.find((g) => g.id === groupId);
   const error =
     section && !section.visible
-      ? 'Show the technical skills section in Content before adding skills.'
+      ? 'Show the ' +
+        (kind === 'technicalSkills' ? 'technical' : 'soft') +
+        ' skills section in Content before adding skills.'
       : !section && doc.sections.length >= 30
-        ? 'Remove a section to make room for technical skills.'
+        ? 'Remove a section to make room for skills.'
         : group && group.skills.length >= 100
           ? 'This group is full. Choose another group.'
           : !group && section && section.groups.length >= 30
@@ -262,13 +265,14 @@ export function addSuggestedSkill(
   skill: string,
   groupId: string,
   ids: { group: string; section: string },
+  kind: SkillsKind = 'technicalSkills',
 ): ResumeDocument {
-  const { section, group, error } = skillDestination(doc, groupId);
+  const { section, group, error } = skillDestination(doc, groupId, kind);
   if (error || !skill.trim() || skill.length > 80 || includesSkill(savedSkills(doc), skill)) return doc;
   const groups = section?.groups ?? [];
-  const next: SectionOf<'technicalSkills'> = {
+  const next: SectionOf<SkillsKind> = {
     ...section,
-    kind: 'technicalSkills',
+    kind,
     id: section?.id ?? ids.section,
     visible: true,
     groups: group

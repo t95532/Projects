@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { fileKind, MAX_IMPORT_BYTES, readResumeFile } from './readResumeFile.ts';
+import { fileKind, MAX_IMPORT_BYTES, readResumeFile, readJobFile } from './readResumeFile.ts';
 
 const file = (bytes: BlobPart, name: string) => new File([bytes], name);
 
@@ -30,4 +30,12 @@ describe('reading an import file', () => {
       /damaged|not a Word document/,
     );
   });
+});
+
+it('reads UTF-8 job text and rejects unsupported, empty or oversized files', async () => {
+  expect(await readJobFile(file('  SQL and Python  ', 'position.TXT'))).toBe('SQL and Python');
+  await expect(readJobFile(file('', 'empty.txt'))).rejects.toThrow(/No readable text/);
+  await expect(readJobFile(file('hello', 'role.rtf'))).rejects.toThrow(/PDF, DOCX or TXT/);
+  await expect(readJobFile(file(new Uint8Array(MAX_IMPORT_BYTES + 1), 'large.pdf'))).rejects.toThrow(/10 MB/);
+  await expect(readJobFile(file(new Uint8Array([255]), 'binary.txt'))).rejects.toThrow(/UTF-8/);
 });
