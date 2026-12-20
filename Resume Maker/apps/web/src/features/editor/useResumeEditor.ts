@@ -158,7 +158,7 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument,
       }
       return;
     }
-    setStatus((s) => (s.kind === 'saving' || s.kind === 'error' ? s : { kind: 'unsaved' }));
+    setStatus((s) => (s.kind === 'saving' || s.kind === 'error' || s.kind === 'unsaved' ? s : { kind: 'unsaved' }));
     clearTimer();
     timer.current = setTimeout(() => void flush(), AUTOSAVE_DELAY_MS);
   }, [doc, flush, clearTimer]);

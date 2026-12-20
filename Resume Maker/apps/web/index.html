@@ -10,6 +10,7 @@
     <meta name="color-scheme" content="light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script async fetchpriority="high" src="%BASE_URL%first-view.js"></script>
     <title>ProgressMiles</title>
   </head>
   <body>
@@ -17,6 +18,36 @@
       >ProgressMiles needs JavaScript to build resumes in your browser. Your data never leaves your device.</noscript
     >
     <div id="root"></div>
+    <!-- Inert on deep links. Render the real home copy and sample while React starts. -->
+    <template id="first-view">
+      <div class="border-b border-line-subtle bg-canvas">
+        <div
+          class="mx-auto flex h-[172px] max-w-5xl items-start gap-2 px-4 py-3 font-bold text-ink sm:h-[68px] sm:px-6"
+        >
+          <img class="mt-2" src="%BASE_URL%favicon.svg" alt="" width="28" height="28" />
+          <span class="leading-[44px]">ProgressMiles</span>
+        </div>
+      </div>
+      <div class="studio">
+        <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+          <section class="hero">
+            <div>
+              <div class="kicker">Resume studio</div>
+              <h1 class="text-page font-semibold tracking-tight text-ink">Your story, <br /><em>on paper.</em></h1>
+              <p class="lead">
+                Build your resume, compare it with a job description and see which skills you’ve already covered.
+              </p>
+              <output class="actions min-h-11">Loading resume tools…</output>
+              <div class="h-11"></div>
+            </div>
+            <div class="stage">
+              <div class="paper"><img alt="" fetchpriority="high" src="%BASE_URL%templates/modern-preview.webp" /></div>
+              <div class="tools min-h-11">Modern</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </template>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

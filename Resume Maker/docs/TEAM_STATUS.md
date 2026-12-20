@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 15:47:06 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 19:52:58 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -399,3 +399,17 @@ Run 50609077228 passed build checks, Chromium and Firefox. Desktop WebKit measur
 Checkpoint e2a8f18. In Studio Review, open Job match and paste a description or use Load job file for PDF, DOCX or TXT. The ad is processed locally. Create tailored copy opens an independently editable copy with the ad carried in memory. The user must confirm each skill. Dismissing a suggestion does not increase coverage. Skill coverage counts distinct recognised terms in visible resume content. It is not an ATS or hiring prediction. Review unrecognised requirements manually. Writing prompts point to Summary, Work Experience and Projects. No paid service, account or schema change.
 
 RG-07 follows implementation. Focused local verification covered matching, copy isolation, cancel, dismiss, restore, confirmation, section jumps, undo, redo, autosave and reload. Synthetic PDF and DOCX ads both yielded one of five matches. Checked 320, 390, 768, 1024 and 1366 px. The held-out ad set recognised 61 of 77 requirements with one false find. Check the final workflow for full-suite results and recheck intermittent Backup and restore navigation in WebKit. Native Word, screen readers and physical devices require separate sign-off. No changes to Jobs acceptance or live feeds. GitHub Pages only. Cloudflare stays on hold.
+
+## 2026-12-20 19:52:58 IST (UTC+05:30) · ChatGPT · RG-07A · Home, Studio and direct links
+
+Rollback checkpoint [6e4ec62](https://github.com/t95532/Projects/commit/6e4ec623618d3f7d23d834d18cd71b23f75b8b70). Use the existing main branch and GitHub Pages workflow. No new services, account, data migration, workflow or Cloudflare deployment.
+
+- Home displays the actual headline, description and Modern sample while the app loads. The 24,458-byte WebP thumbnail replaces a 92,215-byte PNG on the first screen. The expanded view keeps the original. The bootstrap is included in the JS budget. The Home-only startup view has a browser test against the interactive version.
+- Studio skips unchanged controls, section navigation and hidden Design and Review updates while retaining job text. It avoids repeating the same unsaved status. The PDF preview reuses a parser worker for sequential redraws and releases each document. Save timing, undo, validation, export formats and the 300 ms preview delay are unchanged.
+- The GitHub Pages build generates directory indexes for resumes, profile, jobs and privacy after the offline manifest. Direct navigation can redirect to a trailing slash. The router restores the original path with its query and fragment. Individual resume IDs still depend on the SPA fallback and local browser storage.
+
+Local evidence before publication. Lint and type checks passed. Seven Chromium journeys passed during implementation, covering startup, Backup and restore, matching, ad upload, tailored copies, preview and templates. The initial three traced runs on the checkpoint measured 4,628 / 3,696 / 2,436 ms for mobile largest paint. With the thumbnail, three runs measured 5,696 / 1,500 / 1,260 ms. Median typing times were 184 / 144 / 144 ms and two-page refresh took 2,111 / 1,853 / 1,706 ms. One PDF import took 3,180 ms. Another run timed out opening the test resume. The shared host varied significantly. Do not sign off performance from these results. Repeat on reference devices with the original thresholds and inspect long tasks during typing.
+
+Verify the publishing workflow, the four direct links and Privacy#your-data. Keep physical phones, screen readers, keyboard-only creation and native Word acceptance open. Job matching coverage and Jobs acceptance are unchanged. Production remains on hold.
+
+Local GitHub Pages build verification passed for all four direct routes, selected navigation state, preserved query strings and the Your data anchor. Verified skill selection, removal, multiple groups and reload. At 320, 390, 768, 1024, 1280 and 1440 CSS pixels the section jump stayed visible, focused the correct heading below the toolbar and introduced no horizontal overflow.

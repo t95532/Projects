@@ -1,5 +1,5 @@
 import { DEFAULT_SECTION_TITLES, type Section, type SectionKind, type SectionOf } from '@applymate/resume-schema';
-import { memo, type ReactNode } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import { Switch } from '../../components/ui/Checkbox.tsx';
 
 import { IconButton, icons } from '../../components/ui/IconButton.tsx';
@@ -31,7 +31,7 @@ export type SectionCommands = {
 /** DOM id of the section's expand/collapse button (focus target after add/move). */
 export const sectionToggleId = (sectionId: string) => `${fieldDomId(['sections', sectionId])}-toggle`;
 
-function SectionForm({ section, commands }: { section: Section; commands: SectionCommands }) {
+const SectionForm = memo(function SectionForm({ section, commands }: { section: Section; commands: SectionCommands }) {
   const path = ['sections', section.id];
   const editFor =
     <K extends SectionKind>(kind: K): Edit<SectionOf<K>> =>
@@ -73,7 +73,7 @@ function SectionForm({ section, commands }: { section: Section; commands: Sectio
     case 'custom':
       return <CustomForm section={section} edit={editFor('custom')} path={path} />;
   }
-}
+});
 
 type SectionPanelProps = {
   skillPicker?: ReactNode;
@@ -99,13 +99,8 @@ export const SectionPanel = memo(function SectionPanel({
   const title = sectionTitle(section);
   const base = fieldDomId(['sections', section.id]);
   const bodyId = `${base}-body`;
-  const isCustom = section.kind === 'custom';
-
-  return (
-    <section
-      aria-labelledby={sectionToggleId(section.id)}
-      className={`rounded-card border bg-surface ${section.visible ? 'border-line-strong' : 'border-dashed border-line-strong'}`}
-    >
+  const header = useMemo(
+    () => (
       <div className="flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
         <h2 className="min-w-0 text-xl font-semibold text-ink">
           <button
@@ -165,6 +160,17 @@ export const SectionPanel = memo(function SectionPanel({
           />
         </div>
       </div>
+    ),
+    [section.id, section.visible, title, base, bodyId, collapsed, commands, index, count],
+  );
+  const isCustom = section.kind === 'custom';
+
+  return (
+    <section
+      aria-labelledby={sectionToggleId(section.id)}
+      className={`rounded-card border bg-surface ${section.visible ? 'border-line-strong' : 'border-dashed border-line-strong'}`}
+    >
+      {header}
       <div id={bodyId} hidden={collapsed} className="flex flex-col gap-5 border-t border-line-subtle p-3 sm:p-4">
         <EditorTextField
           path={['sections', section.id, 'title']}

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { build, type Plugin, type ResolvedConfig } from 'vite';
+import { STATIC_ROUTES } from './src/app/pagesPaths.ts';
 import { APP_PAGE, filesToStore } from './src/offline/offlineRules.ts';
 
 /**
@@ -49,6 +50,14 @@ export const offlineSupport = (): Plugin => {
           },
         },
       });
+      // Pages serves directory indexes with a 200. Emit these AFTER precaching
+      // to keep the app shell a single offline resource. Dynamic IDs still use 404.html.
+      if (config.base === '/Projects/' && process.env['APPLYMATE_CSP_META'] === '1') {
+        for (const route of STATIC_ROUTES) {
+          mkdirSync(join(outDir, route), { recursive: true });
+          copyFileSync(join(outDir, 'index.html'), join(outDir, route, 'index.html'));
+        }
+      }
     },
   };
 };

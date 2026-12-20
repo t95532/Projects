@@ -35,7 +35,13 @@ function Preview({ template, mode }: { template: Template; mode: 'hero' | 'galle
           'View sample resume ↗'
         ) : mode === 'hero' ? (
           <>
-            <img alt="" src={image(template)} />
+            <img
+              alt=""
+              fetchPriority="high"
+              src={
+                template[0] === 'modern' ? import.meta.env.BASE_URL + 'templates/modern-preview.webp' : image(template)
+              }
+            />
             <span className="zoom">⤢</span>
           </>
         ) : (
@@ -131,7 +137,14 @@ export function LandingPage() {
               <p className="lead">
                 Build your resume, compare it with a job description and see which skills you’ve already covered.
               </p>
-              <Suspense fallback={<output>Loading resume tools…</output>}>
+              <Suspense
+                fallback={
+                  <>
+                    <output className="actions min-h-11">Loading resume tools…</output>
+                    <div className="h-11" />
+                  </>
+                }
+              >
                 <div className="actions">
                   <ResumeActions />
                 </div>

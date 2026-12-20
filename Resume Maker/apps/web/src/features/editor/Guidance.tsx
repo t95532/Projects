@@ -24,9 +24,11 @@ import {
 
 export const GuidanceContext = createContext<{ stage: Stage; guide: Guide }>({ stage: 'General', guide: general });
 
-type PickerProps = { doc: ResumeDocument; edit: Edit<ResumeDocument>; guide: Guide };
+// Only an open picker needs to observe the whole document.
+export const SkillDocument = createContext<ResumeDocument | null>(null);
+type PickerProps = { edit: Edit<ResumeDocument>; guide: Guide };
 
-export function SkillPicker({ doc, edit, guide, compact = false }: PickerProps & { compact?: boolean }) {
+export function SkillPicker({ edit, guide, compact = false }: PickerProps & { compact?: boolean }) {
   return (
     <DialogTrigger>
       <Button variant="secondary">
@@ -36,17 +38,19 @@ export function SkillPicker({ doc, edit, guide, compact = false }: PickerProps &
         )}
       </Button>
       <Dialog title="Skill suggestions">
-        {({ close }) => <SkillChoices doc={doc} edit={edit} guide={guide} close={close} />}
+        {({ close }) => <SkillChoices edit={edit} guide={guide} close={close} />}
       </Dialog>
     </DialogTrigger>
   );
 }
 
-function SkillChoices({ doc, edit, guide, close }: PickerProps & { close: () => void }) {
+function SkillChoices({ edit, guide, close }: PickerProps & { close: () => void }) {
   const [choice, setChoice] = useState<string>();
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState(guide);
   const [message, setMessage] = useState('');
+  const doc = useContext(SkillDocument);
+  if (!doc) throw new Error('Skill choices require an open resume');
   const section = doc.sections.find((s) => s.kind === 'technicalSkills');
   const groups = section?.groups ?? [];
   const groupId =

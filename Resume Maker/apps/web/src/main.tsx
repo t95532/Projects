@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { pagesPath } from './app/pagesPaths.ts';
 import { routes } from './app/routes.tsx';
 import { installTrustedTypesPolicy } from './app/trustedTypes.ts';
 import { installPolyfills } from './lib/polyfills.ts';
@@ -18,6 +19,9 @@ installTrustedTypesPolicy();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root is missing from index.html');
+
+const canonical = pagesPath(new URL(window.location.href), import.meta.env.BASE_URL);
+if (canonical) window.history.replaceState(window.history.state, '', canonical);
 
 createRoot(container).render(
   <StrictMode>

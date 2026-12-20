@@ -10,7 +10,7 @@ import {
   type CheckIssue,
   type ResumeDocument,
 } from '@applymate/resume-schema';
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Loading, StorageNotice } from '../../app/StorageNotice.tsx';
 import { useStoreState } from '../../app/StoreProvider.tsx';
@@ -26,9 +26,9 @@ import { NewerDataError, RecordQuarantinedError } from '../../repositories/error
 import type { LocalStore } from '../../repositories/local/store.ts';
 import { BasicsForm } from './BasicsForm.tsx';
 import { destinations, SectionPicker, SectionRail, type Destination } from './SectionNavigation.tsx';
-import { GuidanceContext, RoleGuidance, SkillPicker } from './Guidance.tsx';
+import { GuidanceContext, RoleGuidance, SkillDocument, SkillPicker } from './Guidance.tsx';
 import { guideFor, type Stage } from './roleGuidance.ts';
-import { EditorContext, type EditorServices } from './context.ts';
+import { EditorContext, type Edit, type EditorServices } from './context.ts';
 import { moveById, removeById, replaceById, sectionTitle } from './docOps.ts';
 import { EditorTextField } from './fields.tsx';
 import { createIssueTracker, describeLocation, displayKey, fieldDomId, NO_CONTACT_FIELD } from './issues.ts';
@@ -43,6 +43,16 @@ import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 import { DesignPanel } from './DesignPanel.tsx';
 import { AtsPanel } from '../ats/AtsPanel.tsx';
 import { JobMatchPanel } from '../ats/JobMatchPanel.tsx';
+
+// Retain local form state (including pasted job descriptions) when switching tabs.
+// Reconcile the latest document on entry, not on every keystroke in another tab.
+const StudioTab = memo(
+  function StudioTab({ children }: { active: boolean; children: ReactNode }) {
+    return <>{children}</>;
+  },
+  (previous, next) => !previous.active && !next.active,
+);
+const PersonalDetails = memo(BasicsForm);
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SECTIONS_MAX = 30;
@@ -176,11 +186,11 @@ export function Editor({
   const isProfile = variant === 'profile';
   const [mode, setMode] = useState<Mode>(initialAd ? 'Review' : 'Content');
   const toolbarScope = useRef<HTMLDivElement>(null);
-  const switchMode = (next: Mode) => {
+  const switchMode = useCallback((next: Mode) => {
     setMode(next);
     const scope = toolbarScope.current;
     if (scope && scope.getBoundingClientRect().top < 0) scope.scrollIntoView({ block: 'start' });
-  };
+  }, []);
   const panelProps = (name: Mode) =>
     isProfile
       ? {}
@@ -192,6 +202,7 @@ export function Editor({
   const [renderer] = useState(createWorkerRenderer);
   useEffect(() => () => renderer.dispose(), [renderer]);
   const { doc, change } = ed;
+  const editDoc = useCallback<Edit<ResumeDocument>>((meta, fn) => change(meta.label, fn, meta.key), [change]);
   const [stage, setStage] = useState<Stage>('General');
   const guide = guideFor(doc.targetRole);
   const guidance = useMemo(() => ({ stage, guide }), [stage, guide]);
@@ -213,7 +224,7 @@ export function Editor({
   const rail = useMediaQuery('(min-width: 1280px)');
   const inContent = !isProfile && mode === 'Content';
   const items = useMemo(() => destinations(doc.sections), [doc.sections]);
-  const jump = (item: Destination) => {
+  const jump = useCallback((item: Destination) => {
     const id = item.sectionId;
     if (id)
       setCollapsed((old) => {
@@ -227,7 +238,7 @@ export function Editor({
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'start' });
     });
-  };
+  }, []);
   const [message, setMessage] = useState({ text: '', n: 0 });
   const announce = useCallback((text: string) => setMessage((m) => ({ text, n: m.n + 1 })), []);
   const focusLater = useCallback((ids: readonly string[]) => {
@@ -380,17 +391,18 @@ export function Editor({
   };
 
   /** A backup file containing just this resume (restorable with "Restore from a backup"). */
-  const downloadCopy = async () => {
+  const downloadCopy = useCallback(async () => {
+    const current = docRef.current;
     const [{ buildBackup }, { backupFileName }] = await Promise.all([
       import('../../repositories/local/dataAdmin.ts'),
       import('../../repositories/backup.ts'),
     ]);
     const now = new Date();
     const file = isProfile
-      ? buildBackup({ resumes: [], profile: docToProfile(doc), now })
-      : buildBackup({ resumes: [doc], now });
+      ? buildBackup({ resumes: [], profile: docToProfile(current), now })
+      : buildBackup({ resumes: [current], now });
     downloadBlob(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), backupFileName(now));
-  };
+  }, [isProfile]);
 
   const saveAsNew = async () => {
     const copy: ResumeDocument = { ...doc, id: newId() };
@@ -400,276 +412,270 @@ export function Editor({
   };
 
   const title = isProfile ? PROFILE_TITLE : doc.title.trim() || 'Untitled resume';
+  const compactPicker = useMemo(() => <SkillPicker compact edit={editDoc} guide={guide} />, [editDoc, guide]);
+  const about = useMemo(
+    () => (
+      <Panel
+        title="About this resume"
+        description="Target role guides skill ideas. Career stage adjusts writing tips for this session."
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <EditorTextField
+            path={['title']}
+            label="Resume name"
+            value={doc.title}
+            max={120}
+            onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
+          />
+          <EditorTextField
+            path={['targetRole']}
+            label="Target role (optional)"
+            value={doc.targetRole}
+            max={120}
+            onChange={(v, m) => change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)}
+          />
+        </div>
+        <RoleGuidance guide={guide} stage={stage} onStage={setStage} edit={editDoc} />
+      </Panel>
+    ),
+    [doc.title, doc.targetRole, change, stage, guide, editDoc],
+  );
+  const navigation = useMemo(
+    () => (isProfile ? null : <StudioTabs mode={mode} onSelect={switchMode} />),
+    [isProfile, mode, switchMode],
+  );
   const addable = SECTION_KINDS.filter((k) => k === 'custom' || !doc.sections.some((s) => s.kind === k));
 
   return (
-    <EditorContext.Provider value={services}>
-      <Page
-        width={isProfile ? 'normal' : 'wide'}
-        title={title}
-        documentTitle={isProfile ? `My profile · ${APP_NAME}` : `Editing ${title} · ${APP_NAME}`}
-        intro={
-          isProfile ? (
-            <p>
-              Save contact details and professional links for future resumes. Changes are saved automatically in this
-              browser.
-            </p>
-          ) : (
-            <p>Changes are saved automatically in this browser.</p>
-          )
-        }
-      >
-        <div ref={toolbarScope} data-sticky-toolbar-scope className="flex flex-col gap-6">
-          <Toolbar
-            picker={inContent && !rail ? <SectionPicker items={items} onJump={jump} /> : null}
-            navigation={isProfile ? null : <StudioTabs mode={mode} onSelect={switchMode} />}
-            status={ed.status}
-            onRetry={() => void ed.flush()}
-            undoLabel={ed.undoLabel}
-            redoLabel={ed.redoLabel}
-            onUndo={undo}
-            onRedo={redo}
-            onDownloadCopy={() => void downloadCopy()}
-          />
+    <SkillDocument.Provider value={doc}>
+      <EditorContext.Provider value={services}>
+        <Page
+          width={isProfile ? 'normal' : 'wide'}
+          title={title}
+          documentTitle={isProfile ? `My profile · ${APP_NAME}` : `Editing ${title} · ${APP_NAME}`}
+          intro={
+            isProfile ? (
+              <p>
+                Save contact details and professional links for future resumes. Changes are saved automatically in this
+                browser.
+              </p>
+            ) : (
+              <p>Changes are saved automatically in this browser.</p>
+            )
+          }
+        >
+          <div ref={toolbarScope} data-sticky-toolbar-scope className="flex flex-col gap-6">
+            <Toolbar
+              picker={inContent && !rail ? <SectionPicker items={items} onJump={jump} /> : null}
+              navigation={navigation}
+              status={ed.status}
+              onRetry={ed.flush}
+              undoLabel={ed.undoLabel}
+              redoLabel={ed.redoLabel}
+              onUndo={undo}
+              onRedo={redo}
+              onDownloadCopy={downloadCopy}
+            />
 
-          {ed.status.kind === 'conflict' ? (
-            <div role="alert">
-              <Notice tone="warning" title={`${subject} was changed in another tab`}>
-                <p>Autosave is paused so neither version is lost. Choose which version to keep.</p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <Button onPress={() => void ed.keepMine()}>Keep my version</Button>
-                  <Button variant="secondary" onPress={() => void ed.loadTheirs()}>
-                    Load the other version
-                  </Button>
-                </div>
-              </Notice>
-            </div>
-          ) : null}
-          {ed.status.kind === 'deleted' ? (
-            <div role="alert">
-              <Notice tone="danger" title={`${subject} was deleted in another tab`}>
-                <p>Your changes on this page are not saved.</p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  {isProfile ? null : <Button onPress={() => void saveAsNew()}>Save as a new resume</Button>}
-                  <ButtonLink variant="secondary" href="/resumes">
-                    Go to My resumes
-                  </ButtonLink>
-                </div>
-              </Notice>
-            </div>
-          ) : null}
-
-          <div
-            className={
-              isProfile
-                ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]'
-                : inContent && rail
-                  ? 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[11rem_minmax(0,1fr)_27rem]'
-                  : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
-            }
-          >
-            {inContent && rail ? <SectionRail items={items} onJump={jump} /> : null}
-            {/* On smaller screens the preview button floats at the bottom: leave room so it never covers the last field. */}
-            <div className={`flex min-w-0 flex-col gap-6 ${!isProfile && !wide ? 'pb-20' : ''}`}>
-              {!isProfile && !wide ? (
-                <PreviewDialog doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
-              ) : null}
-              <ChecksSummary
-                doc={doc}
-                issues={isProfile ? checks.issues.filter((issue) => issue.path[0] === 'basics') : checks.issues}
-                onGo={goToIssue}
-              />
-
-              <div {...panelProps('Content')}>
-                <div className="flex flex-col gap-6">
-                  {isProfile ? null : (
-                    <Panel
-                      title="About this resume"
-                      description="Target role guides skill ideas. Career stage adjusts writing tips for this session."
-                    >
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <EditorTextField
-                          path={['title']}
-                          label="Resume name"
-                          value={doc.title}
-                          max={120}
-                          onChange={(v, m) => change(m.label, (d) => ({ ...d, title: v }), m.key)}
-                        />
-                        <EditorTextField
-                          path={['targetRole']}
-                          label="Target role (optional)"
-                          value={doc.targetRole}
-                          max={120}
-                          onChange={(v, m) =>
-                            change(m.label, (d) => ({ ...d, targetRole: v.trim() === '' ? undefined : v }), m.key)
-                          }
-                        />
-                      </div>
-                      <RoleGuidance
-                        doc={doc}
-                        guide={guide}
-                        stage={stage}
-                        onStage={setStage}
-                        edit={(m, fn) => change(m.label, fn, m.key)}
-                      />
-                    </Panel>
-                  )}
-
-                  <Panel title="Personal details">
-                    <BasicsForm
-                      basics={doc.basics}
-                      edit={(m, fn) => change(m.label, fn, m.key)}
-                      personalOnly={isProfile}
-                    />
-                  </Panel>
-
-                  {isProfile ? (
-                    <p className="text-sm text-ink-muted">
-                      Add education, work history and skills in each resume. Previously saved profile sections are still
-                      available when you copy your profile.
-                    </p>
-                  ) : (
-                    <>
-                      <GuidanceContext.Provider value={guidance}>
-                        {doc.sections.map((s, i) => (
-                          <SectionPanel
-                            key={s.id}
-                            skillPicker={
-                              s.kind === 'technicalSkills' ? (
-                                <SkillPicker
-                                  compact
-                                  doc={doc}
-                                  edit={(m, fn) => change(m.label, fn, m.key)}
-                                  guide={guide}
-                                />
-                              ) : null
-                            }
-                            section={s}
-                            index={i}
-                            count={doc.sections.length}
-                            collapsed={collapsed.has(s.id)}
-                            commands={commands}
-                          />
-                        ))}
-                      </GuidanceContext.Provider>
-
-                      <div className="flex flex-wrap items-center gap-3">
-                        {doc.sections.length < SECTIONS_MAX ? (
-                          <div id={ADD_SECTION_ID} className="contents">
-                            <MenuButton
-                              label="Add section"
-                              actions={addable.map((k) => ({
-                                id: k,
-                                label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
-                                onAction: () => addSection(k),
-                              }))}
-                            >
-                              {icons.plus}
-                              Add section
-                            </MenuButton>
-                          </div>
-                        ) : (
-                          <p id={ADD_SECTION_ID} tabIndex={-1} className="text-ink-muted">
-                            A resume can have up to {SECTIONS_MAX} sections.
-                          </p>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
+            {ed.status.kind === 'conflict' ? (
+              <div role="alert">
+                <Notice tone="warning" title={`${subject} was changed in another tab`}>
+                  <p>Autosave is paused so neither version is lost. Choose which version to keep.</p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <Button onPress={() => void ed.keepMine()}>Keep my version</Button>
+                    <Button variant="secondary" onPress={() => void ed.loadTheirs()}>
+                      Load the other version
+                    </Button>
+                  </div>
+                </Notice>
               </div>
-              {!isProfile && (
-                <div {...panelProps('Design')}>
-                  <Panel
-                    title="Design"
-                    description="Template, page size and style. The preview updates as you change them."
-                  >
-                    <DesignPanel doc={doc} renderer={renderer} change={(m, fn) => change(m.label, fn, m.key)} />
-                  </Panel>
-                </div>
-              )}
-              {!isProfile && (
-                <div {...panelProps('Review')}>
+            ) : null}
+            {ed.status.kind === 'deleted' ? (
+              <div role="alert">
+                <Notice tone="danger" title={`${subject} was deleted in another tab`}>
+                  <p>Your changes on this page are not saved.</p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {isProfile ? null : <Button onPress={() => void saveAsNew()}>Save as a new resume</Button>}
+                    <ButtonLink variant="secondary" href="/resumes">
+                      Go to My resumes
+                    </ButtonLink>
+                  </div>
+                </Notice>
+              </div>
+            ) : null}
+
+            <div
+              className={
+                isProfile
+                  ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]'
+                  : inContent && rail
+                    ? 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[11rem_minmax(0,1fr)_27rem]'
+                    : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
+              }
+            >
+              {inContent && rail ? <SectionRail items={items} onJump={jump} /> : null}
+              {/* On smaller screens the preview button floats at the bottom: leave room so it never covers the last field. */}
+              <div className={`flex min-w-0 flex-col gap-6 ${!isProfile && !wide ? 'pb-20' : ''}`}>
+                {!isProfile && !wide ? (
+                  <PreviewDialog doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
+                ) : null}
+                <ChecksSummary
+                  doc={doc}
+                  issues={isProfile ? checks.issues.filter((issue) => issue.path[0] === 'basics') : checks.issues}
+                  onGo={goToIssue}
+                />
+
+                <div {...panelProps('Content')}>
                   <div className="flex flex-col gap-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-primary-subtle p-4">
-                      <p className="text-sm font-medium">Have a job description?</p>
-                      <Button variant="secondary" onPress={() => focusLater(['job-comparison'])}>
-                        Jump to Job match
-                      </Button>
-                    </div>
+                    {isProfile ? null : about}
 
-                    {mode === 'Review' && <CompletenessPanel doc={doc} onGo={goToGuidance} />}
-                    <Panel
-                      title="ATS check"
-                      description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
-                    >
-                      <AtsPanel doc={doc} renderer={renderer} />
+                    <Panel title="Personal details">
+                      <PersonalDetails basics={doc.basics} edit={editDoc} personalOnly={isProfile} />
                     </Panel>
 
-                    <Panel
-                      title="Job match"
-                      description="Compare a job description with this resume. Review each change before adding it."
-                    >
-                      <div id="job-comparison">
-                        <JobMatchPanel
-                          doc={doc}
-                          initialAd={initialAd}
-                          actions={{
-                            edit: (m, fn) => change(m.label, fn, m.key),
-                            canCopy: ed.status.kind === 'saved',
-                            onCopy: async (copyName, ad) => {
-                              const created = await store.resumes.create(cloneWithNewIds(doc, copyName));
-                              transfer?.({ id: created.id, ad });
-                              void navigate('/resumes/' + created.id);
-                            },
-                            onGo: (kind) => {
-                              const section = doc.sections.find((s) => s.kind === kind);
-                              setMode('Content');
-                              if (!section) {
-                                if (doc.sections.length < SECTIONS_MAX) addSection(kind);
-                                return;
-                              }
-                              const base = ['sections', section.id];
-                              if (!section.visible) {
-                                focusLater([fieldDomId(base) + '-visible']);
-                                return;
-                              }
-                              setCollapsed((old) => {
-                                const next = new Set(old);
-                                next.delete(section.id);
-                                return next;
-                              });
-                              const target =
-                                section.kind === 'summary'
-                                  ? fieldDomId([...base, 'content'])
-                                  : 'items' in section && section.items.length
-                                    ? sectionToggleId(section.id)
-                                    : fieldDomId([...base, 'items']) + '-add';
-                              focusLater([target, sectionToggleId(section.id)]);
-                            },
-                          }}
-                        />
-                      </div>
-                    </Panel>
+                    {isProfile ? (
+                      <p className="text-sm text-ink-muted">
+                        Add education, work history and skills in each resume. Previously saved profile sections are
+                        still available when you copy your profile.
+                      </p>
+                    ) : (
+                      <>
+                        <GuidanceContext.Provider value={guidance}>
+                          {doc.sections.map((s, i) => (
+                            <SectionPanel
+                              key={s.id}
+                              skillPicker={s.kind === 'technicalSkills' ? compactPicker : null}
+                              section={s}
+                              index={i}
+                              count={doc.sections.length}
+                              collapsed={collapsed.has(s.id)}
+                              commands={commands}
+                            />
+                          ))}
+                        </GuidanceContext.Provider>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                          {doc.sections.length < SECTIONS_MAX ? (
+                            <div id={ADD_SECTION_ID} className="contents">
+                              <MenuButton
+                                label="Add section"
+                                actions={addable.map((k) => ({
+                                  id: k,
+                                  label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
+                                  onAction: () => addSection(k),
+                                }))}
+                              >
+                                {icons.plus}
+                                Add section
+                              </MenuButton>
+                            </div>
+                          ) : (
+                            <p id={ADD_SECTION_ID} tabIndex={-1} className="text-ink-muted">
+                              A resume can have up to {SECTIONS_MAX} sections.
+                            </p>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
-              )}
+                {!isProfile && (
+                  <div {...panelProps('Design')}>
+                    <StudioTab active={mode === 'Design'}>
+                      <Panel
+                        title="Design"
+                        description="Template, page size and style. The preview updates as you change them."
+                      >
+                        <DesignPanel doc={doc} renderer={renderer} change={editDoc} />
+                      </Panel>
+                    </StudioTab>
+                  </div>
+                )}
+                {!isProfile && (
+                  <div {...panelProps('Review')}>
+                    <StudioTab active={mode === 'Review'}>
+                      <div className="flex flex-col gap-6">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-primary-subtle p-4">
+                          <p className="text-sm font-medium">Have a job description?</p>
+                          <Button variant="secondary" onPress={() => focusLater(['job-comparison'])}>
+                            Jump to Job match
+                          </Button>
+                        </div>
+
+                        {mode === 'Review' && <CompletenessPanel doc={doc} onGo={goToGuidance} />}
+                        <Panel
+                          title="ATS check"
+                          description="How applicant tracking systems are likely to read this resume. Explained checks, no invented score."
+                        >
+                          <AtsPanel doc={doc} renderer={renderer} />
+                        </Panel>
+
+                        <Panel
+                          title="Job match"
+                          description="Compare a job description with this resume. Review each change before adding it."
+                        >
+                          <div id="job-comparison">
+                            <JobMatchPanel
+                              doc={doc}
+                              initialAd={initialAd}
+                              actions={{
+                                edit: editDoc,
+                                canCopy: ed.status.kind === 'saved',
+                                onCopy: async (copyName, ad) => {
+                                  const created = await store.resumes.create(cloneWithNewIds(doc, copyName));
+                                  transfer?.({ id: created.id, ad });
+                                  void navigate('/resumes/' + created.id);
+                                },
+                                onGo: (kind) => {
+                                  const section = doc.sections.find((s) => s.kind === kind);
+                                  setMode('Content');
+                                  if (!section) {
+                                    if (doc.sections.length < SECTIONS_MAX) addSection(kind);
+                                    return;
+                                  }
+                                  const base = ['sections', section.id];
+                                  if (!section.visible) {
+                                    focusLater([fieldDomId(base) + '-visible']);
+                                    return;
+                                  }
+                                  setCollapsed((old) => {
+                                    const next = new Set(old);
+                                    next.delete(section.id);
+                                    return next;
+                                  });
+                                  const target =
+                                    section.kind === 'summary'
+                                      ? fieldDomId([...base, 'content'])
+                                      : 'items' in section && section.items.length
+                                        ? sectionToggleId(section.id)
+                                        : fieldDomId([...base, 'items']) + '-add';
+                                  focusLater([target, sectionToggleId(section.id)]);
+                                },
+                              }}
+                            />
+                          </div>
+                        </Panel>
+                      </div>
+                    </StudioTab>
+                  </div>
+                )}
+              </div>
+              {isProfile && <ProfileCard basics={doc.basics} />}
+              {!isProfile && wide ? (
+                <aside aria-label="Preview and download" className="min-w-0">
+                  <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto pr-1">
+                    <PreviewPanel doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
+                  </div>
+                </aside>
+              ) : null}
             </div>
-            {isProfile && <ProfileCard basics={doc.basics} />}
-            {!isProfile && wide ? (
-              <aside aria-label="Preview and download" className="min-w-0">
-                <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto pr-1">
-                  <PreviewPanel doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
-                </div>
-              </aside>
-            ) : null}
           </div>
+        </Page>
+        <div aria-live="polite" className="sr-only">
+          <span key={message.n}>{message.text}</span>
         </div>
-      </Page>
-      <div aria-live="polite" className="sr-only">
-        <span key={message.n}>{message.text}</span>
-      </div>
-    </EditorContext.Provider>
+      </EditorContext.Provider>
+    </SkillDocument.Provider>
   );
 }
 
@@ -739,7 +745,7 @@ function StudioTabs({ mode, onSelect }: { mode: Mode; onSelect: (mode: Mode) => 
     </div>
   );
 }
-function Toolbar({
+const Toolbar = memo(function Toolbar({
   picker,
   navigation,
   status,
@@ -753,8 +759,8 @@ function Toolbar({
   picker: ReactNode;
   navigation: ReactNode;
   status: SaveStatus;
-  onRetry: () => void;
-  onDownloadCopy: () => void;
+  onRetry: () => Promise<void>;
+  onDownloadCopy: () => Promise<void>;
   undoLabel: string | undefined;
   redoLabel: string | undefined;
   onUndo: () => void;
@@ -801,18 +807,18 @@ function Toolbar({
             <span className="sr-only">Error: </span>
             Your latest changes are not saved. {status.message}
           </span>
-          <Button variant="secondary" onPress={onRetry}>
+          <Button variant="secondary" onPress={() => void onRetry()}>
             Try again
           </Button>
           {/* Keeps the unsaved work safe even when storage is full or failing. */}
-          <Button variant="secondary" onPress={onDownloadCopy}>
+          <Button variant="secondary" onPress={() => void onDownloadCopy()}>
             Download this resume
           </Button>
         </div>
       ) : null}
     </div>
   );
-}
+});
 
 /**
  * Save status as plain text, deliberately not a live region: it changes on almost every keystroke and

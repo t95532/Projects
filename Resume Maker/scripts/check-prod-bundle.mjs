@@ -33,8 +33,11 @@ const preloaded = [...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="\/a
   (m) => m[1],
 );
 const initial = [...new Set([...entry, ...preloaded])];
+// Include classic startup scripts outside Vite's assets directory in the same budget.
+const startup = [...html.matchAll(/<script[^>]+src="\/([^/"]+\.js)"/g)].map((m) => m[1]);
+const startupGzip = startup.reduce((sum, f) => sum + gzipSync(readFileSync(join(ASSETS, '..', f))).length, 0);
 if (entry.length === 0) throw new Error('No entry <script> found in dist/index.html');
-const initialGzip = initial.reduce((sum, f) => sum + gzipSync(readFileSync(join(ASSETS, f))).length, 0);
+const initialGzip = startupGzip + initial.reduce((sum, f) => sum + gzipSync(readFileSync(join(ASSETS, f))).length, 0);
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 if (initialGzip > INITIAL_JS_BUDGET_GZIP) {
   console.error(`✗ initial JS ${kb(initialGzip)} gzip exceeds budget ${kb(INITIAL_JS_BUDGET_GZIP)}`);

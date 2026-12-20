@@ -100,6 +100,18 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
   const host = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
 
+  // Reuse only the parser worker across sequential renders. Each document
+  // and its bytes are still released after drawing. Wait for active draws on exit.
+  const parser = useRef<PdfJsModule.PDFWorker | null>(null);
+  useEffect(
+    () => () => {
+      const worker = parser.current;
+      parser.current = null;
+      if (worker) void drawQueue.then(() => worker.destroy());
+    },
+    [],
+  );
+
   // Track the available width (fit-to-width rendering, re-rendered on resize).
   useEffect(() => {
     const el = host.current;
@@ -122,7 +134,9 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
     const draw = async () => {
       if (cancelled) return;
       const pdfjs = await loadPdfJs();
-      const doc = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, verbosity: 0 });
+      if (cancelled || timedOut) return;
+      const worker = (parser.current ??= new pdfjs.PDFWorker());
+      const doc = pdfjs.getDocument({ data: bytes.slice(), worker, enableXfa: false, verbosity: 0 });
       task = doc;
       try {
         const pdf = await doc.promise;
@@ -166,6 +180,9 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
     drawQueue = drawQueue
       .then(() => withTimeLimit(draw(), DRAW_TIME_LIMIT_MS, DRAW_TIMEOUT_MESSAGE, giveUp))
       .catch((e: unknown) => {
+        // A failed or timed-out parser must never hold up the next preview.
+        parser.current?.destroy();
+        parser.current = null;
         if (!cancelled) onError(e instanceof Error ? e.message : 'The preview could not be drawn.');
       });
 
