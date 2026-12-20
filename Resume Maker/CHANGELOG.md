@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-20 10:56:11 IST · Added skill suggestions for 24 role families below Target role, career-stage guidance and optional writing prompts for summaries, experience, projects and achievements. Only confirmed choices enter the resume.
+
 - 2026-12-20 10:09:50 IST · Added local resume completeness indicators to My resumes and a four-part checklist with field navigation to Review. Education, projects and volunteering can substitute for paid experience.
 
 - 2026-12-20 09:38:54 IST · Redesigned My profile with a live contact preview. Added Content, Design and Review tabs, keyboard navigation, section jumps and a Job match shortcut to Resume Studio.

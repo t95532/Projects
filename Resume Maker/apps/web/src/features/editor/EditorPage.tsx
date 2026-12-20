@@ -24,6 +24,8 @@ import { downloadBlob, formatDateTime } from '../../lib/download.ts';
 import { NewerDataError, RecordQuarantinedError } from '../../repositories/errors.ts';
 import type { LocalStore } from '../../repositories/local/store.ts';
 import { BasicsForm } from './BasicsForm.tsx';
+import { GuidanceContext, RoleGuidance } from './Guidance.tsx';
+import { guideFor, type Stage } from './roleGuidance.ts';
 import { EditorContext, type EditorServices } from './context.ts';
 import { moveById, removeById, replaceById, sectionTitle } from './docOps.ts';
 import { EditorTextField } from './fields.tsx';
@@ -156,6 +158,9 @@ export function Editor({
   const [renderer] = useState(createWorkerRenderer);
   useEffect(() => () => renderer.dispose(), [renderer]);
   const { doc, change } = ed;
+  const [stage, setStage] = useState<Stage>('General');
+  const guide = guideFor(doc.targetRole);
+  const guidance = useMemo(() => ({ stage, guide }), [stage, guide]);
   const docRef = useRef(doc);
   useLayoutEffect(() => {
     docRef.current = doc;
@@ -451,7 +456,10 @@ export function Editor({
                     </label>
                   )}
                   {isProfile ? null : (
-                    <Panel title="About this resume" description="For your own reference. Not shown on the resume.">
+                    <Panel
+                      title="About this resume"
+                      description="Your target role guides suggestions. Neither field appears on the resume."
+                    >
                       <div className="grid gap-4 sm:grid-cols-2">
                         <EditorTextField
                           path={['title']}
@@ -470,6 +478,13 @@ export function Editor({
                           }
                         />
                       </div>
+                      <RoleGuidance
+                        doc={doc}
+                        guide={guide}
+                        stage={stage}
+                        onStage={setStage}
+                        edit={(m, fn) => change(m.label, fn, m.key)}
+                      />
                     </Panel>
                   )}
 
@@ -488,16 +503,18 @@ export function Editor({
                     </p>
                   ) : (
                     <>
-                      {doc.sections.map((s, i) => (
-                        <SectionPanel
-                          key={s.id}
-                          section={s}
-                          index={i}
-                          count={doc.sections.length}
-                          collapsed={collapsed.has(s.id)}
-                          commands={commands}
-                        />
-                      ))}
+                      <GuidanceContext.Provider value={guidance}>
+                        {doc.sections.map((s, i) => (
+                          <SectionPanel
+                            key={s.id}
+                            section={s}
+                            index={i}
+                            count={doc.sections.length}
+                            collapsed={collapsed.has(s.id)}
+                            commands={commands}
+                          />
+                        ))}
+                      </GuidanceContext.Provider>
 
                       <div className="flex flex-wrap items-center gap-3">
                         {doc.sections.length < SECTIONS_MAX ? (

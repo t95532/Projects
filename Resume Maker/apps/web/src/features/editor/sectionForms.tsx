@@ -1,6 +1,8 @@
 /** Forms for each section kind (RESUME_DATA_MODEL.md §2). Limits mirror packages/resume-schema/src/schema.ts. */
 import {
   newId,
+  type Bullet,
+  type RichText,
   type AchievementItem,
   type CertificationItem,
   type CustomItem,
@@ -16,9 +18,11 @@ import {
 } from '@applymate/resume-schema';
 import type { ReactNode } from 'react';
 import type { Edit } from './context.ts';
-import { optional } from './docOps.ts';
+import { WritingCoach } from './Guidance.tsx';
+import { optional, richToPlain, plainToRich } from './docOps.ts';
 import {
   BulletsField,
+  BULLETS_MAX,
   DateRangeField,
   EditorTextField,
   ListField,
@@ -47,20 +51,62 @@ function Grid({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
 }
 
+function room(content: RichText = []) {
+  return content.length >= 50 ? 0 : 2000 - richToPlain(content).length - (content.length ? 1 : 0);
+}
+function append(content: RichText = [], text: string): RichText {
+  if (text.length > room(content)) return content;
+  return [...content, ...plainToRich((content.length ? ' ' : '') + text)];
+}
+function BulletCoach({
+  kind,
+  bullets,
+  edit,
+}: {
+  kind: 'project' | 'experience';
+  bullets: Bullet[];
+  edit: Edit<Bullet[]>;
+}) {
+  return (
+    <WritingCoach
+      kind={kind}
+      current={bullets.map((b) => richToPlain(b.content)).join('\n')}
+      remaining={bullets.length >= BULLETS_MAX ? 0 : 1000}
+      onAdd={(text) => {
+        const b: Bullet = { id: newId(), content: plainToRich(text), origin: 'user' };
+        edit({ label: 'Add guided bullet' }, (list) => (list.length >= BULLETS_MAX ? list : [...list, b]));
+      }}
+    />
+  );
+}
 const TECH_HELP = 'Separate with commas, for example: Python, SQL, Power BI.';
 
 // ── Summary ─────────────────────────────────────────────────────────
 export function SummaryForm({ section, edit, path }: FormProps<'summary'>) {
   return (
-    <RichTextField
-      path={[...path, 'content']}
-      label="Summary"
-      description="Two to four sentences about your experience, strengths and the role you want."
-      value={section.content}
-      max={2000}
-      rows={5}
-      onChange={(content, meta) => edit(meta, (s) => ({ ...s, content }))}
-    />
+    <>
+      <RichTextField
+        path={[...path, 'content']}
+        label="Summary"
+        description="Two to four sentences about your experience, strengths and the role you want."
+        value={section.content}
+        max={2000}
+        rows={5}
+        onChange={(content, meta) => edit(meta, (s) => ({ ...s, content }))}
+      />
+      <WritingCoach
+        kind="summary"
+        current={richToPlain(section.content)}
+        remaining={room(section.content)}
+        onAdd={(text) =>
+          edit({ label: 'Append summary sentence' }, (s) => ({
+            ...s,
+            content: append(s.content, text),
+            origin: 'user',
+          }))
+        }
+      />
+    </>
   );
 }
 
@@ -128,6 +174,11 @@ export function ExperienceForm({ section, edit, path }: FormProps<'experience'>)
           />
           <BulletsField
             path={p}
+            bullets={item.bullets}
+            edit={(m, fn) => update(m, (x) => ({ ...x, bullets: fn(x.bullets) }))}
+          />
+          <BulletCoach
+            kind="experience"
             bullets={item.bullets}
             edit={(m, fn) => update(m, (x) => ({ ...x, bullets: fn(x.bullets) }))}
           />
@@ -311,6 +362,11 @@ export function ProjectsForm({ section, edit, path }: FormProps<'projects'>) {
             bullets={item.bullets}
             edit={(m, fn) => update(m, (x) => ({ ...x, bullets: fn(x.bullets) }))}
           />
+          <BulletCoach
+            kind="project"
+            bullets={item.bullets}
+            edit={(m, fn) => update(m, (x) => ({ ...x, bullets: fn(x.bullets) }))}
+          />
           <ListField
             path={[...p, 'technologies']}
             label="Technologies (optional)"
@@ -425,6 +481,17 @@ export function AchievementsForm({ section, edit, path }: FormProps<'achievement
             max={2000}
             rows={3}
             onChange={(c, m) => update(m, (x) => ({ ...x, description: c.length ? c : undefined }))}
+          />
+          <WritingCoach
+            kind="achievement"
+            current={richToPlain(item.description)}
+            remaining={room(item.description)}
+            onAdd={(text) =>
+              update({ label: 'Append achievement details' }, (x) => ({
+                ...x,
+                description: append(x.description, text),
+              }))
+            }
           />
         </>
       )}
