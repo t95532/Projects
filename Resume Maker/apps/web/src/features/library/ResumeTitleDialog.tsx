@@ -94,96 +94,108 @@ function TitleForm({
       <Heading slot="title" className="text-xl font-semibold text-ink">
         {heading}
       </Heading>
-      <Form onSubmit={(e) => void submit(e)} className="mt-4 flex flex-col gap-5">
-        {/* Single-purpose dialog: focus goes straight to its only required field (WAI-ARIA APG dialog pattern). */}
-        <TextField
-          // oxlint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
-          label="Resume name"
-          description="Only you see this name. For example: “Data Analyst – Flipkart”."
-          value={title}
-          onChange={setTitle}
-          isRequired
-          maxLength={TITLE_MAX}
-          validate={(v) => (v.trim() === '' ? 'Enter a name for this resume.' : null)}
-          autoComplete="off"
-        />
-        {withTargetRole ? (
+      <div
+        onInvalidCapture={(event) => {
+          // WebKit can move focus back to the submit button after native validation.
+          const field = event.target;
+          if (field instanceof HTMLInputElement) {
+            requestAnimationFrame(() => {
+              if (field.isConnected && !field.validity.valid) field.focus();
+            });
+          }
+        }}
+      >
+        <Form onSubmit={(e) => void submit(e)} className="mt-4 flex flex-col gap-5">
+          {/* Single-purpose dialog: focus goes straight to its only required field (WAI-ARIA APG dialog pattern). */}
           <TextField
-            label="Target role (optional)"
-            description="The job you are applying for. Helps you tell resumes apart."
-            value={targetRole}
-            onChange={setTargetRole}
+            // oxlint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            label="Resume name"
+            description="Only you see this name. For example: “Data Analyst – Flipkart”."
+            value={title}
+            onChange={setTitle}
+            isRequired
             maxLength={TITLE_MAX}
+            validate={(v) => (v.trim() === '' ? 'Enter a name for this resume.' : null)}
             autoComplete="off"
           />
-        ) : null}
-        {withTargetRole && (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="min-w-0 text-sm font-semibold">
-                Starting point
-                <select
-                  className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-base font-normal"
-                  value={starter}
-                  onChange={(e) => setStarter(e.target.value)}
-                >
-                  {starters.map((x) => (
-                    <option value={x.id} key={x.id}>
-                      {x.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="min-w-0 text-sm font-semibold">
-                Template
-                <select
-                  className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-base font-normal"
-                  value={templateId}
-                  onChange={(e) => setTemplateId(e.target.value)}
-                >
-                  {Object.values(TEMPLATES).map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <p className="text-sm text-ink-muted" aria-live="polite">
-              {TEMPLATES[templateId]?.description}
+          {withTargetRole ? (
+            <TextField
+              label="Target role (optional)"
+              description="The job you are applying for. Helps you tell resumes apart."
+              value={targetRole}
+              onChange={setTargetRole}
+              maxLength={TITLE_MAX}
+              autoComplete="off"
+            />
+          ) : null}
+          {withTargetRole && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="min-w-0 text-sm font-semibold">
+                  Starting point
+                  <select
+                    className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-base font-normal"
+                    value={starter}
+                    onChange={(e) => setStarter(e.target.value)}
+                  >
+                    {starters.map((x) => (
+                      <option value={x.id} key={x.id}>
+                        {x.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="min-w-0 text-sm font-semibold">
+                  Template
+                  <select
+                    className="mt-2 min-h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-base font-normal"
+                    value={templateId}
+                    onChange={(e) => setTemplateId(e.target.value)}
+                  >
+                    {Object.values(TEMPLATES).map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p className="text-sm text-ink-muted" aria-live="polite">
+                {TEMPLATES[templateId]?.description}
+              </p>
+              {starter !== 'blank' && (
+                <output className="rounded-control bg-primary-subtle p-3 text-sm">
+                  This sample uses fictional details. Replace all example content before applying. Your profile stays
+                  separate.
+                </output>
+              )}
+            </>
+          )}
+          {withProfileOption && starter === 'blank' ? (
+            <Checkbox isSelected={fromProfile} onChange={setFromProfile}>
+              Copy my details from My profile
+            </Checkbox>
+          ) : null}
+          {error ? (
+            <p role="alert" className="flex gap-2 rounded-control bg-danger-subtle p-3 text-sm font-medium text-danger">
+              <span aria-hidden="true">×</span>
+              <span>
+                <span className="sr-only">Error: </span>
+                {error}
+              </span>
             </p>
-            {starter !== 'blank' && (
-              <output className="rounded-control bg-primary-subtle p-3 text-sm">
-                This sample uses fictional details. Replace all example content before applying. Your profile stays
-                separate.
-              </output>
-            )}
-          </>
-        )}
-        {withProfileOption && starter === 'blank' ? (
-          <Checkbox isSelected={fromProfile} onChange={setFromProfile}>
-            Copy my details from My profile
-          </Checkbox>
-        ) : null}
-        {error ? (
-          <p role="alert" className="flex gap-2 rounded-control bg-danger-subtle p-3 text-sm font-medium text-danger">
-            <span aria-hidden="true">×</span>
-            <span>
-              <span className="sr-only">Error: </span>
-              {error}
-            </span>
-          </p>
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-3">
-          <Button variant="secondary" onPress={() => onOpenChange(false)} isDisabled={pending}>
-            Cancel
-          </Button>
-          <Button type="submit" isPending={pending}>
-            {submitLabel}
-          </Button>
-        </div>
-      </Form>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="secondary" onPress={() => onOpenChange(false)} isDisabled={pending}>
+              Cancel
+            </Button>
+            <Button type="submit" isPending={pending}>
+              {submitLabel}
+            </Button>
+          </div>
+        </Form>
+      </div>
     </>
   );
 }

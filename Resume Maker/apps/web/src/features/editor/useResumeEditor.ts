@@ -146,8 +146,8 @@ export function useResumeEditor(repo: EditorRepository, initial: ResumeDocument,
     flushRef.current = flush;
   }, [flush]);
 
-  // Schedule a save after each change.
-  useEffect(() => {
+  // Update the dirty flag before paint so an edited field cannot still display Saved.
+  useLayoutEffect(() => {
     docRef.current = doc;
     editsInDoc.current = edits.current;
     if (paused.current) return;

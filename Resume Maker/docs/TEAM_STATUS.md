@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 08:48:33 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-20 08:55:48 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -351,3 +351,7 @@ Checkpoint 7ea7c5f. GitHub Pages only. Search by draft, candidate or role, switc
 ### 2026-12-20 08:48:33 IST (UTC+05:30) · ChatGPT · UI-04 accessibility
 
 Desktop WebKit flagged adjacent targets on populated cards in run 50574305478. Give the title a dedicated wrapping link with a 44 px minimum height and more space before Actions. Keep the full accessibility gate.
+
+### 2026-12-20 08:55:48 IST (UTC+05:30) · ChatGPT · WebKit verification
+
+Run 50574924782 passed the target-size scan. It exposed two intermittent failures. Update the editor dirty flag before paint and restore focus after invalid input on mobile. Retain the one-shot IndexedDB assertion and all browser gates. Check physical Safari before production.

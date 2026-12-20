@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-20 08:55:48 IST · Enlarged resume links, improved invalid name focus and synchronized the save indicator before paint.
+
 - 2026-12-20 08:40:45 IST · Updated My resumes with search, grid and list layouts, draft outlines, missing details and PDF/Word preview controls. Added template selection and four optional sample resumes to creation.
 
 - 2026-12-19 21:51:45 IST · Added Studio home, six template previews, sample Job Match, Careers and a chaptered 90-second MP4/WebM walkthrough with a simulated application.
