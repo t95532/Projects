@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 12:58:59 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 13:27:06 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -452,3 +452,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - Local pilot passed 8 unit tests and 8 desktop/mobile Chromium tests. Real data yielded 107 distinct jobs across 76 employers. Checked narrow layouts, offline recovery and zero external requests during filtering. Full GitHub CI and deployment status are tracked in [Actions](https://github.com/t95532/Projects/actions/workflows/applymate.yml).
 - Keep in Pages UAT pending manual posting checks, employer terms review, the first scheduled refresh and earlier release gates. Automatic HTTP tests were blocked on job pages. No application was submitted. Saved jobs and application tracking remain future work.
 - Rollback baseline [2b091e5](https://github.com/t95532/Projects/commit/2b091e5327713637a06c8b3b55a0713be6ba186a). Revert the Careers changes on main and let Pages run its usual checks. To disable only the timer remove the schedule trigger, leaving manual and push builds available.
+
+## 2026-12-21 13:27:06 IST (UTC+05:30) · ChatGPT · JD-02 · Search relevance
+
+- Reproduced the empty “Data Scientist” and full-description searches on Pages. Expanded the fixed India job sample. Added local relevance sorting, a job description input, role and skill explanations, a title-only filter and an explicit option to remove a city with no matches.
+- [Local verification](job-discovery/JD02_REVIEW.md) found 28 title matches plus 23 related or category matches for “Data Scientist” in 566 openings. All 13 job unit and 10 local browser tests passed. The active [Pages workflow](https://github.com/t95532/Projects/actions/workflows/applymate.yml) holds the final CI and deployment results. No schedule, Cloudflare, billing or data sharing changes.
+- Rollback checkpoint [0f6b52c](https://github.com/t95532/Projects/commit/0f6b52c071d14387c5e1abee698679440f6cf322). Revert the search correction on main if needed. Validate relevance with additional real searches and the first daily refresh before broader acceptance.

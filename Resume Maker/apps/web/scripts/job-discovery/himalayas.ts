@@ -1,21 +1,77 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { SKILLS } from '../../../../packages/ats-engine/src/skills.ts';
 import { snapshot, type Opening } from '../../src/features/jobs/openings.ts';
 
 // Public search API, section 113 of https://himalayas.app/terms.
 // Fixed India queries only. No resume, visitor data, secret or user query enters the build.
-const endpoint = 'https://himalayas.app/jobs/api/search?country=IN&exclude_worldwide=true&ai_training=hide&sort=recent';
-const searches = [
-  '&page=1',
-  '&seniority=Entry-level',
-  '&q=data',
-  '&q=software',
-  '&page=2',
-  '&page=3',
-  '&page=4',
-  '&page=5',
+const endpoint = 'https://himalayas.app/jobs/api/search?country=IN&exclude_worldwide=true&ai_training=hide';
+// One fixed set for everyone, including non-technical roles. A time-ordered page
+// alone can miss every opening for a role even when the provider has many.
+const roleQueries = [
+  'data scientist',
+  'software engineer',
+  'data analyst',
+  'sales',
+  'machine learning',
+  'customer support',
+  'marketing',
+  'data engineer',
+  'finance',
+  'human resources',
+  'frontend developer',
+  'product manager',
+  'quality assurance',
+  'business analyst',
+  'backend developer',
+  'devops',
+  'designer',
+  'operations',
+  'cybersecurity',
+  'healthcare',
+  'network engineer',
+  'java developer',
+  'python developer',
+  'project manager',
+  'financial analyst',
+  'php developer',
 ];
+const searches = [
+  '&sort=recent&page=1',
+  '&sort=recent&q=data+scientist',
+  '&sort=recent&seniority=Entry-level',
+  ...roleQueries.map((q) => '&sort=relevant&' + new URLSearchParams({ q }).toString()),
+  '&sort=recent&page=2',
+];
+
+// Only dictionary labels leave the build. Never publish upstream HTML, links
+// from a description, or arbitrary user-supplied keywords as skill names.
+const skillPatterns = SKILLS.filter((entry) => entry.category !== 'soft').map((entry) => ({
+  name: entry.name,
+  patterns: entry.aliases.map((alias) => {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(
+      '(?:^|[^a-zA-Z0-9+#.])' + escaped + '(?![a-zA-Z0-9+#]|\\.[a-zA-Z0-9])',
+      alias.length <= 3 ||
+        ['Excel', 'Spring', 'Swift', 'Express', 'Node', 'Spark', 'Rust', 'Intercom', 'Outlook'].includes(alias)
+        ? ''
+        : 'i',
+    );
+  }),
+}));
+function extractSkills(description: string) {
+  const text = description
+    .slice(0, 40000)
+    .replace(/<[^<>]{1,500}>/g, ' ')
+    .replace(/&(?:nbsp|amp|quot|#39);/g, ' ')
+    .replace(/\s+/g, ' ');
+  return skillPatterns
+    .filter((entry) => entry.patterns.some((pattern) => pattern.test(text)))
+    .map((entry) => entry.name)
+    .slice(0, 30);
+}
+
 const row = z.object({
   title: z.string(),
   companyName: z.string(),
@@ -28,6 +84,7 @@ const row = z.object({
   categories: z.array(z.string()).nullish(),
   employmentType: z.string().nullish(),
   excerpt: z.string().nullish(),
+  description: z.string().nullish(),
 });
 const page = z.object({ jobs: z.array(z.unknown()).max(20) });
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -51,6 +108,7 @@ export function normalize(value: unknown, now: number): Opening | undefined {
     levels: j.seniority ?? [],
     type: j.employmentType ?? undefined,
     tags: (j.categories ?? []).slice(0, 12).map((v) => v.replaceAll('-', ' ')),
+    skills: extractSkills(j.description ?? ''),
     excerpt: clean(j.excerpt ?? '').slice(0, 420),
   });
   return result.success ? result.data : undefined;
@@ -87,7 +145,7 @@ async function readPage(query: string, signal: AbortSignal) {
 export async function collect() {
   const updated = Date.now();
   const jobs = new Map<string, Opening>();
-  const deadline = AbortSignal.timeout(60000);
+  const deadline = AbortSignal.timeout(90000);
   let pages = 0;
   for (const query of searches) {
     try {
@@ -103,7 +161,7 @@ export async function collect() {
     }
   }
   return snapshot.parse({
-    version: 1,
+    version: 2,
     updated,
     partial: pages !== searches.length,
     jobs: [...jobs.values()].toSorted((a, b) => b.posted - a.posted),
@@ -112,7 +170,11 @@ export async function collect() {
 export async function publishOpenings(outDir: string) {
   const data = await collect();
   if (!data.jobs.length) throw new Error('No valid India openings. Keep the previous Pages deployment.');
-  await writeFile(join(outDir, 'jobs', 'openings.json'), JSON.stringify(data));
+  // Tabs still controlled by the previous service worker accept only the old
+  // 200-row schema. Keep those clients working across the update.
+  const legacy = { ...data, version: 1, jobs: data.jobs.slice(0, 200).map(({ skills: _skills, ...job }) => job) };
+  await writeFile(join(outDir, 'jobs', 'openings.json'), JSON.stringify(legacy));
+  await writeFile(join(outDir, 'jobs', 'openings-v2.json'), JSON.stringify(data));
   process.stdout.write(
     'India openings from Himalayas: ' + data.jobs.length + (data.partial ? ' (partial)' : '') + '\n',
   );

@@ -21,6 +21,7 @@ const opening = z.strictObject({
   expires: z.int().positive(),
   levels: z.array(label).max(8),
   tags: z.array(label).max(12),
+  skills: z.array(label).max(30).optional(),
   type: label.optional(),
   excerpt: z
     .string()
@@ -29,10 +30,10 @@ const opening = z.strictObject({
 });
 export type Opening = z.infer<typeof opening>;
 export const snapshot = z.strictObject({
-  version: z.literal(1),
+  version: z.literal(2),
   updated: z.int().positive(),
   partial: z.boolean(),
-  jobs: z.array(opening).max(200),
+  jobs: z.array(opening).max(600),
 });
 export type Snapshot = z.infer<typeof snapshot>;
 export const DAY = 86400000;
@@ -43,20 +44,6 @@ export function available(data: Snapshot, now: number) {
   return data.jobs.filter((j) => j.expires > now && j.posted <= now);
 }
 
-const includes = (query: string, text: string) =>
-  query
-    .toLowerCase()
-    .trim()
-    .split(/\s+/)
-    .every((word) => text.toLowerCase().includes(word));
-export function matches(j: Opening, role: string, location: string, level: string) {
-  return (
-    includes(role, [j.title, j.name, ...j.tags, j.excerpt].join(' ')) &&
-    includes(location, 'Remote India ' + j.title + ' ' + j.excerpt) &&
-    (!level ||
-      (level === 'Fresher' ? j.levels.includes('Entry-level') || j.type === 'Intern' : j.levels.includes(level)))
-  );
-}
 export function asJob(j: Opening): Job {
   return {
     id: j.link,

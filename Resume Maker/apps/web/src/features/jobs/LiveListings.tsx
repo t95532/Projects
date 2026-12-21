@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { JobResults } from './JobResults.tsx';
-import { asJob, available, DAY, matches, snapshot, type Snapshot } from './openings.ts';
+import { available, DAY, snapshot, type Snapshot } from './openings.ts';
 
-export type Filters = { role: string; location: string; level: string };
-export const emptyFilters = { role: '', location: '', level: '' };
+import { searchOpenings, type Filters } from './jobSearch.ts';
 
+type SearchProps = { filters: Filters; revision?: number; clearLocation?: () => void };
 type Feed = Snapshot | 'loading' | 'offline' | 'error';
 
 function useOpenings() {
@@ -32,7 +32,7 @@ function useOpenings() {
       const deadline = window.setTimeout(() => controller.abort(), 15000);
       setFeed('loading');
       try {
-        const response = await fetch(import.meta.env.BASE_URL + 'jobs/openings.json', {
+        const response = await fetch(import.meta.env.BASE_URL + 'jobs/openings-v2.json', {
           signal: controller.signal,
           credentials: 'omit',
           referrerPolicy: 'no-referrer',
@@ -69,21 +69,25 @@ function useOpenings() {
   return { feed, now };
 }
 
-export function LiveListings({ filters }: { filters: Filters }) {
+export function LiveListings(props: SearchProps) {
   const [attempt, reload] = useState(0);
-  return <ListingPanel key={attempt} filters={filters} retry={() => reload((n) => n + 1)} />;
+  return <ListingPanel key={attempt} {...props} retry={() => reload((n) => n + 1)} />;
 }
-function ListingPanel({ filters, retry }: { filters: Filters; retry: () => void }) {
+function ListingPanel({ filters, retry, revision, clearLocation }: SearchProps & { retry: () => void }) {
   const { feed, now } = useOpenings();
+  const data = typeof feed === 'object' ? feed : null;
+  const active = useMemo(() => (data ? available(data, now) : []), [data, now]);
+  const jobs = useMemo(() => searchOpenings(active, filters), [active, filters]);
+  const anywhere = useMemo(
+    () => (!jobs.length && filters.location ? searchOpenings(active, { ...filters, location: '' }).length : 0),
+    [jobs, active, filters],
+  );
   if (feed === 'loading')
     return (
       <div className="py-4">
         <JobResults result={{ status: 'loading' }} />
       </div>
     );
-  const data = typeof feed === 'object' ? feed : null;
-  const active = data ? available(data, now) : [];
-  const jobs = active.filter((j) => matches(j, filters.role, filters.location, filters.level)).map(asJob);
   return (
     <section className="mt-6 grid min-w-0 gap-4" aria-label="Remote job listings">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -132,9 +136,29 @@ function ListingPanel({ filters, retry }: { filters: Filters; retry: () => void 
           <p className="text-sm text-ink-muted">
             {data.partial && 'Only part of the feed was available. '}
             {now - data.updated >= DAY && 'This list is over a day old. '}
-            Check eligibility and availability on the posting. Opening a job does not submit an application.
+            This is a selection of remote jobs open to India. Confirm eligibility on the posting before applying.
           </p>
-          <JobResults key={JSON.stringify([filters, data.updated, active.length])} result={{ status: 'ready', jobs }} />
+          {jobs.length ? (
+            <JobResults key={revision ?? filters.role} result={{ status: 'ready', jobs }} />
+          ) : (
+            <div className="rounded-card border border-line-subtle bg-surface p-4">
+              <output className="block font-semibold">
+                {anywhere
+                  ? 'No matching posts mention this location.'
+                  : 'No matches in the current India remote listings.'}
+              </output>
+              {anywhere > 0 && clearLocation ? (
+                <Button variant="secondary" onPress={clearLocation}>
+                  Show {anywhere} across India
+                </Button>
+              ) : (
+                <p className="mt-2 text-sm text-ink-muted">
+                  Try a shorter title, a core skill or fewer filters. You can also search the company career sites
+                  above.
+                </p>
+              )}
+            </div>
+          )}
         </>
       )}
     </section>

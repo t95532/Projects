@@ -19,6 +19,8 @@ export type Job = {
   source?: string;
   description?: string;
   compatibility?: number;
+  matchReason?: string;
+  titleMatch?: boolean;
   // The source adapter validates the posting identity before passing the URL here.
   posting?: { url: string; approvedHost: string };
 };
@@ -48,6 +50,7 @@ export function JobCard({ job, onSave }: { job: Job; onSave?: (job: Job) => void
       {job.logoAsset && /^[a-z0-9_-]+$/i.test(job.logoAsset) && (
         <img src={`/logos/${job.logoAsset}.png`} width={40} height={40} alt="" />
       )}
+      {job.matchReason && <p className="mb-1 text-sm font-semibold text-ink-muted">{job.matchReason}</p>}
       <h3 className="text-lg font-semibold text-ink">{job.title}</h3>
       {job.company && <p className="font-medium text-primary">{job.company}</p>}
       {facts.length > 0 && <p className="mt-2 text-sm text-ink-muted">{facts.join(' · ')}</p>}
@@ -77,7 +80,21 @@ export function JobCard({ job, onSave }: { job: Job; onSave?: (job: Job) => void
             target="_blank"
             rel="noopener noreferrer"
           >
-            View opening <span aria-hidden="true">↗</span>
+            View opening{' '}
+            <svg
+              width="14"
+              height="14"
+              className="ml-1 inline-block"
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m3 13 10-10M4 3h9v9" />
+            </svg>
           </a>
         )}
       </div>
@@ -103,12 +120,15 @@ function options(job: Job, key: Facet) {
 
 function FilteredJobs({ jobs }: { jobs: Job[] }) {
   const [filters, setFilters] = useState<Partial<Record<Facet, string>>>({});
+  const [titlesOnly, setTitlesOnly] = useState(false);
   const [limit, setLimit] = useState(8);
-  const [sort, setSort] = useState(jobs[0]?.source === 'Himalayas' ? 'newest' : 'relevance');
+  const [sort, setSort] = useState(jobs[0]?.source === 'Himalayas' && !jobs[0].matchReason ? 'newest' : 'relevance');
   const keys = Object.keys(facets).filter((key): key is Facet => Object.hasOwn(facets, key));
-  const visible = jobs.filter((job) =>
+  const eligible = jobs.filter((job) =>
     keys.every((key) => !filters[key] || options(job, key).includes(filters[key] ?? '')),
   );
+  const titles = eligible.filter((job) => job.titleMatch);
+  const visible = titlesOnly ? titles : eligible;
   if (sort === 'company') visible.sort((a, b) => (a.company ?? '').localeCompare(b.company ?? ''));
   if (sort === 'newest') visible.sort((a, b) => (b.posted ?? '').localeCompare(a.posted ?? ''));
   if (sort === 'match') visible.sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1));
@@ -141,17 +161,32 @@ function FilteredJobs({ jobs }: { jobs: Job[] }) {
         <label className="min-w-0 max-w-full text-sm font-semibold">
           Sort by
           <select className={inputClass} value={sort} onChange={(event) => setSort(event.target.value)}>
-            {jobs[0]?.source === 'Himalayas' ? (
-              <option value="company">Company A–Z</option>
-            ) : (
-              <option value="relevance">Relevance</option>
-            )}
+            {(jobs[0]?.matchReason || jobs[0]?.source !== 'Himalayas') && <option value="relevance">Relevance</option>}
+            {jobs[0]?.source === 'Himalayas' && <option value="company">Company A–Z</option>}
             {jobs.some((job) => job.posted) && <option value="newest">Newest postings</option>}
             {jobs.some((job) => job.compatibility !== undefined) && <option value="match">Resume compatibility</option>}
           </select>
         </label>
       </div>
-      <output>{visible.length} results</output>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <output>
+          {visible.length} {visible.length === 1 ? 'result' : 'results'}
+        </output>
+        {(titlesOnly || (titles.length > 0 && titles.length < eligible.length)) && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+            <input
+              type="checkbox"
+              className="size-5 accent-primary"
+              checked={titlesOnly}
+              onChange={(event) => {
+                setLimit(8);
+                setTitlesOnly(event.target.checked);
+              }}
+            />
+            Title matches only ({titles.length})
+          </label>
+        )}
+      </div>
       <div className="grid min-w-0 items-start gap-4 md:grid-cols-2">
         {visible.slice(0, limit).map((job) => (
           <JobCard key={job.id} job={job} />
@@ -164,7 +199,7 @@ function FilteredJobs({ jobs }: { jobs: Job[] }) {
           </Button>
         </div>
       )}
-      {!visible.length && <p>No jobs match these filters. Try a different company or employment type.</p>}
+      {!visible.length && <p>No jobs match these filters. Try removing a filter.</p>}
     </div>
   );
 }

@@ -6,7 +6,8 @@ import { Button, ButtonLink } from '../../components/ui/Button.tsx';
 import { inputClass } from '../../components/ui/field.tsx';
 import { Tabs } from '../../components/ui/Overlay.tsx';
 import { useResumeList } from '../library/useResumeList.ts';
-import { LiveListings, emptyFilters, type Filters } from './LiveListings.tsx';
+import { LiveListings } from './LiveListings.tsx';
+import { emptyFilters, type Filters } from './jobSearch.ts';
 import { CareerDirectory } from './CareerDirectory.tsx';
 import type { LocalStore } from '../../repositories/local/store.ts';
 
@@ -59,7 +60,18 @@ export function JobSearch({ selected, onChange }: PickerProps) {
   const [experience, setExperience] = useState('');
   const [useResume, setUseResume] = useState(Boolean(selected.id));
   const [filters, setFilters] = useState<Filters>(emptyFilters);
-  const [summary, setSummary] = useState<string>();
+  const [description, setDescription] = useState('');
+  const [revision, submitted] = useState(0);
+  const summary = [
+    filters.role.split(/\s+/).length > 6 || filters.role.length > 70 ? 'Job description' : filters.role,
+    filters.description ? 'Job description' : '',
+    filters.location,
+    filters.level,
+  ].filter(Boolean);
+  function submit(next: Filters) {
+    setFilters(next);
+    submitted((n) => n + 1);
+  }
   return (
     <>
       <CareerDirectory />
@@ -68,16 +80,17 @@ export function JobSearch({ selected, onChange }: PickerProps) {
         className="rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
-          setFilters({ role: role.trim() || selected.role, location: location.trim(), level: experience });
-          setSummary(
-            [role.trim() || selected.role, location.trim(), experience].filter(Boolean).join(' · ') ||
-              'All opportunities',
-          );
+          submit({
+            role: role.trim() || selected.role,
+            description: description.trim(),
+            location: location.trim(),
+            level: experience,
+          });
         }}
       >
         <h2 className="text-xl font-semibold">Job search</h2>
         <p className="mt-1 mb-4 text-sm text-ink-muted">
-          Search recent remote jobs open to applicants in India. Your filters and resume stay on this device.
+          Search by title, company or skills, or paste a job description. Your search and resume stay on this device.
         </p>
         <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
           {/* Native labels keep the accessible name stable after Firefox focus changes (JD-UAT-001). */}
@@ -85,7 +98,9 @@ export function JobSearch({ selected, onChange }: PickerProps) {
             Role
             <input
               className={jobInputClass}
-              placeholder="Job title, skill or company"
+              placeholder="e.g. Data Scientist"
+              autoComplete="off"
+              maxLength={10000}
               value={role}
               onChange={(event) => setRole(event.target.value)}
             />
@@ -115,6 +130,27 @@ export function JobSearch({ selected, onChange }: PickerProps) {
             </select>
           </label>
         </div>
+        <details className="mt-3">
+          <summary className="w-fit cursor-pointer rounded-control py-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus">
+            {description.trim() ? 'Edit job description' : 'Paste a job description'}
+          </summary>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            Job description
+            <textarea
+              className={jobInputClass + ' min-h-32 resize-y'}
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={10000}
+              rows={4}
+              placeholder="Paste responsibilities, skills or a complete job posting"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </label>
+          <p className="mt-2 text-sm text-ink-muted">
+            Leave Role blank to search the description alone. Add a role to prioritize its title.
+          </p>
+        </details>
         <label className="my-3 flex min-h-11 items-center gap-2 text-sm font-medium">
           <input
             type="checkbox"
@@ -145,7 +181,8 @@ export function JobSearch({ selected, onChange }: PickerProps) {
               setUseResume(false);
               onChange(none);
               setFilters(emptyFilters);
-              setSummary(undefined);
+              setDescription('');
+              submitted(0);
             }}
           >
             Clear filters
@@ -153,9 +190,18 @@ export function JobSearch({ selected, onChange }: PickerProps) {
         </div>
       </form>
       <div aria-live="polite" className="text-center wrap-anywhere">
-        {summary && <p className="mt-4 font-semibold">Search: {summary}</p>}
+        {revision > 0 && (
+          <p className="mt-4 font-semibold">Search: {[...new Set(summary)].join(' · ') || 'All opportunities'}</p>
+        )}
       </div>
-      <LiveListings filters={filters} />
+      <LiveListings
+        filters={filters}
+        revision={revision}
+        clearLocation={() => {
+          setLocation('');
+          submit({ ...filters, location: '' });
+        }}
+      />
     </>
   );
 }

@@ -205,10 +205,10 @@ test('India listings filter locally, hide expired posts and recover from a faile
   ];
   let fail = false;
   const requests: string[] = [];
-  await page.route('**/jobs/openings.json*', async (route) => {
+  await page.route('**/jobs/openings-v2.json*', async (route) => {
     requests.push(route.request().url());
     if (fail) return route.fulfill({ status: 503, body: '' });
-    return route.fulfill({ json: { version: 1, updated: now, partial: false, jobs } });
+    return route.fulfill({ json: { version: 2, updated: now, partial: false, jobs } });
   });
   await page.goto('/jobs');
   const listings = page.getByRole('region', { name: 'Remote job listings' });
@@ -226,7 +226,7 @@ test('India listings filter locally, hide expired posts and recover from a faile
   await expect(cards.getByRole('link')).toHaveAttribute('href', link);
   await expect(cards.getByRole('link')).toHaveAttribute('rel', 'noopener noreferrer');
   await expectNoAxeViolations(page);
-  expect(requests).toEqual([new URL('/jobs/openings.json', baseURL).href]);
+  expect(requests).toEqual([new URL('/jobs/openings-v2.json', baseURL).href]);
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(cards).toHaveCount(8);
   await page.setViewportSize({ width: 320, height: 700 });
@@ -237,4 +237,65 @@ test('India listings filter locally, hide expired posts and recover from a faile
   fail = false;
   await listings.getByRole('button', { name: 'Refresh listings' }).click();
   await expect(cards).toHaveCount(8);
+});
+
+test('Data Scientist and a pasted description rank titles first and preserve the location filter', async ({ page }) => {
+  const now = Date.now();
+  const jobs = ['Machine Learning Engineer', 'Water Quality Scientist', 'Senior Data Scientist', 'Data Scientist'].map(
+    (title, i) => ({
+      title,
+      name: 'Example Team',
+      posted: now - 10000 - i,
+      expires: now + 86400000,
+      link: 'https://himalayas.app/companies/example/jobs/opening-' + i + '?utm_source=api',
+      levels: ['Mid-level'],
+      tags: [],
+      skills: i === 1 ? [] : ['Python', 'SQL'],
+      excerpt: i === 1 ? 'Gather environmental data' : '',
+    }),
+  );
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.route('**/jobs/openings-v2.json', (route) =>
+    route.fulfill({ json: { version: 2, updated: now, partial: false, jobs } }),
+  );
+  await page.goto('/jobs');
+  const listings = page.getByRole('region', { name: 'Remote job listings' });
+  const cards = listings.getByRole('article');
+  await expect(cards).toHaveCount(4);
+  const role = page.getByRole('textbox', { name: 'Role', exact: true });
+  const submit = page.getByRole('button', { name: 'Search Jobs' });
+  await role.fill('Data Scientist');
+  await submit.click();
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first().getByRole('heading')).toHaveText('Data Scientist');
+  await expect(cards.last()).toContainText('Related role');
+  const titles = listings.getByRole('checkbox', { name: 'Title matches only (2)' });
+  await titles.check();
+  await expect(cards).toHaveCount(2);
+  await titles.uncheck();
+  await expect(cards).toHaveCount(3);
+  await expect(listings.getByRole('combobox', { name: 'Sort by' })).toHaveValue('relevance');
+  await page.getByRole('textbox', { name: 'Location', exact: true }).fill('Hyderabad');
+  await submit.click();
+  await expect(cards).toHaveCount(0);
+  await listings.getByRole('button', { name: 'Show 3 across India' }).click();
+  await expect(cards).toHaveCount(3);
+  await expect(role).toHaveValue('Data Scientist');
+  await role.clear();
+  await page.getByText('Paste a job description', { exact: true }).click();
+  const jd = page.getByRole('textbox', { name: 'Job description', exact: true });
+  await jd.fill(
+    'Hiring a Data Scientist at PrivateExample with 3 years of experience.\nBuild models using Python and SQL.',
+  );
+  await submit.click();
+  await expect(cards.first().getByRole('heading')).toHaveText(/Data Scientist/);
+  await expect(cards.first()).toContainText('Python');
+  await expect(listings.getByText('Water Quality Scientist')).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+  expect(requests.some((url) => /PrivateExample|scientist|Hyderabad/i.test(url))).toBe(false);
+  expect(requests.filter((url) => url.includes('openings-v2.json'))).toHaveLength(1);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(jd).toHaveValue('');
+  await expect(cards).toHaveCount(4);
 });

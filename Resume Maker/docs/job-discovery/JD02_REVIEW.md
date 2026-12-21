@@ -1,6 +1,16 @@
 # JD-02 review · 21 December 2026
 
-## Himalayas pilot for GitHub Pages
+## Search relevance correction · 2026-12-21 13:27:06 IST
+
+The public page at [0f6b52c](https://github.com/t95532/Projects/commit/0f6b52c071d14387c5e1abee698679440f6cf322) returned 14 matches for “Data” but none for “Data Scientist” or a longer description mentioning Python, SQL and machine learning. Its sample lacked titles, every word was mandatory and date ordering took priority. The provider's targeted India search contained real titles.
+
+- The [adapter](../../apps/web/scripts/job-discovery/himalayas.ts) combines recency with fixed role searches. The same expiry, India, URL identity, no-credential and failure controls apply. Cap collection at 30 sequential requests, 90 seconds and 600 unique jobs. Stop on the first unavailable page, including a rate limit. Public listings change on each successful refresh.
+- The version 2 file is `jobs/openings-v2.json`. The old file stays limited to 200 rows without extra skill labels so older open tabs can still read it. Neither file enters the offline cache or the repository.
+- The [local matcher](../../apps/web/src/features/jobs/jobSearch.ts) handles aliases, whole words, recognizable role phrases and skill overlap. Source category matches and related roles have distinct labels. The title filter hides alternatives. A city with no hits offers an explicit way to remove just that location. Experience is still a separate filter. No text from the user goes to the provider.
+- The local Pages build collected 566 active jobs across 349 employers at 13:21:49 IST. “Data Scientist” gave 28 title hits, 18 related roles and five category matches. The longer query also surfaced a data scientist first. Regression tests exclude unrelated water science, distinguish Java from JavaScript and SQL from NoSQL, cover the pasted-description control, and verify local filtering without sending query text.
+- Local checks passed lint, formatting, app and browser test type checks, 13 job unit tests and 10 desktop/mobile Chromium checks. Keep the [Pages workflow](https://github.com/t95532/Projects/actions/workflows/applymate.yml) and downstream posting checks as separate evidence. The results are search suggestions, not qualification scores or applications.
+
+## Initial Himalayas pilot for GitHub Pages
 
 The owner requested current listings and approved a daily Pages refresh. The [API](https://himalayas.app/api) permits anonymous search and [section 113](https://himalayas.app/terms) covers display in our own app, attribution, cache and expiry. See [operating limits](README.md). The earlier decision below still applies to the unapproved providers. General release and broader JD-02 acceptance remain open.
 
