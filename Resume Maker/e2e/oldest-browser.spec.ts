@@ -106,7 +106,8 @@ test('the whole journey works without any built-in newer than the oldest support
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' || message.text().includes('getOperatorList - ignoring errors'))
+      errors.push(message.text());
   });
 
   await page.addInitScript(removeNewerBuiltIns);
@@ -154,6 +155,18 @@ test('the whole journey works without any built-in newer than the oldest support
   // Preview, then both downloads.
   const preview = page.getByRole('complementary', { name: 'Preview and download' });
   await expect(preview.getByTestId('preview-status')).toHaveText('1 page', { timeout: 60_000 });
+  // A page count alone can hide PDF.js dropping the drawing commands for a font.
+  const hasInk = await preview.locator('canvas[data-page="1"]').evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) return false;
+    const pixels = element.getContext('2d')?.getImageData(0, 0, element.width, element.height).data;
+    if (!pixels) return false;
+    let ink = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if ((pixels[i] ?? 255) < 150 && (pixels[i + 3] ?? 0) > 128) ink++;
+    }
+    return ink > 100;
+  });
+  expect(hasInk).toBe(true);
   const [pdf] = await Promise.all([
     page.waitForEvent('download'),
     preview.getByRole('button', { name: 'Download PDF' }).click(),
@@ -184,6 +197,11 @@ test('the whole journey works without any built-in newer than the oldest support
   });
   await review.getByRole('button', { name: 'Create resume from import' }).click();
   await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('Asha Rao');
+
+  // The imported editor also starts a preview. Keep interception alive until
+  // its workers have finished loading before Playwright releases the responses.
+  await expect(preview.getByTestId('preview-status')).toHaveText(/^\d+ pages?$/, { timeout: 60_000 });
+  await page.unrouteAll({ behavior: 'wait' });
 
   // Every worker the journey uses ran with the built-ins removed, and nothing failed along the way.
   expect([...rewritten]).toEqual(expect.arrayContaining(['importWorker', 'pdfjsWorker', 'renderWorker']));

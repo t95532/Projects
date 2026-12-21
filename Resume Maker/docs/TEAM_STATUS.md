@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 07:38:44 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 07:52:23 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -436,3 +436,11 @@ Rollback checkpoint [42c2422](https://github.com/t95532/Projects/commit/42c2422c
 Supersedes the 180 ms timing above. The initial preview starts on the next timer tick. Edits retain the previous 300 ms pause. At a requested 210 ms between keystrokes the 180 ms trial sent 15 preview requests for 18 characters on the shared test host. The prior 300 ms version also sent 15 requests under load because actual event intervals varied. Added a controlled-clock test for one initial request and one new preview for the whole burst. Matching PDF reuse and the edit-before-download safeguard stay in place.
 
 Performance approval is still open. Both builds missed timing limits under variable load and the trial had one preview unavailable during export setup. Keep the existing limits and verify on reference hardware. The first RG-07C [build checks](https://github.com/t95532/Projects/actions/runs/50711405648/job/156482505176) passed with 1,340 unit and document tests and 28 skips. The separate five-page import benchmark used a median 71 ms of CPU time.
+
+## 2026-12-21 07:52:23 IST (UTC+05:30) · ChatGPT · RG-07C · Older browser preview
+
+The [Chromium job](https://github.com/t95532/Projects/actions/runs/50712530306/job/156486555968) closed a worker response while the imported document was starting its preview. The logs also showed a missing ArrayBuffer.transferToFixedLength in the simulated minimum browser. The updated check reproduced the more serious defect on 74b5904. PDF.js reported one page without drawing the resume content. A page count alone cannot verify that a PDF was rendered.
+
+The PDF.js worker now supplies the missing method only on browsers without a native implementation. The test checks for ink, rejects ignored drawing errors and waits for the imported draft's preview and pending request handlers before closing. The strengthened Chromium test passed locally after the fix, including both exports, ATS read-back and PDF reimport. Keep physical browser verification open. No change to browser minimums or security policy.
+
+Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 9 checks on a variable shared machine. All three PDF downloads met the two-second target, but mobile paint, typing and preview missed targets, and Word and import timings varied. Remeasure on dedicated hardware before production approval.
