@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 20:21:37 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 21:17:52 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -470,3 +470,20 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - The owner approved one deployment through [aa2b302](https://github.com/t95532/Projects/commit/aa2b302f959c247d993f81ef70ccc0966929f373). The [publish job](https://github.com/t95532/Projects/actions/runs/50826115647) finished on 2026-12-21 at 20:18:26 IST. [ProgressMiles](https://progressmiles.pages.dev/) serves [deployment 34976367](https://34976367.progressmiles.pages.dev/). The [original tests](https://github.com/t95532/Projects/actions/runs/50821450663) passed after one WebKit retry for Backup and restore.
 - Verified the main address and the deployment address serve identical HTML, service worker and jobs data. Live Chromium checks with synthetic resumes returned 52 Data Scientist results (28 title matches), 17 Recruiter results and the same 52 on Recommended. Direct Careers, My resumes and Privacy navigation passed. The analytics script was suppressed during the synthetic test. Real-device upgrade and owner relevance checks remain open.
 - [Rollback and freshness](DEPLOYMENT.md) are documented. The one-time workflow has been removed. GitHub Pages retains its daily refresh. No later Cloudflare deployment or recurring refresh is authorized by this checkpoint.
+
+## 🟠 2026-12-21 21:17:52 IST (UTC+05:30) · Claude · Live-site UAT on b68e19d: passed
+
+- **Automated:** [run 50826905624](https://github.com/t95532/Projects/actions/runs/50826905624) on b68e19d passed every job.
+- **Live journeys** (scripted Playwright, fresh profile per run, synthetic data only, visit counting blocked so no reports reached Web Analytics) on [GitHub Pages](https://t95532.github.io/Projects/) and [progressmiles.pages.dev](https://progressmiles.pages.dev/):
+
+| Site | Desktop Chromium | iPhone 14 (WebKit) | Pixel 7 (Chromium) |
+| --- | --- | --- | --- |
+| GitHub Pages | 16/16 | 15/15 | not run |
+| Cloudflare Pages | 16/16 | 15/15 | 15/15 |
+
+- **Steps:** Home and the intro video; create a resume with a target role; fill, autosave and reload; add Python through Skill suggestions; live PDF preview (full-screen "Preview and download" on phones); PDF (18 KB, valid) and Word (10 KB, valid) downloads; job match on a pasted ad (50% coverage, 3 of 6 required skills, Tableau and AWS listed as gaps: correct); My resumes; Careers search "Data Scientist" (8 openings) and matching to the saved resume; profile save; backup file contains the resume; Privacy#your-data; offline reload of Home, My resumes, Careers and Privacy (desktop only).
+- **Security:** no CSP, Trusted Types, page or console errors during any journey. Cloudflare serves CSP, HSTS, COOP, CORP, Permissions-Policy, Referrer-Policy and nosniff; GitHub Pages carries the CSP meta tag.
+- **Expected noise, not defects:** GitHub Pages answers a reload of /resumes/<id> with HTTP 404 through its SPA fallback (the resume still opens); an aborted pdf.js worker or intro video request when leaving a page early.
+- **Owner action:** the Cloudflare Careers snapshot is hidden after 2026-12-28 20:09 IST unless that site is updated again (needs owner approval).
+- **Unverified:** no "Resume compatibility %" appeared on the 8 Discover results when matching to a resume; it may only show under Recommended.
+- **Not covered here:** physical phones, real Firefox, screen readers, opening the Word file in Word, PDF/DOCX import and "Create tailored copy" (the latter two are covered by the CI suite).
