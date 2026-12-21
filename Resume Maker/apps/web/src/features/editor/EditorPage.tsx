@@ -298,11 +298,14 @@ export function Editor({
     [change, announce, focusLater],
   );
 
-  const addSection = (kind: (typeof SECTION_KINDS)[number]) => {
-    const section = createSection(kind);
-    change(`Add ${DEFAULT_SECTION_TITLES[kind]}`, (d) => ({ ...d, sections: [...d.sections, section] }));
-    focusLater([sectionToggleId(section.id)]);
-  };
+  const addSection = useCallback(
+    (kind: (typeof SECTION_KINDS)[number]) => {
+      const section = createSection(kind);
+      change(`Add ${DEFAULT_SECTION_TITLES[kind]}`, (d) => ({ ...d, sections: [...d.sections, section] }));
+      focusLater([sectionToggleId(section.id)]);
+    },
+    [change, focusLater],
+  );
 
   const { undoLabel, redoLabel, undo: undoChange, redo: redoChange } = ed;
   const undo = useCallback(() => {
@@ -557,17 +560,7 @@ export function Editor({
                         <div className="flex flex-wrap items-center gap-3">
                           {doc.sections.length < SECTIONS_MAX ? (
                             <div id={ADD_SECTION_ID} className="contents">
-                              <MenuButton
-                                label="Add section"
-                                actions={addable.map((k) => ({
-                                  id: k,
-                                  label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
-                                  onAction: () => addSection(k),
-                                }))}
-                              >
-                                {icons.plus}
-                                Add section
-                              </MenuButton>
+                              <AddSectionMenu addable={addable} onAdd={addSection} />
                             </div>
                           ) : (
                             <p id={ADD_SECTION_ID} tabIndex={-1} className="text-ink-muted">
@@ -897,3 +890,25 @@ function ChecksSummary({
     </details>
   );
 }
+
+// Editing a section's text does not change the available section types.
+type SectionKind = (typeof SECTION_KINDS)[number];
+const AddSectionMenu = memo(
+  function AddSectionMenu({ addable, onAdd }: { addable: SectionKind[]; onAdd: (kind: SectionKind) => void }) {
+    return (
+      <MenuButton
+        label="Add section"
+        actions={addable.map((k) => ({
+          id: k,
+          label: k === 'custom' ? 'Custom section' : DEFAULT_SECTION_TITLES[k],
+          onAction: () => onAdd(k),
+        }))}
+      >
+        {icons.plus}
+        Add section
+      </MenuButton>
+    );
+  },
+  (a, b) =>
+    a.onAdd === b.onAdd && a.addable.length === b.addable.length && a.addable.every((k, i) => k === b.addable[i]),
+);

@@ -1,12 +1,12 @@
 /**
  * Live preview of the actual PDF, plus downloads (PDF and Word).
- * - Regenerated 300 ms after the last change, in the render worker; out-of-date results are ignored.
+ * - Regenerated 180 ms after the last change, in the render worker; out-of-date results are ignored.
  * - Creating and drawing each have a time limit (renderClient, PdfPages); an error offers "Try again".
  * - "Pages" shows the PDF pages; "Outline" shows the same content as accessible text.
  * - Downloads are blocked while content checks report problems (errors, not suggestions).
  */
 import type { ResumeDocument } from '@applymate/resume-schema';
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { Spinner } from '../../components/ui/Spinner.tsx';
 import { notify } from '../../components/ui/Toast.tsx';
@@ -14,15 +14,10 @@ import { downloadBlob } from '../../lib/download.ts';
 import { OutlineView } from './OutlineView.tsx';
 import { documentFileName, RenderCancelledError, type DocumentRenderer } from './renderClient.ts';
 
-const PdfPages = lazy(async () => ({ default: (await import('./PdfPages.tsx')).PdfPages }));
+const PdfPages = memo(lazy(async () => ({ default: (await import('./PdfPages.tsx')).PdfPages })));
 
-/**
- * Pause after the last edit before the preview redraws. 300 ms (was 600 until Phase 8): the redraw itself takes
- * about 0.8 s for two pages on a low-end laptop, so this keeps the refresh within the 1.5 s target (N2, owner
- * decision 2026-12-02). Redraws that are still waiting when you type again are cancelled, so a shorter pause does
- * not pile up work.
- */
-export const PREVIEW_DELAY_MS = 300;
+// Coalesce bursts of edits without adding a long wait before the worker starts.
+export const PREVIEW_DELAY_MS = 180;
 
 const ZOOMS = [
   { value: '0.75', label: '75%' },
@@ -92,23 +87,53 @@ export function PreviewPanel({
   const onPageCount = useCallback((pages: number, bytes: Uint8Array) => setDrawn({ bytes, pages }), []);
   const onDrawError = useCallback((message: string) => setResult((r) => (r ? { for: r.for, error: message } : r)), []);
 
-  const download = async (format: 'pdf' | 'docx') => {
-    setDownloading(format);
-    try {
-      const bytes = await renderer.render(doc, format);
-      downloadBlob(new Blob([bytes.slice()], { type: MIME[format] }), documentFileName(doc, format));
-    } catch (e) {
-      notify({
-        tone: 'danger',
-        title: `The ${format === 'pdf' ? 'PDF' : 'Word'} file could not be created`,
-        description: e instanceof Error ? e.message : '',
-      });
-    } finally {
-      setDownloading(null);
-    }
-  };
+  // Keep the controls stable while typing. A click always reads the last committed
+  // draft, even if its new preview has not started rendering yet.
+  const snapshot = useRef({ doc, result });
+  useLayoutEffect(() => {
+    snapshot.current = { doc, result };
+  }, [doc, result]);
+  const download = useCallback(
+    async (format: 'pdf' | 'docx') => {
+      const { doc: current, result: preview } = snapshot.current;
+      setDownloading(format);
+      try {
+        // Documents are immutable. Never reuse bytes for a different edit, or for Word.
+        const ready = format === 'pdf' && preview?.for === current ? preview.bytes : undefined;
+        const bytes = ready ?? (await renderer.render(current, format));
+        downloadBlob(new Blob([bytes.slice()], { type: MIME[format] }), documentFileName(current, format));
+      } catch (e) {
+        notify({
+          tone: 'danger',
+          title: `The ${format === 'pdf' ? 'PDF' : 'Word'} file could not be created`,
+          description: e instanceof Error ? e.message : '',
+        });
+      } finally {
+        setDownloading(null);
+      }
+    },
+    [renderer],
+  );
 
   const blocked = blockingProblems > 0;
+  const downloadControls = useMemo(
+    () => (
+      <div className="flex flex-wrap gap-2">
+        <Button onPress={() => void download('pdf')} isDisabled={blocked} isPending={downloading === 'pdf'}>
+          Download PDF
+        </Button>
+        <Button
+          variant="secondary"
+          onPress={() => void download('docx')}
+          isDisabled={blocked}
+          isPending={downloading === 'docx'}
+        >
+          Download Word
+        </Button>
+      </div>
+    ),
+    [blocked, downloading, download],
+  );
   // Still showing the previous version while the new one is created.
   const updating =
     result === null ||
@@ -132,19 +157,7 @@ export function PreviewPanel({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button onPress={() => void download('pdf')} isDisabled={blocked} isPending={downloading === 'pdf'}>
-          Download PDF
-        </Button>
-        <Button
-          variant="secondary"
-          onPress={() => void download('docx')}
-          isDisabled={blocked}
-          isPending={downloading === 'docx'}
-        >
-          Download Word
-        </Button>
-      </div>
+      {downloadControls}
       {blocked ? (
         <p className="text-sm text-danger">
           <span aria-hidden="true">× </span>

@@ -165,6 +165,29 @@ export const SectionPanel = memo(function SectionPanel({
   );
   const isCustom = section.kind === 'custom';
 
+  const heading = useMemo(
+    () => (
+      <EditorTextField
+        path={['sections', section.id, 'title']}
+        label="Section heading"
+        isRequired={isCustom}
+        description={
+          isCustom
+            ? 'Shown as the heading of this section.'
+            : `Leave blank to use “${DEFAULT_SECTION_TITLES[section.kind]}”.`
+        }
+        value={section.title}
+        max={80}
+        onChange={(v, m) =>
+          commands.editSection(section.id, m, (s) =>
+            s.kind === 'custom' ? { ...s, title: v } : { ...s, title: v.trim() === '' ? undefined : v },
+          )
+        }
+      />
+    ),
+    [commands, section.id, section.kind, section.title, isCustom],
+  );
+
   return (
     <section
       aria-labelledby={sectionToggleId(section.id)}
@@ -172,23 +195,7 @@ export const SectionPanel = memo(function SectionPanel({
     >
       {header}
       <div id={bodyId} hidden={collapsed} className="flex flex-col gap-5 border-t border-line-subtle p-3 sm:p-4">
-        <EditorTextField
-          path={['sections', section.id, 'title']}
-          label="Section heading"
-          isRequired={isCustom}
-          description={
-            isCustom
-              ? 'Shown as the heading of this section.'
-              : `Leave blank to use “${DEFAULT_SECTION_TITLES[section.kind]}”.`
-          }
-          value={section.title}
-          max={80}
-          onChange={(v, m) =>
-            commands.editSection(section.id, m, (s) =>
-              s.kind === 'custom' ? { ...s, title: v } : { ...s, title: v.trim() === '' ? undefined : v },
-            )
-          }
-        />
+        {heading}
         {skillPicker}
         <SectionForm section={section} commands={commands} />
       </div>

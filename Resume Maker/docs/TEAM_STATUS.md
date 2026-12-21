@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-20 20:31:27 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 07:31:20 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -421,3 +421,12 @@ Rollback checkpoint [2b58557](https://github.com/t95532/Projects/commit/2b585574
 Regression evidence before publishing. The router test reproduced the missing slash at /Projects/ with the old behavior and passed at /. After the fix all 40 focused tests passed. Type checks, lint and the local GitHub Pages build passed. The offline Playwright journey passed desktop and emulated mobile Chromium with the /Projects/ base, including creating a resume, PDF and Word downloads, reloading the editor, following Home and Templates, reloading each and checking the gallery position. Cache addresses remained unchanged. A separate upgrade check kept the earlier editor open while the new worker waited. The saved edit survived activation, an offline reopen and both offline navigation checks.
 
 For existing sessions, connect and visit the site, wait for the new version to download, let open resumes finish saving, close all ProgressMiles tabs and reopen online before testing offline. Keep browser site data intact. Old bookmarks should use the trailing slash. Verify the GitHub Pages workflow and published artifacts separately. Performance targets, device and desktop Word acceptance, Jobs and production approval remain open.
+
+## 2026-12-21 07:31:20 IST (UTC+05:30) · ChatGPT · RG-07C · Studio performance
+
+Rollback checkpoint [42c2422](https://github.com/t95532/Projects/commit/42c2422c928636041baffef8d3becc48b894c774). GitHub Pages UAT only. No workflow, dependency, storage, offline scope or Cloudflare changes.
+
+- The section heading, Add section menu, PDF canvas and download buttons skip unnecessary React updates while typing. The preview starts after a 180 ms pause, previously 300 ms. Autosave, undo grouping and download validation stay unchanged.
+- PDF download reuses the finished preview bytes only for the same immutable resume object. An edit while the preview is pending triggers a fresh export of the latest draft. Word always renders independently. Added regression coverage for matching, edited and Word downloads.
+- Local formatting, lint and web type checks passed. The preview tests passed. The skills undo test split an edit under load and passed in isolation. Keep the 500 ms grouping window and check it in the full workflow.
+- Performance acceptance stays open. The existing build exceeded the four-second mobile regression limit twice in three checks. The initial updated run met the regression limits but missed the stricter mobile paint, typing and preview targets on the shared host. The two-page benchmark and three-page PDF reimport are synthetic. Verify on reference hardware and check five-page import separately. Physical phones and production approval remain open.
