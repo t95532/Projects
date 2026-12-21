@@ -8,7 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
-- 2026-12-21 07:31:20 IST · RG-07C · Studio avoids redrawing unchanged controls during edits. Preview rendering starts after a shorter pause. PDF downloads reuse the matching preview and regenerate when edits are newer. Word export remains independent.
+- 2026-12-21 07:31:20 IST · RG-07C · Studio avoids redrawing unchanged controls during edits. The first preview starts on open. Subsequent edits retain the 300 ms pause. PDF downloads reuse the matching preview and regenerate when edits are newer. Word export remains independent.
 
 - 2026-12-20 20:31:27 IST · RG-07B · Home and Templates now retain the GitHub Pages trailing slash so they can reload offline after the first successful online visit. Added routing and offline reload regression coverage.
 

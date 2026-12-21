@@ -2,7 +2,7 @@ import { createResume } from '@applymate/resume-schema';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PreviewPanel } from './PreviewPanel.tsx';
+import { PREVIEW_DELAY_MS, PreviewPanel } from './PreviewPanel.tsx';
 import { RenderTimeoutError, type DocumentRenderer } from './renderClient.ts';
 
 import { downloadBlob } from '../../lib/download.ts';
@@ -11,6 +11,33 @@ vi.mock('../../lib/download.ts', () => ({ downloadBlob: vi.fn<typeof downloadBlo
 // Keep the drawing surface separate from the render and download requests.
 vi.mock('./PdfPages.tsx', () => ({ PdfPages: () => null }));
 afterEach(cleanup);
+
+it('starts on open and coalesces an 18-character typing burst into one new preview', () => {
+  vi.useFakeTimers();
+  try {
+    const renderFn = vi.fn<DocumentRenderer['render']>().mockReturnValue(new Promise(() => {}));
+    const renderer: DocumentRenderer = { render: renderFn, dispose: () => {} };
+    const resume = createResume({ title: 'Draft' });
+    const panel = (title: string) => (
+      <PreviewPanel doc={{ ...resume, title }} renderer={renderer} blockingProblems={0} />
+    );
+    const view = render(panel(resume.title));
+    vi.advanceTimersByTime(0);
+    expect(renderFn).toHaveBeenCalledTimes(1);
+    let title = '';
+    for (const letter of 'Reliable delivery.') {
+      title += letter;
+      view.rerender(panel(title));
+      vi.advanceTimersByTime(210);
+    }
+    expect(renderFn).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(PREVIEW_DELAY_MS - 210);
+    expect(renderFn).toHaveBeenCalledTimes(2);
+    expect(renderFn).toHaveBeenLastCalledWith({ ...resume, title }, 'pdf', { key: 'preview' });
+  } finally {
+    vi.useRealTimers();
+  }
+});
 
 it('uses only a matching preview PDF and always renders edits and Word from the current draft', async () => {
   const user = userEvent.setup();

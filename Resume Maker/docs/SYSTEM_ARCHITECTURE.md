@@ -72,7 +72,7 @@ Boundaries are enforced with ESLint import rules (`no-restricted-imports`) and p
 ```
 user input ─► resumeStore.apply(patch) ─► history push ─► debounced autosave ─► ResumeRepository (IndexedDB)
                      │
-                     └─► debounced (≈180 ms) ─► render.worker:
+                     └─► debounced (≈300 ms) ─► render.worker:
                                                    layout-engine.build(resume, settings) → LayoutDocument
                                                    render-pdf(LayoutDocument)            → PDF bytes
                                                 ◄─ PDF bytes

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 07:31:20 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 07:38:44 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -430,3 +430,9 @@ Rollback checkpoint [42c2422](https://github.com/t95532/Projects/commit/42c2422c
 - PDF download reuses the finished preview bytes only for the same immutable resume object. An edit while the preview is pending triggers a fresh export of the latest draft. Word always renders independently. Added regression coverage for matching, edited and Word downloads.
 - Local formatting, lint and web type checks passed. The preview tests passed. The skills undo test split an edit under load and passed in isolation. Keep the 500 ms grouping window and check it in the full workflow.
 - Performance acceptance stays open. The existing build exceeded the four-second mobile regression limit twice in three checks. The initial updated run met the regression limits but missed the stricter mobile paint, typing and preview targets on the shared host. The two-page benchmark and three-page PDF reimport are synthetic. Verify on reference hardware and check five-page import separately. Physical phones and production approval remain open.
+
+## 2026-12-21 07:38:44 IST (UTC+05:30) · ChatGPT · RG-07C · Preview timing correction
+
+Supersedes the 180 ms timing above. The initial preview starts on the next timer tick. Edits retain the previous 300 ms pause. At a requested 210 ms between keystrokes the 180 ms trial sent 15 preview requests for 18 characters on the shared test host. The prior 300 ms version also sent 15 requests under load because actual event intervals varied. Added a controlled-clock test for one initial request and one new preview for the whole burst. Matching PDF reuse and the edit-before-download safeguard stay in place.
+
+Performance approval is still open. Both builds missed timing limits under variable load and the trial had one preview unavailable during export setup. Keep the existing limits and verify on reference hardware. The first RG-07C [build checks](https://github.com/t95532/Projects/actions/runs/50711405648/job/156482505176) passed with 1,340 unit and document tests and 28 skips. The separate five-page import benchmark used a median 71 ms of CPU time.

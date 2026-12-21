@@ -1,6 +1,6 @@
 /**
  * Live preview of the actual PDF, plus downloads (PDF and Word).
- * - Regenerated 180 ms after the last change, in the render worker; out-of-date results are ignored.
+ * - Regenerated 300 ms after the last edit, in the render worker; out-of-date results are ignored.
  * - Creating and drawing each have a time limit (renderClient, PdfPages); an error offers "Try again".
  * - "Pages" shows the PDF pages; "Outline" shows the same content as accessible text.
  * - Downloads are blocked while content checks report problems (errors, not suggestions).
@@ -16,8 +16,8 @@ import { documentFileName, RenderCancelledError, type DocumentRenderer } from '.
 
 const PdfPages = memo(lazy(async () => ({ default: (await import('./PdfPages.tsx')).PdfPages })));
 
-// Coalesce bursts of edits without adding a long wait before the worker starts.
-export const PREVIEW_DELAY_MS = 180;
+// A shorter pause can submit a PDF for nearly every keystroke during ordinary typing.
+export const PREVIEW_DELAY_MS = 300;
 
 const ZOOMS = [
   { value: '0.75', label: '75%' },
@@ -58,23 +58,29 @@ export function PreviewPanel({
   /** Bumped by "Try again" after an error (for example a preview stopped by its time limit). */
   const [attempt, setAttempt] = useState(0);
   const latest = useRef(0);
+  const started = useRef(false);
 
   // Regenerate after a pause in editing; only the newest result is shown.
   useEffect(() => {
     const seq = ++latest.current;
-    const timer = setTimeout(() => {
-      renderer.render(doc, 'pdf', { key: 'preview' }).then(
-        (bytes) => {
-          if (seq === latest.current) setResult({ for: doc, bytes });
-        },
-        (e: unknown) => {
-          if (e instanceof RenderCancelledError) return; // a newer preview is on its way
-          if (seq === latest.current) {
-            setResult({ for: doc, error: e instanceof Error ? e.message : 'The preview could not be created.' });
-          }
-        },
-      );
-    }, PREVIEW_DELAY_MS);
+    // Start the initial preview on the next tick. Only subsequent edits need a pause.
+    const timer = setTimeout(
+      () => {
+        started.current = true;
+        renderer.render(doc, 'pdf', { key: 'preview' }).then(
+          (bytes) => {
+            if (seq === latest.current) setResult({ for: doc, bytes });
+          },
+          (e: unknown) => {
+            if (e instanceof RenderCancelledError) return; // a newer preview is on its way
+            if (seq === latest.current) {
+              setResult({ for: doc, error: e instanceof Error ? e.message : 'The preview could not be created.' });
+            }
+          },
+        );
+      },
+      started.current ? PREVIEW_DELAY_MS : 0,
+    );
     return () => clearTimeout(timer);
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- attempt is the Try again trigger: bumping it reruns this
   }, [doc, renderer, attempt]);
