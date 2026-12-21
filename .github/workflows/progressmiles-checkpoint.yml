@@ -1,0 +1,96 @@
+# Single approved promotion of the checkpoint verified by ApplyMate run 50821450663.
+# No schedule, manual trigger or deployment on later application changes.
+name: ProgressMiles Cloudflare checkpoint aa2b302
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/progressmiles-checkpoint.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    if: >-
+      github.repository == 't95532/Projects' &&
+      github.event.before == 'aa2b302f959c247d993f81ef70ccc0966929f373' &&
+      github.run_attempt == 1
+    name: Publish the verified checkpoint to the existing Cloudflare Pages project
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Resume Maker
+    env:
+      CI: 'true'
+      REVISION: aa2b302f959c247d993f81ef70ccc0966929f373
+      APPLYMATE_CF_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_ANALYTICS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: Resume Maker/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: Resume Maker/.nvmrc
+          cache: pnpm
+          cache-dependency-path: Resume Maker/pnpm-lock.yaml
+      - name: Build for the Cloudflare root and validate the application
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          test -n "$APPLYMATE_CF_ANALYTICS_TOKEN"
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm check:bundle
+          pnpm check:release
+      - name: Add the verified GitHub Pages job feed outside the offline cache
+        run: |
+          set -euo pipefail
+          mkdir -p apps/web/dist/jobs
+          cd apps/web/dist
+          curl -fsS --retry 2 --max-time 35 https://t95532.github.io/Projects/jobs/openings-v2.json -o jobs/openings-v2.json
+          echo '207be8d69ad46c8f19c598aa5dd3e0eece30a2919ca9c3381eeeb88e6bd0e679  jobs/openings-v2.json' | sha256sum --check
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { snapshot, available, DAY } from '../src/features/jobs/openings.ts';
+          const data = snapshot.parse(JSON.parse(readFileSync('jobs/openings-v2.json', 'utf8')));
+          if (data.partial || data.jobs.length !== 566 || Date.now() - data.updated >= DAY ||
+              !available(data, Date.now()).length || readFileSync('sw.js', 'utf8').includes('openings-v2.json')) {
+            throw new Error('Unexpected snapshot, age or offline cache contents');
+          }
+          console.log('Validated 566 India job listings');
+          JS
+      - name: Install the previously used Pages CLI
+        run: npm install --prefix "$RUNNER_TEMP/pages-cli" --no-audit --no-fund wrangler@4.175.0
+      - name: Verify the rollback target and publish once
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
+          test "$PROJECT" = "progressmiles"
+          node --input-type=module <<'JS'
+          const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, PROJECT: project } = process.env;
+          const url = 'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(account) + '/pages/projects/' + project;
+          const response = await fetch(url, {
+            headers: { Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(30000)
+          });
+          if (!response.ok) throw new Error('Pages project check returned ' + response.status);
+          const { result, success } = await response.json();
+          const before = result?.canonical_deployment;
+          if (!success || result.name !== project || result.production_branch !== 'main' ||
+              before?.url?.replace(/\/$/, '') !== 'https://955f93e8.progressmiles.pages.dev') {
+            throw new Error('Cloudflare project or current deployment has changed. Stopping before upload.');
+          }
+          console.log('Rollback deployment confirmed', before.url);
+          JS
+          "$RUNNER_TEMP/pages-cli/node_modules/.bin/wrangler" pages deploy apps/web/dist \
+            --project-name "$PROJECT" --branch main --commit-hash "$REVISION" \
+            --commit-message 'ProgressMiles checkpoint aa2b302 - Careers and saved resume search' --commit-dirty=true
