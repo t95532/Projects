@@ -20,7 +20,7 @@ def build_resume_match_chain():
     llm = ChatGoogleGenerativeAI(
         model="gemini-2.0-flash",
         temperature=0.4,
-        google_api_key="AIzaSyDRrD8u8wDrevvyA3e4ywCEo2GhSoCIM6s"
+        google_api_key="*****************************************"
         #google_api_key=os.getenv("GOOGLE_API_KEY", "")
     )
 
