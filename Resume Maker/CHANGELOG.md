@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-21 23:58:02 IST · Security · Pinned every GitHub Action in the workflow to a full commit SHA (version kept as a comment), so a moved or compromised tag cannot change what runs with Pages deploy rights. Found in the 21 Dec security scan.
+
 - 2026-12-21 23:39:01 IST · Studio · The left Sections list now shows from 1024 CSS px instead of 1280 px (owner request), so laptops and zoomed browsers get the list instead of the compact Sections menu. Between 1024 and 1279 px the list and preview columns are narrower (9.5 rem and 22 rem); below 1024 px the menu remains. Verified at 1000, 1024, 1152, 1280 and 1366 px without horizontal overflow.
 
 - 2026-12-21 19:53:13 IST · JD-02 · Selecting a saved resume now updates Discover Jobs and Recommended immediately, even with a blank target role. Results explain the role and shared skills. Added skills-only search, role override and restore, and guidance for empty resumes. Resume searches exclude employer-only matches. Matching stays on the device.
