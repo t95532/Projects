@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-22 00:21:41 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-22 00:43:03 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -499,3 +499,10 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - The owner approved one more Cloudflare deployment. The [publish job](https://github.com/t95532/Projects/actions/runs/50873193844) promoted [cbfdf58](https://github.com/t95532/Projects/commit/cbfdf5846b019da6a7cd3e7f6c3806077ce5579e) to [ProgressMiles](https://progressmiles.pages.dev/) on 2026-12-22 at about 00:19 IST, after [run 50870690963](https://github.com/t95532/Projects/actions/runs/50870690963) passed. Rollback target: [34976367](https://34976367.progressmiles.pages.dev/) (aa2b302).
 - Live checks: Sections list from 1024 px, refreshed Careers snapshot (565 openings, hidden after 2026-12-29 00:16 IST unless updated), headers unchanged, and the 15-step journey passed on desktop Chromium. Details and rollback: [DEPLOYMENT.md](DEPLOYMENT.md).
 - Also since the last note: workflow actions are pinned to commit SHAs (cbfdf58). The one-time workflow has been removed; normal publishing is GitHub Pages only.
+
+## 🟠 2026-12-22 00:43:03 IST (UTC+05:30) · Claude · "New version ready" banner replaces hard reloads
+
+- **Owner report:** every deployment needed Ctrl+Shift+R. Cause: the new service worker installs but waits until every tab closes (the 19 Dec lifecycle), and nothing told the user.
+- **Change:** `offline/updates.ts` watches the registration (waiting worker, `updatefound`, `controllerchange`, `update()` on `visibilitychange`); `app/UpdateBanner.tsx` (in `AppShell`, above the storage banner) offers **Reload**, which posts `skip-waiting` (constant in `offlineRules.ts`) to the waiting worker and reloads that tab once it takes over. Other tabs then show the banner and are never reloaded without asking. First visits show nothing. The 19 Dec behaviour (wait for all tabs) still applies when nobody presses Reload.
+- **Checks:** 5 new unit tests; a simulated deployment (sw.js version changed under a running build) in Chromium and WebKit with two tabs: banner in both, Reload switches one tab and deletes the old cache, offline reload works on the new version. offline, shell and security-headers browser tests pass on desktop Chromium and mobile WebKit. [DEPLOYMENT.md](DEPLOYMENT.md) M5-UAT-001 has a new step 5a.
+- **Phone Sections menu:** below 1024 px the editor still uses the compact Sections menu by design; a phone layout is pending an owner choice.

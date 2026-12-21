@@ -70,3 +70,6 @@ export function storedFileFor(
 export function outdatedCaches(cacheNames: readonly string[], current: string): string[] {
   return cacheNames.filter((name) => name.startsWith(CACHE_PREFIX) && name !== current);
 }
+
+/** Message a tab sends to a waiting service worker to take over now (updates.ts, serviceWorker.ts). */
+export const SKIP_WAITING = 'skip-waiting';

@@ -5,6 +5,7 @@ import { APP_NAME } from '../components/Page.tsx';
 import { markRouteFocus } from '../components/routeFocus.ts';
 import { ToastRegion } from '../components/ui/Toast.tsx';
 import { TemporaryModeBanner } from './StorageNotice.tsx';
+import { UpdateBanner } from './UpdateBanner.tsx';
 import { StoreProvider } from './StoreProvider.tsx';
 
 const NAV = [
@@ -157,6 +158,7 @@ export function AppShell() {
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          <UpdateBanner width={shellWidth} />
           <StoreProvider>
             <TemporaryModeBanner width={shellWidth} />
             <Outlet />

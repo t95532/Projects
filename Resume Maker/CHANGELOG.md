@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-22 00:43:03 IST · Offline · After a deployment, open tabs show "A new version of ProgressMiles is ready" with a Reload button (owner request: a hard reload was needed to see each new version). Reload tells the waiting service worker to take over and reloads that tab only; other tabs keep the banner and are never reloaded without asking; returning to a tab checks for a new version; first visits show nothing. New `offline/updates.ts`, `app/UpdateBanner.tsx`, a `skip-waiting` message in the service worker, and 5 unit tests. Checked with a simulated deployment in Chromium and WebKit (two tabs, offline afterwards).
+
 - 2026-12-21 23:58:02 IST · Security · Pinned every GitHub Action in the workflow to a full commit SHA (version kept as a comment), so a moved or compromised tag cannot change what runs with Pages deploy rights. Found in the 21 Dec security scan.
 
 - 2026-12-21 23:39:01 IST · Studio · The left Sections list now shows from 1024 CSS px instead of 1280 px (owner request), so laptops and zoomed browsers get the list instead of the compact Sections menu. Between 1024 and 1279 px the list and preview columns are narrower (9.5 rem and 22 rem); below 1024 px the menu remains. Verified at 1000, 1024, 1152, 1280 and 1366 px without horizontal overflow.

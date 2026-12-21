@@ -95,4 +95,5 @@ Use two distinct builds on one local or staging origin and a disposable browser 
 3. Go offline. In tab two open /profile and /resumes directly. Verify both screens render. In tab one download PDF and Word and confirm both files have content.
 4. Reconnect and close tab two. B must still be waiting and the cache for A must still exist.
 5. Close the editor and reopen its URL. Confirm B activates, A's cache disappears, the saved name remains and both routes still open. Repeat on a real phone with a backgrounded tab.
+5a. **Reload banner (added 2026-12-22).** With B waiting, both open tabs show "A new version of ProgressMiles is ready" with a **Reload** button. Pressing it in one tab activates B at once and reloads only that tab; the other tab keeps the banner and is never reloaded without asking. Coming back to a tab also checks for a new version. Ctrl+Shift+R is no longer needed.
 6. If this fails, capture browser version, failed asset URL and content type, build IDs and worker states. Keep resume contents out of logs. Never clear site data as a recovery step.

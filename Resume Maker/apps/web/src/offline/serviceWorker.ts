@@ -4,7 +4,8 @@
  *
  * - Install: stores every built file of this version, fetched fresh (not from the browser's HTTP cache); the app
  *   page under the app's own address (offlineRules.ts, APP_PAGE).
- * - Activate: waits for tabs using the previous worker to close before removing old caches.
+ * - Activate: waits for tabs using the previous worker to close before removing old caches, unless a tab asks this
+ *   version to take over now (the app's Reload button, updates.ts).
  * - Fetch: answers the app's own files from the store, and app addresses with the app page; everything else
  *   (another website, a non-GET request) goes to the network untouched. Nothing a person types is ever stored.
  *
@@ -14,7 +15,7 @@
  * Written against the DOM types the rest of the app uses; the few worker-only APIs are reached through small
  * checks instead of the WebWorker type library, which cannot be combined with DOM in one project.
  */
-import { CACHE_PREFIX, outdatedCaches, storedFileFor } from './offlineRules.ts';
+import { CACHE_PREFIX, SKIP_WAITING, outdatedCaches, storedFileFor } from './offlineRules.ts';
 
 declare const BUILD_OFFLINE_FILES: readonly string[];
 declare const BUILD_OFFLINE_VERSION: string;
@@ -76,6 +77,13 @@ addEventListener('install', (event) => {
 
 addEventListener('activate', (event) => {
   if (isExtendable(event)) event.waitUntil(replaceEarlierVersions());
+});
+
+// A tab pressed Reload on "A new version is ready": take over now instead of waiting for every tab to close.
+addEventListener('message', (event) => {
+  const data: unknown = Reflect.get(event, 'data');
+  if (typeof data === 'object' && data !== null && Reflect.get(data, 'type') === SKIP_WAITING)
+    void callIfPresent(globalThis, 'skipWaiting');
 });
 
 addEventListener('fetch', (event) => {
