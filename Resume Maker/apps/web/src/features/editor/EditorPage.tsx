@@ -221,7 +221,8 @@ export function Editor({
   const touch = useCallback((key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key))), []);
 
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const rail = useMediaQuery('(min-width: 1280px)');
+  // The section list sits beside the form wherever the preview does (1024 px and up); below that, a compact picker.
+  const rail = wide;
   const inContent = !isProfile && mode === 'Content';
   const items = useMemo(() => destinations(doc.sections), [doc.sections]);
   const jump = useCallback((item: Destination) => {
@@ -512,7 +513,7 @@ export function Editor({
                 isProfile
                   ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]'
                   : inContent && rail
-                    ? 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[11rem_minmax(0,1fr)_27rem]'
+                    ? 'grid gap-5 lg:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,22rem)] xl:grid-cols-[11rem_minmax(0,1fr)_27rem]'
                     : 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]'
               }
             >

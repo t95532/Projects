@@ -315,7 +315,7 @@ test('Studio navigation works from the keyboard and the section picker', async (
   await expect(content).toBeFocused();
   const rail = page.getByRole('navigation', { name: 'Jump to section' });
   const picker = page.getByRole('combobox', { name: 'Jump to section' });
-  const large = await page.evaluate(() => matchMedia('(min-width: 1280px)').matches);
+  const large = await page.evaluate(() => matchMedia('(min-width: 1024px)').matches);
   async function jump(label: string) {
     if (large) await rail.getByRole('button', { name: 'Jump to ' + label, exact: true }).click();
     else await picker.selectOption({ label });

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 21:17:52 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-21 23:39:01 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -487,3 +487,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Owner action:** the Cloudflare Careers snapshot is hidden after 2026-12-28 20:09 IST unless that site is updated again (needs owner approval).
 - **Unverified:** no "Resume compatibility %" appeared on the 8 Discover results when matching to a resume; it may only show under Recommended.
 - **Not covered here:** physical phones, real Firefox, screen readers, opening the Word file in Word, PDF/DOCX import and "Create tailored copy" (the latter two are covered by the CI suite).
+
+## 🟠 2026-12-21 23:39:01 IST (UTC+05:30) · Claude · Studio Sections list from 1024 px
+
+- **Owner request:** at laptop widths the Content tab showed the compact Sections menu; the owner wants the left Sections list there too.
+- **Change:** the list (and the three-column grid) now starts at 1024 CSS px, the same breakpoint as the side-by-side preview (`EditorPage.tsx` uses `wide` for both; `SectionNavigation.tsx` shows the rail from `lg`). From 1024 to 1279 px the columns are 9.5 rem, the form and 22 rem; from 1280 px unchanged (11 rem, form, 27 rem). Below 1024 px the compact menu remains. The rail is still gated by the CSS breakpoint, so the immediate-reflow behaviour from 20 Dec is kept.
+- **Checks:** form width 432 px at 1024 and 560 px at 1152; no horizontal overflow at 1000 to 1366 px. Lint, types, 50 editor unit tests and the "reflows at 320" and "Studio navigation" browser tests passed on desktop Chromium, desktop WebKit, tablet WebKit and mobile Chromium. `e2e/editor.spec.ts` now expects the list from 1024 px.

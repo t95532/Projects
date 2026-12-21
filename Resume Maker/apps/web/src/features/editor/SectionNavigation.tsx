@@ -87,7 +87,7 @@ export const SectionRail = memo(
       <nav
         ref={rail}
         aria-label="Jump to section"
-        className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] min-w-0 self-start overflow-y-auto p-1 xl:block"
+        className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] min-w-0 self-start overflow-y-auto p-1 lg:block"
       >
         <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">Sections</p>
         {items.map((item) => (
