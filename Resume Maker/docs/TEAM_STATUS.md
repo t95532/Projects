@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-22 00:43:03 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-22 00:53:03 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -505,4 +505,10 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Owner report:** every deployment needed Ctrl+Shift+R. Cause: the new service worker installs but waits until every tab closes (the 19 Dec lifecycle), and nothing told the user.
 - **Change:** `offline/updates.ts` watches the registration (waiting worker, `updatefound`, `controllerchange`, `update()` on `visibilitychange`); `app/UpdateBanner.tsx` (in `AppShell`, above the storage banner) offers **Reload**, which posts `skip-waiting` (constant in `offlineRules.ts`) to the waiting worker and reloads that tab once it takes over. Other tabs then show the banner and are never reloaded without asking. First visits show nothing. The 19 Dec behaviour (wait for all tabs) still applies when nobody presses Reload.
 - **Checks:** 5 new unit tests; a simulated deployment (sw.js version changed under a running build) in Chromium and WebKit with two tabs: banner in both, Reload switches one tab and deletes the old cache, offline reload works on the new version. offline, shell and security-headers browser tests pass on desktop Chromium and mobile WebKit. [DEPLOYMENT.md](DEPLOYMENT.md) M5-UAT-001 has a new step 5a.
-- **Phone Sections menu:** below 1024 px the editor still uses the compact Sections menu by design; a phone layout is pending an owner choice.
+- **Phone Sections menu:** replaced the same day by sideways section tabs (next entry).
+
+## 🟠 2026-12-22 00:53:03 IST (UTC+05:30) · Claude · Sideways section tabs on phones and tablets
+
+- **Owner choice:** below 1024 CSS px the native Sections `<select>` is replaced by `SectionTabs` (`SectionNavigation.tsx`): a `nav` named "Jump to section" with the same "Jump to …" buttons as the rail, in its own row at the bottom of the sticky toolbar, scrolling sideways with snap points. The rail and tabs share `useActiveSection` and `useKeepCurrentInView`.
+- **Focus not obscured:** the toolbar measures itself and sets `--toolbar-height` on `[data-sticky-toolbar-scope]`; `index.css` uses it for `scroll-margin-top` (fallbacks 15 rem / 6 rem).
+- **Tests:** `e2e/editor.spec.ts` "Studio navigation … section navigation" now presses the buttons at every width. Editor and coverage specs pass on mobile Chromium, mobile WebKit and tablet WebKit (60 passed, 6 skipped as designed); navigation and 320 px reflow pass on desktop Chromium and WebKit; 50 editor unit tests pass.

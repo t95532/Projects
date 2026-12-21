@@ -303,7 +303,7 @@ test('unknown resume shows a not-found message', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Go to My resumes' })).toBeVisible();
 });
 
-test('Studio navigation works from the keyboard and the section picker', async ({ page }) => {
+test('Studio navigation works from the keyboard and the section navigation', async ({ page }) => {
   await newResume(page);
   const content = page.getByRole('tab', { name: 'Content', exact: true });
   await content.focus();
@@ -313,17 +313,16 @@ test('Studio navigation works from the keyboard and the section picker', async (
   await expect(page.getByRole('tabpanel', { name: 'Review' })).toBeVisible();
   await page.keyboard.press('Home');
   await expect(content).toBeFocused();
+  // A list beside the form from 1024 px, sideways tabs in the toolbar below that: the same named buttons.
   const rail = page.getByRole('navigation', { name: 'Jump to section' });
-  const picker = page.getByRole('combobox', { name: 'Jump to section' });
-  const large = await page.evaluate(() => matchMedia('(min-width: 1024px)').matches);
   async function jump(label: string) {
-    if (large) await rail.getByRole('button', { name: 'Jump to ' + label, exact: true }).click();
-    else await picker.selectOption({ label });
+    await rail.getByRole('button', { name: 'Jump to ' + label, exact: true }).click();
   }
   const projects = page.getByRole('button', { name: 'Projects', exact: true });
   await projects.click();
   await expect(projects).toHaveAttribute('aria-expanded', 'false');
-  await expect(large ? rail : picker).toBeInViewport();
+  await expect(rail).toBeInViewport();
+  await expect(rail.getByRole('button', { name: 'Jump to Projects', exact: true })).toBeVisible();
   await jump('Projects');
   await expect(projects).toBeFocused();
   await expect(projects).toHaveAttribute('aria-expanded', 'true');

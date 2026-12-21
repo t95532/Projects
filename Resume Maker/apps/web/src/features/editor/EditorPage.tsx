@@ -25,7 +25,7 @@ import { downloadBlob, formatDateTime } from '../../lib/download.ts';
 import { NewerDataError, RecordQuarantinedError } from '../../repositories/errors.ts';
 import type { LocalStore } from '../../repositories/local/store.ts';
 import { BasicsForm } from './BasicsForm.tsx';
-import { destinations, SectionPicker, SectionRail, type Destination } from './SectionNavigation.tsx';
+import { destinations, SectionRail, SectionTabs, type Destination } from './SectionNavigation.tsx';
 import { GuidanceContext, RoleGuidance, SkillDocument, SkillPicker } from './Guidance.tsx';
 import { guideFor, type Stage } from './roleGuidance.ts';
 import { EditorContext, type Edit, type EditorServices } from './context.ts';
@@ -221,7 +221,7 @@ export function Editor({
   const touch = useCallback((key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key))), []);
 
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  // The section list sits beside the form wherever the preview does (1024 px and up); below that, a compact picker.
+  // The section list sits beside the form wherever the preview does (1024 px and up); below that, sideways tabs.
   const rail = wide;
   const inContent = !isProfile && mode === 'Content';
   const items = useMemo(() => destinations(doc.sections), [doc.sections]);
@@ -470,7 +470,7 @@ export function Editor({
         >
           <div ref={toolbarScope} data-sticky-toolbar-scope className="flex flex-col gap-6">
             <Toolbar
-              picker={inContent && !rail ? <SectionPicker items={items} onJump={jump} /> : null}
+              sections={inContent && !rail ? <SectionTabs items={items} onJump={jump} /> : null}
               navigation={navigation}
               status={ed.status}
               onRetry={ed.flush}
@@ -740,7 +740,7 @@ function StudioTabs({ mode, onSelect }: { mode: Mode; onSelect: (mode: Mode) => 
   );
 }
 const Toolbar = memo(function Toolbar({
-  picker,
+  sections,
   navigation,
   status,
   onRetry,
@@ -750,7 +750,7 @@ const Toolbar = memo(function Toolbar({
   onRedo,
   onDownloadCopy,
 }: {
-  picker: ReactNode;
+  sections: ReactNode;
   navigation: ReactNode;
   status: SaveStatus;
   onRetry: () => Promise<void>;
@@ -760,14 +760,28 @@ const Toolbar = memo(function Toolbar({
   onUndo: () => void;
   onRedo: () => void;
 }) {
+  // Fields scrolled into view stay clear of this toolbar, whatever its height (index.css, --toolbar-height).
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    const scope = el?.closest<HTMLElement>('[data-sticky-toolbar-scope]');
+    if (!el || !scope || typeof ResizeObserver === 'undefined') return;
+    const measure = () => scope.style.setProperty('--toolbar-height', `${Math.ceil(el.offsetHeight)}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="[@media(min-height:540px)]:sticky top-0 z-30 -mx-4 flex flex-col gap-2 border-b border-line-subtle bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+    <div
+      ref={bar}
+      className="[@media(min-height:540px)]:sticky top-0 z-30 -mx-4 flex flex-col gap-2 border-b border-line-subtle bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between"
+    >
       {navigation}
       {/* The status text changes length as autosave runs ("Unsaved changes" / "Saved"). On small screens it gets
           its own row, so the toolbar's height never changes and nothing below it jumps under the user's finger. */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:grow">
         <div className="flex min-w-0 items-center justify-between gap-2">
-          {picker}
           <SaveIndicator status={status} />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -794,6 +808,7 @@ const Toolbar = memo(function Toolbar({
           </ButtonLink>
         </div>
       </div>
+      {sections}
       {status.kind === 'error' ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-danger-subtle p-3 text-sm">
           <span className="font-medium text-danger">

@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-22 00:53:03 IST · Studio · Phones and tablets (below 1024 CSS px) get a row of section tabs that scrolls sideways in the sticky toolbar instead of the compact Sections menu (owner choice). The current section is highlighted and kept in view; tapping a tab expands and focuses the section. The toolbar now publishes its height (`--toolbar-height`), so a section you jump to always lands below it. Checked on iPhone 14, Pixel 7, iPad and 320 px: no page overflow, headings clear of the toolbar.
+
 - 2026-12-22 00:43:03 IST · Offline · After a deployment, open tabs show "A new version of ProgressMiles is ready" with a Reload button (owner request: a hard reload was needed to see each new version). Reload tells the waiting service worker to take over and reloads that tab only; other tabs keep the banner and are never reloaded without asking; returning to a tab checks for a new version; first visits show nothing. New `offline/updates.ts`, `app/UpdateBanner.tsx`, a `skip-waiting` message in the service worker, and 5 unit tests. Checked with a simulated deployment in Chromium and WebKit (two tabs, offline afterwards).
 
 - 2026-12-21 23:58:02 IST · Security · Pinned every GitHub Action in the workflow to a full commit SHA (version kept as a comment), so a moved or compromised tag cannot change what runs with Pages deploy rights. Found in the 21 Dec security scan.
