@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 13:27:06 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 19:53:13 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -458,3 +458,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - Reproduced the empty “Data Scientist” and full-description searches on Pages. Expanded the fixed India job sample. Added local relevance sorting, a job description input, role and skill explanations, a title-only filter and an explicit option to remove a city with no matches.
 - [Local verification](job-discovery/JD02_REVIEW.md) found 28 title matches plus 23 related or category matches for “Data Scientist” in 566 openings. All 13 job unit and 10 local browser tests passed. The active [Pages workflow](https://github.com/t95532/Projects/actions/workflows/applymate.yml) holds the final CI and deployment results. No schedule, Cloudflare, billing or data sharing changes.
 - Rollback checkpoint [0f6b52c](https://github.com/t95532/Projects/commit/0f6b52c071d14387c5e1abee698679440f6cf322). Revert the search correction on main if needed. Validate relevance with additional real searches and the first daily refresh before broader acceptance.
+
+## 2026-12-21 19:53:13 IST (UTC+05:30) · ChatGPT · JD-02 · Saved resume search
+
+- Reproduced the unchanged 565 results with a blank target role and a Data Scientist headline. Careers had only read library metadata. Selecting a saved document now applies its role and visible professional skills immediately. The same selection drives Recommended. See [search behavior](job-discovery/README.md#search-with-a-saved-resume).
+- [Local verification](job-discovery/JD02_REVIEW.md) covers two different resumes, blank target roles, skill overlap, edits in another tab and irrelevant employer names. Check the [GitHub workflow](https://github.com/t95532/Projects/actions/workflows/applymate.yml) for browser gates and Pages publication. The source, refresh schedule, Cloudflare and saved documents are unchanged.
+- Rollback checkpoint [bdb3bc0](https://github.com/t95532/Projects/commit/bdb3bc08f1734bd8fd623a64a6120dde32a0b13f). Revert this fix on main to roll back. Keep the pilot in Pages UAT pending owner review of match quality and employer availability.

@@ -6,7 +6,16 @@ Open [Careers](https://t95532.github.io/Projects/jobs/) before Privacy. The [com
 
 Use Role for a title, employer, skill or keywords. For a longer search choose **Paste a job description**. Leave Role empty to use only the description, or add a title to prioritize it. **Relevance** ranks title matches before related roles and skill overlap. The labels under each search explain the match. Choose **Title matches only** to hide alternatives when a mix is available. The current list covers a sample of remote positions open to people in India. It does not contain every active vacancy.
 
-Location matches India, remote or text in the title or summary. Experience uses provider levels. Fresher covers entry-level and internships. Employer and employment type filters appear when available. Recommended searches using the selected resume’s target role. All filters run locally. Results link to the exact job on Himalayas, where availability and requirements must be confirmed. Opening a listing never submits or records an application.
+Location matches India, remote or text in the title or summary. Experience uses provider levels. Fresher covers entry-level and internships. Employer and employment type filters appear when available. All filters run locally. Results link to the exact job on Himalayas, where availability and requirements must be confirmed. Opening a listing never submits or records an application.
+
+## Search with a saved resume
+
+Under **Discover Jobs**, check **Use an existing resume** and select a document. Results update immediately. The role comes from the target role, then a professional headline, the current or most recent visible job, or a visible project role. The same selection carries into **Recommended**. A document with no usable role or skills shows guidance.
+
+- Matching uses technical skill groups, project and experience technologies and recognized skills in the headline, visible summary and bullets. Up to 40 distinct skills are used. Listings with matching titles are ranked by shared skills. **Skills in common** shows the evidence. Related titles and categories may follow.
+- Without a role, a listing needs at least one matching skill. **Search by skills only** also lets you try other titles. Short skill names may be ambiguous and the source may omit some skills.
+- You can edit Role and press **Search Jobs** for a one-off change or use **Restore resume role**. Location, experience and pasted descriptions stay active in Discover Jobs. Unchecking the box restores the previous manual role. **Clear filters** removes the selection.
+- All matching happens in this browser. The job search does not use the name, contact fields, employer fields or hidden sections. It never changes the stored resume or attaches it to a vacancy.
 
 ## Source, freshness and privacy
 

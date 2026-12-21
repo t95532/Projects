@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-21 19:53:13 IST · JD-02 · Selecting a saved resume now updates Discover Jobs and Recommended immediately, even with a blank target role. Results explain the role and shared skills. Added skills-only search, role override and restore, and guidance for empty resumes. Resume searches exclude employer-only matches. Matching stays on the device.
+
 - 2026-12-21 13:27:06 IST · JD-02 · Fixed empty results for Data Scientist and longer descriptions. Broadened India remote coverage and added relevance ranking, local job description search, match explanations and a title-only filter. [Search checks](docs/job-discovery/JD02_REVIEW.md).
 
 - 2026-12-21 12:58:59 IST · JD-02 · GitHub Pages Careers now lists India-eligible remote roles from Himalayas with local filtering, target-role suggestions, source links, expiry and freshness checks. Added a daily Pages refresh for the public repo. Expanded the employer banner from 12 to 81 destinations with sector search and a static directory. [Pilot evidence](docs/job-discovery/JD02_REVIEW.md).

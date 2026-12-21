@@ -27,7 +27,7 @@ const FACTS = [
   },
   {
     q: 'How does job search work?',
-    a: 'Careers loads recent remote jobs from this site while online. Filtering, including use of a resume target role, happens in this browser. Opening a posting or a company link takes you to another site with its own privacy policy. No resume is attached or sent.',
+    a: 'Careers loads recent remote jobs from this site while online. When you select a resume, Careers uses its target role, headline, visible experience, projects and skills to rank jobs in this browser. Your contact information is excluded. Opening a posting or a company link takes you to another site with its own privacy policy. No resume is attached or sent.',
   },
   {
     q: 'Does it work without internet?',

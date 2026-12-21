@@ -1,7 +1,7 @@
 import type { Job } from './JobResults.tsx';
 import { asJob, type Opening } from './openings.ts';
 
-export type Filters = { role: string; location: string; level: string; description: string };
+export type Filters = { role: string; location: string; level: string; description: string; resumeSkills?: string[] };
 export const emptyFilters: Filters = { role: '', location: '', level: '', description: '' };
 
 // Match whole tokens. Keep punctuation that distinguishes C++, C# and .NET.
@@ -106,7 +106,7 @@ function plan(role: string, description: string) {
   return { text, terms, core, related, named, pasted, context: (input + ' ' + context).trim() };
 }
 type Query = ReturnType<typeof plan>;
-function score(j: Opening, q: Query) {
+function score(j: Opening, q: Query, resumeRole: boolean) {
   const title = words(j.title);
   const company = words(j.name);
   const tags = j.tags.map(words);
@@ -133,7 +133,7 @@ function score(j: Opening, q: Query) {
   if (title === q.text || phrase(title, q.text) || namedTitle || (titlePair && q.pasted)) {
     tier = title === q.text ? 7 : 6;
     reason = 'Title match';
-  } else if (phrase(company, q.text)) {
+  } else if (!resumeRole && phrase(company, q.text)) {
     tier = 6;
     reason = 'Company match';
   } else if (titlePair || (whole && q.terms.every((t) => phrase(title, t)))) {
@@ -142,6 +142,10 @@ function score(j: Opening, q: Query) {
   } else if (related || (tagged && q.terms.length > 1)) {
     tier = 4;
     reason = related ? 'Related role' : 'Category match';
+  } else if (resumeRole && !q.pasted) {
+    // An employer name or a passing reference in a description (e.g.
+    // “contact the recruiter”) is not evidence of a role on a resume.
+    return;
   } else if (whole && (!knownRole || namedEmployer || skills.length > 0 || phrase(words(j.excerpt), q.text))) {
     tier = 3;
     reason = skills.length ? 'Skill match' : 'Keyword match';
@@ -166,7 +170,13 @@ function score(j: Opening, q: Query) {
 export function searchOpenings(jobs: Opening[], filters: Filters): Job[] {
   const location = words(filters.location).split(' ').filter(Boolean);
   const requested = filters.role.trim() || filters.description.trim();
+  const savedSkills = new Map<string, string>();
+  for (const skill of filters.resumeSkills ?? []) {
+    const token = words(skill);
+    if ((token.length > 1 || token === 'r' || token === 'c') && !savedSkills.has(token)) savedSkills.set(token, skill);
+  }
   const q = plan(filters.role, filters.description);
+  const resumeRole = filters.resumeSkills !== undefined && filters.role.trim().length > 0;
   const result: { job: Job; points: number }[] = [];
   for (const j of jobs) {
     if (
@@ -180,17 +190,36 @@ export function searchOpenings(jobs: Opening[], filters: Filters): Job[] {
       const place = words('Remote India ' + j.title + ' ' + j.excerpt);
       if (!location.every((t) => phrase(place, t))) continue;
     }
-    if (!requested) {
+    if (!requested && !filters.resumeSkills) {
       result.push({ job: asJob(j), points: 0 });
       continue;
     }
-    if (!q.text) continue;
-    const match = score(j, q);
-    if (match)
-      result.push({
-        job: { ...asJob(j), matchReason: match.reason, titleMatch: match.titleMatch },
-        points: match.points,
-      });
+    const match = q.text ? score(j, q, resumeRole) : undefined;
+    // Keep title and description searches focused. A shared skill by itself
+    // must not introduce unrelated roles when the user requested a title.
+    if (requested && !match) continue;
+    const shared: string[] = [];
+    if (savedSkills.size) {
+      const evidence = [j.title, ...j.tags, ...(j.skills ?? []), j.excerpt].map(words);
+      for (const [token, label] of savedSkills) {
+        const found =
+          token.length === 1
+            ? j.skills?.some((skill) => words(skill) === token)
+            : evidence.some((part) => phrase(part, token));
+        if (found) shared.push(label);
+      }
+    }
+    if (!match && !shared.length) continue;
+    const job = asJob(j);
+    if (match) {
+      job.matchReason = match.reason;
+      job.titleMatch = match.titleMatch;
+    } else job.matchReason = 'Skill match';
+    if (shared.length) job.sharedSkills = shared;
+    // Prefer overlapping skills among title matches while keeping a direct
+    // title ahead of roles that share just a provider category.
+    const base = match?.titleMatch && savedSkills.size ? 700 : (match?.points ?? 0);
+    result.push({ job, points: base + Math.min(90, shared.length * 2) + (match?.points ?? 0) / 1000 });
   }
   // Input is already newest first. Stable sort preserves freshness within each score.
   return result.toSorted((a, b) => b.points - a.points).map((row) => row.job);

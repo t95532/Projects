@@ -299,3 +299,68 @@ test('Data Scientist and a pasted description rank titles first and preserve the
   await expect(jd).toHaveValue('');
   await expect(cards).toHaveCount(4);
 });
+
+test('a saved resume changes results immediately, including when the target role is blank', async ({ page }) => {
+  const now = Date.now();
+  const jobs = ['Recruiter', 'Data Scientist', 'Senior Data Scientist', 'Backend Developer'].map((title, i) => ({
+    title,
+    name: 'Example Team',
+    posted: now - 10000 - i,
+    expires: now + 86400000,
+    link: 'https://himalayas.app/companies/example/jobs/opening-' + i + '?utm_source=api',
+    levels: ['Mid-level'],
+    tags: [],
+    skills: i === 2 ? ['Python', 'SQL'] : i === 3 ? ['SQL'] : [],
+    excerpt: 'Remote in India',
+  }));
+  const requests: string[] = [];
+  await page.route('**/jobs/openings-v2.json*', async (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({ json: { version: 2, updated: now, partial: false, jobs } });
+  });
+  for (const [name, headline] of [
+    ['Research sample', 'Data Scientist | Python and SQL'],
+    ['Hiring sample', 'Recruiter'],
+  ] as const) {
+    await page.goto('/resumes');
+    await page.getByRole('button', { name: 'Create resume' }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+    await dialog.getByRole('textbox', { name: /Resume name/ }).fill(name);
+    await dialog.getByRole('button', { name: 'Create resume' }).click();
+    await page.getByRole('textbox', { name: /^Headline/ }).fill(headline);
+    await expect(page.getByTestId('save-status')).toHaveText(/^Saved/);
+  }
+  await page.goto('/jobs');
+  const cards = page.getByRole('region', { name: 'Remote job listings' }).getByRole('article');
+  await expect(cards).toHaveCount(4);
+  const role = page.getByLabel('Role', { exact: true });
+  await role.fill('Backend Developer');
+  await page.getByRole('button', { name: 'Search Jobs' }).click();
+  const useResume = page.getByRole('checkbox', { name: 'Use an existing resume' });
+  await useResume.check();
+  const picker = page.getByRole('combobox', { name: 'Resume', exact: true });
+  await picker.selectOption({ label: 'Research sample' });
+  await expect(role).toHaveValue('Data Scientist');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByRole('heading')).toHaveText('Senior Data Scientist');
+  await expect(cards.first()).toContainText('Skills in common');
+  await page.getByRole('button', { name: 'Search by skills only' }).click();
+  await expect(cards.last().getByRole('heading')).toHaveText('Backend Developer');
+  await page.getByRole('button', { name: 'Restore resume role' }).click();
+  await expect(role).toHaveValue('Data Scientist');
+  await picker.selectOption({ label: 'Hiring sample' });
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first().getByRole('heading')).toHaveText('Recruiter');
+  await useResume.uncheck();
+  await expect(role).toHaveValue('Backend Developer');
+  await expect(cards.first().getByRole('heading')).toHaveText('Backend Developer');
+  expect(requests).toHaveLength(1);
+  await useResume.check();
+  await picker.selectOption({ label: 'Research sample' });
+  await page.getByRole('tab', { name: 'Recommended' }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByRole('heading')).toHaveText('Senior Data Scientist');
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page);
+  expect(requests.every((url) => url.endsWith('/jobs/openings-v2.json'))).toBe(true);
+});

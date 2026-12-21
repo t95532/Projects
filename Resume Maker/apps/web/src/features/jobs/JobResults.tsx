@@ -20,6 +20,7 @@ export type Job = {
   description?: string;
   compatibility?: number;
   matchReason?: string;
+  sharedSkills?: string[];
   titleMatch?: boolean;
   // The source adapter validates the posting identity before passing the URL here.
   posting?: { url: string; approvedHost: string };
@@ -54,6 +55,12 @@ export function JobCard({ job, onSave }: { job: Job; onSave?: (job: Job) => void
       <h3 className="text-lg font-semibold text-ink">{job.title}</h3>
       {job.company && <p className="font-medium text-primary">{job.company}</p>}
       {facts.length > 0 && <p className="mt-2 text-sm text-ink-muted">{facts.join(' · ')}</p>}
+      {job.sharedSkills?.length ? (
+        <p className="mt-2 text-sm text-ink">
+          <span className="font-semibold">Skills in common</span> · {job.sharedSkills.slice(0, 5).join(', ')}
+          {job.sharedSkills.length > 5 ? ' +' + (job.sharedSkills.length - 5) : ''}
+        </p>
+      ) : null}
       {job.skills?.length ? <p className="mt-3">Skills: {job.skills.join(', ')}</p> : null}
       {job.compatibility !== undefined && <p>Resume compatibility: {job.compatibility}%</p>}
       {job.description && (

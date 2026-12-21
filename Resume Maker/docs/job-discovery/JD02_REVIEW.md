@@ -1,5 +1,14 @@
 # JD-02 review · 21 December 2026
 
+## Saved resume matching · 2026-12-21 19:53:13 IST
+
+**High severity for Careers.** On the [previous build](https://github.com/t95532/Projects/commit/bdb3bc08f1734bd8fd623a64a6120dde32a0b13f), a synthetic resume with only a Data Scientist headline and no target role left the same 565 jobs on screen. Junior DevOps Engineer stayed first, even after Search Jobs. The selector read target-role metadata only and an earlier manual query took priority.
+
+- The [resume reader](../../apps/web/src/features/jobs/resumeSearch.ts) uses the selected document on this device. The [matcher](../../apps/web/src/features/jobs/jobSearch.ts) requires evidence for the selected title before applying a skill boost. For a resume containing only skills, it requires a shared skill. Generic search by company remains available with the resume option off.
+- Local Pages replay with a refreshed 566-opening sample returned 52 matches for Data Scientist, with a Data Scientist title first. On a 360 px viewport a name-only resume showed guidance. Adding Python, SQL, TensorFlow and Machine Learning in a second tab produced 220 skill matches. A work title of Data Scientist narrowed this to 52. Changing the headline to Data Analyst returned 32. A Recruiter override returned 17 with Senior Healthcare Recruiter first. Restoring the role returned 32 and clearing all filters restored 566. No external browser requests or page errors were observed. Counts vary by snapshot.
+- Formatting, lint, app and test type checks and 19 job unit tests passed. The initial Chromium run passed 11 of 12 cases. One mobile case timed out during the tab switch under concurrent builds. The [saved resume test](../../e2e/jobs.spec.ts) passed separately on desktop and mobile, including two resumes, immediate results, shared skills, restore, Recommended, layout, and automated accessibility checks. No timeout or release gate was relaxed.
+- The [Pages workflow](https://github.com/t95532/Projects/actions/workflows/applymate.yml) records the full browser matrix and publication. Manual acceptance still needs the owner's relevance review against representative resumes and current postings. Matching is rule-based and limited to the available remote India sample. No application was sent.
+
 ## Search relevance correction · 2026-12-21 13:27:06 IST
 
 The public page at [0f6b52c](https://github.com/t95532/Projects/commit/0f6b52c071d14387c5e1abee698679440f6cf322) returned 14 matches for “Data” but none for “Data Scientist” or a longer description mentioning Python, SQL and machine learning. Its sample lacked titles, every word was mandatory and date ordering took priority. The provider's targeted India search contained real titles.

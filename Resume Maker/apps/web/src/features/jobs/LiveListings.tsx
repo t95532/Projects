@@ -5,7 +5,7 @@ import { available, DAY, snapshot, type Snapshot } from './openings.ts';
 
 import { searchOpenings, type Filters } from './jobSearch.ts';
 
-type SearchProps = { filters: Filters; revision?: number; clearLocation?: () => void };
+type SearchProps = { filters: Filters; revision?: number | string; clearLocation?: () => void };
 type Feed = Snapshot | 'loading' | 'offline' | 'error';
 
 function useOpenings() {
