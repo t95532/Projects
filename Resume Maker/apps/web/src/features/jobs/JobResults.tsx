@@ -19,7 +19,7 @@ export type Job = {
   source?: string;
   description?: string;
   compatibility?: number;
-  // Future adapters must verify the individual posting and publisher before supplying a link.
+  // The source adapter validates the posting identity before passing the URL here.
   posting?: { url: string; approvedHost: string };
 };
 
@@ -44,22 +44,22 @@ export function JobCard({ job, onSave }: { job: Job; onSave?: (job: Job) => void
   const href = postingLink(job.posting);
   const facts = [job.location, job.workplace, job.employment, job.experience, job.salary].filter(Boolean);
   return (
-    <article className="min-w-0 rounded-card border border-line-subtle bg-canvas p-5 wrap-anywhere">
+    <article className="flex min-w-0 flex-col gap-1 rounded-card border border-line-subtle bg-surface p-5 wrap-anywhere">
       {job.logoAsset && /^[a-z0-9_-]+$/i.test(job.logoAsset) && (
         <img src={`/logos/${job.logoAsset}.png`} width={40} height={40} alt="" />
       )}
-      <h3 className="text-lg font-semibold">{job.title}</h3>
-      {job.company && <p>{job.company}</p>}
+      <h3 className="text-lg font-semibold text-ink">{job.title}</h3>
+      {job.company && <p className="font-medium text-primary">{job.company}</p>}
       {facts.length > 0 && <p className="mt-2 text-sm text-ink-muted">{facts.join(' · ')}</p>}
       {job.skills?.length ? <p className="mt-3">Skills: {job.skills.join(', ')}</p> : null}
       {job.compatibility !== undefined && <p>Resume compatibility: {job.compatibility}%</p>}
       {job.description && (
         <details className="mt-3">
-          <summary className="cursor-pointer py-3 font-semibold text-primary">View details</summary>
+          <summary className="cursor-pointer py-3 font-semibold text-primary">Read summary</summary>
           <p className="whitespace-pre-line">{job.description}</p>
         </details>
       )}
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="mt-auto flex flex-wrap items-center gap-3 pt-3 text-sm">
         <span className="mr-auto text-ink-muted">{[job.source, job.posted].filter(Boolean).join(' · ')}</span>
         {onSave && (
           <Button variant="secondary" onPress={() => onSave(job)}>
@@ -69,11 +69,15 @@ export function JobCard({ job, onSave }: { job: Job; onSave?: (job: Job) => void
         {href && (
           <a
             className="rounded-control bg-primary px-4 py-3 font-semibold text-on-primary"
+            aria-label={
+              'View opening for ' + job.title + (job.company ? ' at ' + job.company : '') + ' (opens in a new tab)'
+            }
+            referrerPolicy="no-referrer"
             href={href}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Apply Now
+            View opening <span aria-hidden="true">↗</span>
           </a>
         )}
       </div>
@@ -99,26 +103,32 @@ function options(job: Job, key: Facet) {
 
 function FilteredJobs({ jobs }: { jobs: Job[] }) {
   const [filters, setFilters] = useState<Partial<Record<Facet, string>>>({});
-  const [sort, setSort] = useState('relevance');
+  const [limit, setLimit] = useState(8);
+  const [sort, setSort] = useState(jobs[0]?.source === 'Himalayas' ? 'newest' : 'relevance');
   const keys = Object.keys(facets).filter((key): key is Facet => Object.hasOwn(facets, key));
   const visible = jobs.filter((job) =>
     keys.every((key) => !filters[key] || options(job, key).includes(filters[key] ?? '')),
   );
+  if (sort === 'company') visible.sort((a, b) => (a.company ?? '').localeCompare(b.company ?? ''));
   if (sort === 'newest') visible.sort((a, b) => (b.posted ?? '').localeCompare(a.posted ?? ''));
   if (sort === 'match') visible.sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1));
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap gap-4">
         {keys.map((key) => {
+          if (key === 'experience' && jobs[0]?.source === 'Himalayas') return null;
           const values = [...new Set(jobs.flatMap((job) => options(job, key)))].toSorted();
           if (values.length < 2) return null;
           return (
-            <label key={key} className="min-w-0 text-sm font-semibold">
+            <label key={key} className="min-w-0 max-w-full text-sm font-semibold">
               {facets[key]}
               <select
                 className={inputClass}
                 value={filters[key] ?? ''}
-                onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
+                onChange={(event) => {
+                  setLimit(8);
+                  setFilters({ ...filters, [key]: event.target.value });
+                }}
               >
                 <option value="">All</option>
                 {values.map((value) => (
@@ -128,19 +138,33 @@ function FilteredJobs({ jobs }: { jobs: Job[] }) {
             </label>
           );
         })}
-        <label className="min-w-0 text-sm font-semibold">
+        <label className="min-w-0 max-w-full text-sm font-semibold">
           Sort by
           <select className={inputClass} value={sort} onChange={(event) => setSort(event.target.value)}>
-            <option value="relevance">Relevance</option>
+            {jobs[0]?.source === 'Himalayas' ? (
+              <option value="company">Company A–Z</option>
+            ) : (
+              <option value="relevance">Relevance</option>
+            )}
             {jobs.some((job) => job.posted) && <option value="newest">Newest postings</option>}
             {jobs.some((job) => job.compatibility !== undefined) && <option value="match">Resume compatibility</option>}
           </select>
         </label>
       </div>
       <output>{visible.length} results</output>
-      {visible.map((job) => (
-        <JobCard key={job.id} job={job} />
-      ))}
+      <div className="grid min-w-0 items-start gap-4 md:grid-cols-2">
+        {visible.slice(0, limit).map((job) => (
+          <JobCard key={job.id} job={job} />
+        ))}
+      </div>
+      {visible.length > limit && (
+        <div className="text-center">
+          <Button variant="secondary" onPress={() => setLimit((n) => n + 8)}>
+            Show more jobs
+          </Button>
+        </div>
+      )}
+      {!visible.length && <p>No jobs match these filters. Try a different company or employment type.</p>}
     </div>
   );
 }

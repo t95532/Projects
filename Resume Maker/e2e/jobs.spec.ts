@@ -1,5 +1,7 @@
+import { employers } from '../apps/web/src/features/jobs/employers.ts';
 import { test, expect } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoHorizontalOverflow } from './helpers.ts';
+const destinations = employers.map((company) => company.url);
 
 test('career links filter locally and open only the selected employer without a referrer', async ({
   page,
@@ -7,7 +9,7 @@ test('career links filter locally and open only the selected employer without a 
   baseURL,
   isMobile,
 }) => {
-  const destinations = [
+  const originalLinks = [
     'https://www.accenture.com/in-en/careers/jobsearch',
     'https://careers.adobe.com/us/en/search-results',
     'https://careers.astrazeneca.com/search-jobs/jobs-in-india',
@@ -21,7 +23,11 @@ test('career links filter locally and open only the selected employer without a 
     'https://careers.microsoft.com/v2/global/en/locations/india.html',
     'https://careers.wipro.com/go/India/9649255/',
   ];
-  const ibm = destinations[9];
+  const ibm = originalLinks[9];
+  expect(destinations).toEqual(expect.arrayContaining(originalLinks));
+  expect(destinations.length).toBeGreaterThanOrEqual(80);
+  expect(new Set(destinations).size).toBe(destinations.length);
+  expect(destinations.every((url) => new URL(url).protocol === 'https:')).toBe(true);
   const external: string[] = [];
   await context.route('**/*', async (route) => {
     const req = route.request();
@@ -34,12 +40,17 @@ test('career links filter locally and open only the selected employer without a 
   const directory = page.getByRole('region', { name: 'Company career sites' });
   const links = directory.getByRole('link');
   // The scrolling strip repeats its run for a seamless loop; the copy is hidden from assistive tech.
-  await expect(links).toHaveCount(12);
-  for (const [index, url] of destinations.entries()) {
-    await expect(links.nth(index)).toHaveAttribute('href', url);
-    await expect(links.nth(index)).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(links.nth(index)).toHaveAttribute('target', '_blank');
-  }
+  await expect(links).toHaveCount(destinations.length);
+  expect(
+    await links.evaluateAll((nodes) =>
+      nodes.map((a) => [
+        a.getAttribute('href'),
+        a.getAttribute('rel'),
+        a.getAttribute('target'),
+        a.getAttribute('referrerpolicy'),
+      ]),
+    ),
+  ).toEqual(destinations.map((url) => [url, 'noopener noreferrer', '_blank', 'no-referrer']));
   await expect(directory.locator('a[href="' + ibm + '"]')).toHaveCount(3);
   // The strip moves by itself, stops under the pointer and can be dragged either way without opening a link.
   const strip = directory.locator('.career-ticker-mask');
@@ -66,6 +77,10 @@ test('career links filter locally and open only the selected employer without a 
     expect(Math.abs(moved(await offset(), dragged) - 250)).toBeLessThanOrEqual(1);
     expect(external).toEqual([]);
   }
+  await directory.getByRole('button', { name: 'Show all companies' }).click();
+  await expect(links).toHaveCount(destinations.length);
+  await expect(strip).toHaveCount(0);
+  await directory.getByRole('button', { name: 'Collapse directory' }).click();
   const search = directory.getByRole('textbox', { name: 'Find a company' });
   await search.fill('unknown');
   await expect(directory.getByRole('status')).toContainText('No company found');
@@ -84,7 +99,7 @@ test('career links filter locally and open only the selected employer without a 
   expect(await employer.evaluate(() => window.opener === null)).toBe(true);
   await employer.close();
   await search.clear();
-  await expect(links).toHaveCount(12);
+  await expect(links).toHaveCount(destinations.length);
   await expect(page.getByLabel('Role', { exact: true })).toHaveValue('Private example');
 });
 
@@ -92,7 +107,7 @@ test('career links stay still and fully listed when reduced motion is requested'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/jobs');
   const directory = page.getByRole('region', { name: 'Company career sites' });
-  await expect(directory.getByRole('link')).toHaveCount(12);
+  await expect(directory.getByRole('link')).toHaveCount(destinations.length);
   await expect(directory.locator('.career-ticker')).toBeHidden();
   await expectNoAxeViolations(page);
 });
@@ -158,4 +173,68 @@ test('Careers precedes Privacy and supports reload, optional searches and keyboa
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Recommended' })).toBeFocused();
   await expect(page.getByRole('link', { name: 'Create or import a resume' })).toBeVisible();
+});
+
+test('India listings filter locally, hide expired posts and recover from a failed refresh', async ({
+  page,
+  baseURL,
+}) => {
+  const now = Date.now();
+  const link = 'https://himalayas.app/companies/example/jobs/analyst?utm_source=api';
+  const opening = {
+    title: 'Data analyst',
+    name: 'Example',
+    posted: now - 10000,
+    expires: now + 86400000,
+    link,
+    levels: ['Entry-level'],
+    tags: ['SQL'],
+    type: 'Full Time',
+    excerpt: 'Remote in Hyderabad',
+  };
+  const jobs = [
+    opening,
+    ...Array.from({ length: 8 }, (_, i) => ({
+      ...opening,
+      title: 'Senior engineer ' + i,
+      name: 'Engineering company with a very long official corporate name',
+      link: link.replace('analyst', 'senior-' + i),
+      levels: ['Senior'],
+    })),
+    { ...opening, expires: now - 1000, title: 'Expired', link: link.replace('analyst', 'expired') },
+  ];
+  let fail = false;
+  const requests: string[] = [];
+  await page.route('**/jobs/openings.json*', async (route) => {
+    requests.push(route.request().url());
+    if (fail) return route.fulfill({ status: 503, body: '' });
+    return route.fulfill({ json: { version: 1, updated: now, partial: false, jobs } });
+  });
+  await page.goto('/jobs');
+  const listings = page.getByRole('region', { name: 'Remote job listings' });
+  const cards = listings.getByRole('article');
+  await expect(cards).toHaveCount(8);
+  await listings.getByRole('button', { name: 'Show more jobs' }).click();
+  await expect(cards).toHaveCount(9);
+  await expect(listings.getByText('Expired', { exact: true })).toHaveCount(0);
+  await listings.getByRole('combobox', { name: 'Company', exact: true }).selectOption({ label: 'Example' });
+  await expect(cards).toHaveCount(1);
+  await page.getByRole('textbox', { name: 'Role', exact: true }).fill('SQL');
+  await page.getByRole('combobox', { name: 'Experience' }).selectOption('Fresher');
+  await page.getByRole('button', { name: 'Search Jobs' }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.getByRole('link')).toHaveAttribute('href', link);
+  await expect(cards.getByRole('link')).toHaveAttribute('rel', 'noopener noreferrer');
+  await expectNoAxeViolations(page);
+  expect(requests).toEqual([new URL('/jobs/openings.json', baseURL).href]);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(cards).toHaveCount(8);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expectNoHorizontalOverflow(page);
+  fail = true;
+  await listings.getByRole('button', { name: 'Refresh listings' }).click();
+  await expect(listings.getByText(/Listings are unavailable/)).toBeVisible();
+  fail = false;
+  await listings.getByRole('button', { name: 'Refresh listings' }).click();
+  await expect(cards).toHaveCount(8);
 });

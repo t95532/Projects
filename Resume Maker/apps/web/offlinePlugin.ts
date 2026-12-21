@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { build, type Plugin, type ResolvedConfig } from 'vite';
+import { publishOpenings } from './scripts/job-discovery/himalayas.ts';
 import { STATIC_ROUTES } from './src/app/pagesPaths.ts';
 import { APP_PAGE, filesToStore } from './src/offline/offlineRules.ts';
 
@@ -57,6 +58,8 @@ export const offlineSupport = (): Plugin => {
           mkdirSync(join(outDir, route), { recursive: true });
           copyFileSync(join(outDir, 'index.html'), join(outDir, route, 'index.html'));
         }
+        // Refresh only the Pages build, outside the service worker cache.
+        await publishOpenings(outDir);
       }
     },
   };

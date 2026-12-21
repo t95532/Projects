@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 07:52:23 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 12:58:59 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -444,3 +444,11 @@ The [Chromium job](https://github.com/t95532/Projects/actions/runs/50712530306/j
 The PDF.js worker now supplies the missing method only on browsers without a native implementation. The test checks for ink, rejects ignored drawing errors and waits for the imported draft's preview and pending request handlers before closing. The strengthened Chromium test passed locally after the fix, including both exports, ATS read-back and PDF reimport. Keep physical browser verification open. No change to browser minimums or security policy.
 
 Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 9 checks on a variable shared machine. All three PDF downloads met the two-second target, but mobile paint, typing and preview missed targets, and Word and import timings varied. Remeasure on dedicated hardware before production approval.
+
+## 2026-12-21 12:58:59 IST (UTC+05:30) · ChatGPT · JD-02 · Careers pilot
+
+- Expanded [career sites](job-discovery/CAREER_LINKS.md) from 12 to 81. Added sector search, a stationary directory and a steady scrolling speed. Existing employer links remain.
+- Added [Himalayas listings](job-discovery/JD02_REVIEW.md) for remote roles open to India. Target-role recommendations, filtering and sorting stay local. Pages collects the feed on publication. The owner approved a daily refresh targeting 07:53 IST on the public repository. No paid integration, new branch or Cloudflare changes.
+- Local pilot passed 8 unit tests and 8 desktop/mobile Chromium tests. Real data yielded 107 distinct jobs across 76 employers. Checked narrow layouts, offline recovery and zero external requests during filtering. Full GitHub CI and deployment status are tracked in [Actions](https://github.com/t95532/Projects/actions/workflows/applymate.yml).
+- Keep in Pages UAT pending manual posting checks, employer terms review, the first scheduled refresh and earlier release gates. Automatic HTTP tests were blocked on job pages. No application was submitted. Saved jobs and application tracking remain future work.
+- Rollback baseline [2b091e5](https://github.com/t95532/Projects/commit/2b091e5327713637a06c8b3b55a0713be6ba186a). Revert the Careers changes on main and let Pages run its usual checks. To disable only the timer remove the schedule trigger, leaving manual and push builds available.

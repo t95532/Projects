@@ -26,6 +26,10 @@ const FACTS = [
     a: 'The current app processes your resume on this device. AI assistance is planned for a future version.',
   },
   {
+    q: 'How does job search work?',
+    a: 'Careers loads recent remote jobs from this site while online. Filtering, including use of a resume target role, happens in this browser. Opening a posting or a company link takes you to another site with its own privacy policy. No resume is attached or sent.',
+  },
+  {
     q: 'Does it work without internet?',
     a: `Yes, after your first visit in this browser. ${APP_NAME} keeps a copy of its own program files (not your resumes) so it can open and make PDF and Word files offline. New versions download automatically when you are online. Close all open tabs for this site and reopen it to use the update.`,
   },

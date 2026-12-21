@@ -1,0 +1,119 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { snapshot, type Opening } from '../../src/features/jobs/openings.ts';
+
+// Public search API, section 113 of https://himalayas.app/terms.
+// Fixed India queries only. No resume, visitor data, secret or user query enters the build.
+const endpoint = 'https://himalayas.app/jobs/api/search?country=IN&exclude_worldwide=true&ai_training=hide&sort=recent';
+const searches = [
+  '&page=1',
+  '&seniority=Entry-level',
+  '&q=data',
+  '&q=software',
+  '&page=2',
+  '&page=3',
+  '&page=4',
+  '&page=5',
+];
+const row = z.object({
+  title: z.string(),
+  companyName: z.string(),
+  locationRestrictions: z.array(z.string()),
+  applicationLink: z.string(),
+  guid: z.string(),
+  pubDate: z.int(),
+  expiryDate: z.int(),
+  seniority: z.array(z.string()).nullish(),
+  categories: z.array(z.string()).nullish(),
+  employmentType: z.string().nullish(),
+  excerpt: z.string().nullish(),
+});
+const page = z.object({ jobs: z.array(z.unknown()).max(20) });
+const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
+export function normalize(value: unknown, now: number): Opening | undefined {
+  const parsed = row.safeParse(value);
+  if (!parsed.success) return;
+  const j = parsed.data;
+  if (
+    !j.locationRestrictions.includes('India') ||
+    j.expiryDate * 1000 <= now ||
+    j.pubDate * 1000 > now ||
+    j.applicationLink.split('?')[0] !== j.guid
+  )
+    return;
+  const result = snapshot.shape.jobs.element.safeParse({
+    name: clean(j.companyName),
+    title: clean(j.title),
+    link: j.applicationLink,
+    posted: j.pubDate * 1000,
+    expires: j.expiryDate * 1000,
+    levels: j.seniority ?? [],
+    type: j.employmentType ?? undefined,
+    tags: (j.categories ?? []).slice(0, 12).map((v) => v.replaceAll('-', ' ')),
+    excerpt: clean(j.excerpt ?? '').slice(0, 420),
+  });
+  return result.success ? result.data : undefined;
+}
+
+async function readPage(query: string, signal: AbortSignal) {
+  const response = await fetch(endpoint + query, {
+    signal,
+    redirect: 'error',
+    credentials: 'omit',
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok || !response.body || !response.headers.get('content-type')?.startsWith('application/json')) {
+    await response.body?.cancel();
+    throw new Error('Unavailable job source');
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let size = 0;
+  let data = '';
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      size += chunk.value.byteLength;
+      if (size > 2000000) throw new Error('Job page too large');
+      data += decoder.decode(chunk.value, { stream: true });
+    }
+  } finally {
+    await reader.cancel();
+  }
+  return page.parse(JSON.parse(data + decoder.decode())).jobs;
+}
+export async function collect() {
+  const updated = Date.now();
+  const jobs = new Map<string, Opening>();
+  const deadline = AbortSignal.timeout(60000);
+  let pages = 0;
+  for (const query of searches) {
+    try {
+      const values = await readPage(query, AbortSignal.any([deadline, AbortSignal.timeout(12000)]));
+      pages++;
+      for (const value of values) {
+        const j = normalize(value, updated);
+        if (j) jobs.set(j.link.split('?')[0] ?? j.link, j);
+      }
+    } catch {
+      // Stop on any failure, including throttling. Never retry a blocked request in the same build.
+      break;
+    }
+  }
+  return snapshot.parse({
+    version: 1,
+    updated,
+    partial: pages !== searches.length,
+    jobs: [...jobs.values()].toSorted((a, b) => b.posted - a.posted),
+  });
+}
+export async function publishOpenings(outDir: string) {
+  const data = await collect();
+  if (!data.jobs.length) throw new Error('No valid India openings. Keep the previous Pages deployment.');
+  await writeFile(join(outDir, 'jobs', 'openings.json'), JSON.stringify(data));
+  process.stdout.write(
+    'India openings from Himalayas: ' + data.jobs.length + (data.partial ? ' (partial)' : '') + '\n',
+  );
+}

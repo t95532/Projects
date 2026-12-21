@@ -12,13 +12,16 @@ on:
       - 'Resume Maker/**'
       - '.github/workflows/applymate.yml'
   workflow_dispatch:
+  # Refresh India openings at 07:53 IST. Keep all existing release gates.
+  schedule:
+    - cron: '23 2 * * *'
 
 permissions:
   contents: read
 
 concurrency:
   group: applymate-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 env:
   CI: 'true'
@@ -29,6 +32,7 @@ defaults:
 
 jobs:
   checks:
+    if: github.event_name != 'schedule' || (github.repository == 't95532/Projects' && github.event.repository.private == false)
     name: Format, lint, types, unit + document tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -1,33 +1,8 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { inputClass } from '../../components/ui/field.tsx';
 
-// Manually reviewed links only. See docs/job-discovery/CAREER_LINKS.md (address checked, and the company's terms
-// allow plain links or say nothing against them; HSBC excluded: its terms need written permission to link).
-// Never populate these URLs from a feed, search criteria or resume data.
-const employers = [
-  { name: 'Accenture', sector: 'Consulting', url: 'https://www.accenture.com/in-en/careers/jobsearch' },
-  { name: 'Adobe', sector: 'Software', url: 'https://careers.adobe.com/us/en/search-results' },
-  { name: 'AstraZeneca', sector: 'Pharmaceuticals', url: 'https://careers.astrazeneca.com/search-jobs/jobs-in-india' },
-  { name: 'Bosch', sector: 'Engineering', url: 'https://www.bosch.in/careers/job-offers/' },
-  { name: 'Citi', sector: 'Banking', url: 'https://jobs.citi.com/location/india/6502/1269750/2/2' },
-  { name: 'Cognizant', sector: 'IT services', url: 'https://careers.cognizant.com/india-en/jobs/' },
-  {
-    name: 'Deloitte',
-    sector: 'Consulting',
-    url: 'https://southasiacareers.deloitte.com/go/Deloitte-India/718244/',
-  },
-  { name: 'EY', sector: 'Consulting', url: 'https://www.ey.com/en_in/careers/job-search' },
-  { name: 'HP', sector: 'Technology', url: 'https://apply.hp.com/careers' },
-  { name: 'IBM', sector: 'IT services', url: 'https://www.ibm.com/in-en/careers/search' },
-  {
-    name: 'Microsoft',
-    sector: 'Software',
-    url: 'https://careers.microsoft.com/v2/global/en/locations/india.html',
-  },
-  { name: 'Wipro', sector: 'IT services', url: 'https://careers.wipro.com/go/India/9649255/' },
-] as const;
-type Employer = (typeof employers)[number];
-
+import { Button } from '../../components/ui/Button.tsx';
+import { employers, type Employer } from './employers.ts';
 const linkClass =
   'inline-flex min-h-11 items-center rounded-control font-semibold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-focus';
 
@@ -47,10 +22,10 @@ function CareerLink({ name, url, hidden = false }: { name: string; url: string; 
   );
 }
 
-/** One run of the headline strip. The second, identical run makes the loop seamless and is hidden from everyone. */
+/** One run of the headline strip. The second, identical run makes the loop seamless and stays out of keyboard navigation. */
 function TickerRun({ hidden = false }: { hidden?: boolean }) {
   return (
-    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined} inert={hidden}>
+    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {employers.map(({ name, sector, url }) => (
         <li key={name} className="flex shrink-0 items-center gap-2 px-4 whitespace-nowrap">
           <CareerLink name={name} url={url} hidden={hidden} />
@@ -64,15 +39,15 @@ function TickerRun({ hidden = false }: { hidden?: boolean }) {
   );
 }
 
-/** Time for one full run of the list to pass by. */
-const RUN_MS = 60_000;
+/** Keep names readable as more companies join the directory. */
+const PX_PER_MS = 0.048;
 /** A press that moves less than this is a click, not a drag. */
 const DRAG_PX = 5;
 
 /** Keeps the offset inside the first copy, so the strip loops without an edge either way. */
 function wrap(offset: number, run: number) {
-  if (offset < 1) return offset + run;
-  if (offset >= run + 1) return offset - run;
+  if (offset < 0) return offset + run;
+  if (offset >= run) return offset - run;
   return offset;
 }
 
@@ -84,11 +59,20 @@ function wrap(offset: number, run: number) {
 function useTicker(scroller: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const el = scroller.current;
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const events = new AbortController();
+    function listen<K extends keyof HTMLElementEventMap>(
+      type: K,
+      handler: (event: HTMLElementEventMap[K]) => void,
+      capture = false,
+    ) {
+      el?.addEventListener(type, handler, { signal: events.signal, capture });
+    }
     let offset = el.scrollLeft;
     let last = performance.now();
-    let hovered = false;
-    let focused = false;
+    let hovered = el.matches(':hover');
+    let focused = el.contains(document.activeElement);
     let touching = false;
     let resumeAt = 0;
     let drag: { x: number; from: number; moved: boolean } | undefined;
@@ -96,27 +80,31 @@ function useTicker(scroller: RefObject<HTMLDivElement | null>) {
     let frame = requestAnimationFrame(function tick(now) {
       const run = el.scrollWidth / 2;
       if (Math.abs(el.scrollLeft - offset) > 1) offset = el.scrollLeft; // moved by a swipe or by focus
-      if (!hovered && !focused && !touching && !drag && now >= resumeAt)
-        offset += (Math.min(now - last, 100) * run) / RUN_MS;
-      offset = wrap(offset, run);
-      el.scrollLeft = offset;
+      if (!motion.matches && !hovered && !focused && !touching && !drag && now >= resumeAt)
+        offset += Math.min(now - last, 100) * PX_PER_MS;
+      if (run && !touching) {
+        offset = wrap(offset, run);
+        el.scrollLeft = offset;
+      }
       last = now;
       frame = requestAnimationFrame(tick);
     });
-    el.addEventListener('pointerenter', (e) => (hovered = e.pointerType === 'mouse'));
-    el.addEventListener('pointerleave', () => (hovered = false));
-    el.addEventListener('focusin', () => (focused = true));
-    el.addEventListener('focusout', (e) => (focused = e.relatedTarget instanceof Node && el.contains(e.relatedTarget)));
-    el.addEventListener('touchstart', () => (touching = true));
-    el.addEventListener('touchend', () => {
+    listen('pointerenter', (e) => (hovered = e.pointerType === 'mouse'));
+    listen('pointerleave', () => (hovered = false));
+    listen('focusin', () => (focused = true));
+    listen('focusout', (e) => (focused = e.relatedTarget instanceof Node && el.contains(e.relatedTarget)));
+    listen('touchstart', () => (touching = true));
+    const finishTouch = () => {
       touching = false;
       resumeAt = performance.now() + 1500;
-    });
-    el.addEventListener('pointerdown', (e) => {
+    };
+    listen('touchend', finishTouch);
+    listen('touchcancel', finishTouch);
+    listen('pointerdown', (e) => {
       if (e.pointerType === 'touch' || e.button !== 0) return;
       drag = { x: e.clientX, from: offset, moved: false };
     });
-    el.addEventListener('pointermove', (e) => {
+    listen('pointermove', (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) < DRAG_PX) return;
@@ -132,10 +120,10 @@ function useTicker(scroller: RefObject<HTMLDivElement | null>) {
       drag = undefined;
       resumeAt = performance.now() + 1500;
     };
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
+    listen('pointerup', release);
+    listen('pointercancel', release);
     // A drag that ends on a link must not open it.
-    el.addEventListener(
+    listen(
       'click',
       (e) => {
         if (!swallowClick) return;
@@ -145,8 +133,11 @@ function useTicker(scroller: RefObject<HTMLDivElement | null>) {
       },
       true,
     );
-    el.addEventListener('dragstart', (e) => e.preventDefault());
-    return () => cancelAnimationFrame(frame);
+    listen('dragstart', (e) => e.preventDefault());
+    return () => {
+      events.abort();
+      cancelAnimationFrame(frame);
+    };
   }, [scroller]);
 }
 
@@ -166,7 +157,7 @@ function HeadlineStrip() {
           <TickerRun hidden />
         </div>
       </div>
-      <ul className="hidden min-w-0 flex-1 flex-wrap items-center gap-x-4 px-4 py-1 motion-reduce:flex">
+      <ul className="hidden max-h-48 overflow-y-auto min-w-0 flex-1 flex-wrap items-center gap-x-4 px-4 py-1 motion-reduce:flex">
         {employers.map(({ name, url }) => (
           <li key={name}>
             <CareerLink name={name} url={url} />
@@ -179,7 +170,7 @@ function HeadlineStrip() {
 
 function Matches({ matches }: { matches: Employer[] }) {
   return (
-    <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+    <ul className="mt-4 grid max-h-96 overflow-y-auto gap-3 sm:grid-cols-3">
       {matches.map(({ name, sector, url }) => (
         <li
           key={name}
@@ -194,10 +185,11 @@ function Matches({ matches }: { matches: Employer[] }) {
   );
 }
 
-export function CareerDirectory() {
+export const CareerDirectory = memo(function CareerDirectory() {
+  const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const term = query.trim().toLowerCase();
-  const matches = employers.filter(({ name }) => name.toLowerCase().includes(term));
+  const matches = employers.filter(({ name, sector }) => (name + ' ' + sector).toLowerCase().includes(term));
   return (
     <section aria-label="Company career sites" className="mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -205,7 +197,7 @@ export function CareerDirectory() {
         <label className="flex w-full min-w-0 flex-col gap-1.5 text-sm font-semibold sm:max-w-64">
           Find a company
           <input
-            placeholder="Company name"
+            placeholder="Company name or sector"
             autoComplete="off"
             className={`${inputClass} font-normal focus:outline-3 focus:outline-solid focus:outline-focus focus:outline-offset-2`}
             value={query}
@@ -213,18 +205,24 @@ export function CareerDirectory() {
           />
         </label>
       </div>
-      <p className="mt-2 text-sm text-ink-muted">
-        {employers.length} companies. Open an employer’s site in a new tab to check current openings. Your search and
-        resume stay here.
-      </p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-ink-muted">
+          {employers.length} companies · Official career sites open in a new tab.
+        </p>
+        {!term && (
+          <Button variant="secondary" aria-expanded={expanded} onPress={() => setExpanded(!expanded)}>
+            {expanded ? 'Collapse directory' : 'Show all companies'}
+          </Button>
+        )}
+      </div>
       <output className="mt-3 block text-sm text-ink-muted">
         {term &&
           (matches.length
             ? `${matches.length} ${matches.length === 1 ? 'company' : 'companies'}`
             : 'No company found. Try another name or clear the search.')}
       </output>
-      {!term && <HeadlineStrip />}
-      {term && matches.length > 0 && <Matches matches={matches} />}
+      {!term && !expanded && <HeadlineStrip />}
+      {(term || expanded) && matches.length > 0 && <Matches matches={matches} />}
     </section>
   );
-}
+});

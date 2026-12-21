@@ -1,4 +1,16 @@
-# JD-02 review · 14 December 2026
+# JD-02 review · 21 December 2026
+
+## Himalayas pilot for GitHub Pages
+
+The owner requested current listings and approved a daily Pages refresh. The [API](https://himalayas.app/api) permits anonymous search and [section 113](https://himalayas.app/terms) covers display in our own app, attribution, cache and expiry. See [operating limits](README.md). The earlier decision below still applies to the unapproved providers. General release and broader JD-02 acceptance remain open.
+
+- The [adapter](../../apps/web/scripts/job-discovery/himalayas.ts) accepts only India-eligible records, valid timestamps, plain text and an unchanged HTTPS Himalayas posting route matching the source ID. It deduplicates by posting path. No logos, HTML, applicant information or full API payloads are stored. Per-page limits are 20 records, 2 MB and 12 seconds with a one-minute overall deadline.
+- The local Pages build on 2026-12-21 at 12:53:58 IST completed all eight queries. It produced 107 distinct openings from 76 employers, 59,932 bytes. Records were unexpired at validation. The UI loaded eight at a time and found 14 matches for “data”. Counts change with each build.
+- Nine direct automated job-page requests received HTTP 403. A separate web check opened the [Miratech example](https://himalayas.app/companies/miratech/jobs/junior-devops-engineer?utm_source=api) and other postings. A valid provider ID does not establish that a person can still apply. Confirm a sample on actual phones and desktops before production. No challenge bypass or test application.
+- Local verification passed eight job unit tests, eight desktop and mobile Chromium tests including accessibility and privacy, and a real-data browser check across 320, 390, 768 and 1280 px. Reconnect restored the list. No offsite requests were seen while filtering.
+- To reproduce, run `pnpm exec vitest run --project web src/features/jobs/` and `pnpm exec playwright test e2e/jobs.spec.ts` from Resume Maker. Browser tests intercept external navigation and use synthetic job data. Only the Pages production build uses the public feed. Check the post-deploy clock and new listings on Pages before accepting the release.
+
+## Historical review · 14 December 2026
 
 **Decision: hold live acquisition and catalog integration.** The separately approved [career directory](CAREER_LINKS.md) uses fixed links only. The owner accepted the JD-01 automated development baseline and authorized JD-02 subject to the [zero-cost roadmap](DEVELOPMENT_ROADMAP.md). The offline portion is testable. No source has passed the commercial permission and no-fee checks. This is an interim finding. JD-02 acceptance, JD-03, manual UAT and public release remain open.
 

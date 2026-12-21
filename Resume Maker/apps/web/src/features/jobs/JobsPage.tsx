@@ -6,10 +6,11 @@ import { Button, ButtonLink } from '../../components/ui/Button.tsx';
 import { inputClass } from '../../components/ui/field.tsx';
 import { Tabs } from '../../components/ui/Overlay.tsx';
 import { useResumeList } from '../library/useResumeList.ts';
+import { LiveListings, emptyFilters, type Filters } from './LiveListings.tsx';
 import { CareerDirectory } from './CareerDirectory.tsx';
 import type { LocalStore } from '../../repositories/local/store.ts';
 
-const experienceLevels = ['Fresher', '0–1 years', '1–3 years', '3–5 years', '5–8 years', '8+ years'];
+const experienceLevels = ['Fresher', 'Mid-level', 'Senior', 'Manager', 'Director', 'Executive'];
 type Selection = { id: string; role: string };
 type PickerProps = { selected: Selection; onChange: (value: Selection) => void };
 const none = { id: '', role: '' };
@@ -57,6 +58,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
   const [location, setLocation] = useState('');
   const [experience, setExperience] = useState('');
   const [useResume, setUseResume] = useState(Boolean(selected.id));
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [summary, setSummary] = useState<string>();
   return (
     <>
@@ -66,6 +68,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
         className="rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
+          setFilters({ role: role.trim() || selected.role, location: location.trim(), level: experience });
           setSummary(
             [role.trim() || selected.role, location.trim(), experience].filter(Boolean).join(' · ') ||
               'All opportunities',
@@ -74,8 +77,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
       >
         <h2 className="text-xl font-semibold">Job search</h2>
         <p className="mt-1 mb-4 text-sm text-ink-muted">
-          Preview your criteria locally. Live listings are not connected yet. Use the company links above to browse
-          openings.
+          Search recent remote jobs open to applicants in India. Your filters and resume stay on this device.
         </p>
         <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
           {/* Native labels keep the accessible name stable after Firefox focus changes (JD-UAT-001). */}
@@ -83,7 +85,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
             Role
             <input
               className={jobInputClass}
-              placeholder="Job title or skill"
+              placeholder="Job title, skill or company"
               value={role}
               onChange={(event) => setRole(event.target.value)}
             />
@@ -92,7 +94,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
             Location
             <input
               className={jobInputClass}
-              placeholder="City, country or remote"
+              placeholder="India, remote or city in posting"
               value={location}
               onChange={(event) => setLocation(event.target.value)}
             />
@@ -106,7 +108,9 @@ export function JobSearch({ selected, onChange }: PickerProps) {
             >
               <option value="">Any experience</option>
               {experienceLevels.map((value) => (
-                <option key={value}>{value}</option>
+                <option key={value} value={value}>
+                  {value === 'Fresher' ? 'Fresher / entry-level' : value}
+                </option>
               ))}
             </select>
           </label>
@@ -140,6 +144,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
               setExperience('');
               setUseResume(false);
               onChange(none);
+              setFilters(emptyFilters);
               setSummary(undefined);
             }}
           >
@@ -150,6 +155,7 @@ export function JobSearch({ selected, onChange }: PickerProps) {
       <div aria-live="polite" className="text-center wrap-anywhere">
         {summary && <p className="mt-4 font-semibold">Search: {summary}</p>}
       </div>
+      <LiveListings filters={filters} />
     </>
   );
 }
@@ -160,7 +166,7 @@ export function JobsPage() {
   return (
     <Page
       title="Find your next opportunity"
-      intro={<p>Explore company career sites. Each employer lists current openings on its own website.</p>}
+      intro={<p>Explore employer career sites or search remote openings for India.</p>}
     >
       <Tabs
         label="Careers workspace"
@@ -172,17 +178,27 @@ export function JobsPage() {
             content: (
               <div className="grid gap-4">
                 <ResumePicker {...picker} />
-                <p>
-                  Recommendations need a selected resume and a connected job source. Live listings are not available
-                  yet.
-                </p>
+                {selected.role.trim() ? (
+                  <>
+                    <p>
+                      Openings matching your target role of <strong>{selected.role}</strong>.
+                    </p>
+                    <LiveListings filters={{ ...emptyFilters, role: selected.role }} />
+                  </>
+                ) : (
+                  <p>
+                    {selected.id
+                      ? 'Add a target role to your resume to see matching openings.'
+                      : 'Choose a resume to find openings based on its target role.'}
+                  </p>
+                )}
               </div>
             ),
           },
           {
             id: 'saved',
             label: 'Saved Jobs',
-            content: <p>Bookmarking will be available when saved jobs are enabled.</p>,
+            content: <p>Saving jobs is planned. For now, bookmark a posting in your browser.</p>,
           },
           {
             id: 'applications',

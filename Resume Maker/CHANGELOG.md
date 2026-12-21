@@ -8,6 +8,8 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-21 12:58:59 IST · JD-02 · GitHub Pages Careers now lists India-eligible remote roles from Himalayas with local filtering, target-role suggestions, source links, expiry and freshness checks. Added a daily Pages refresh for the public repo. Expanded the employer banner from 12 to 81 destinations with sector search and a static directory. [Pilot evidence](docs/job-discovery/JD02_REVIEW.md).
+
 - 2026-12-21 07:52:23 IST · RG-07C · Fixed a blank PDF preview on browsers missing ArrayBuffer.transferToFixedLength. Added a check for visible PDF content and waited for the imported preview before closing the test.
 
 - 2026-12-21 07:31:20 IST · RG-07C · Studio avoids redrawing unchanged controls during edits. The first preview starts on open. Subsequent edits retain the 300 ms pause. PDF downloads reuse the matching preview and regenerate when edits are newer. Word export remains independent.
