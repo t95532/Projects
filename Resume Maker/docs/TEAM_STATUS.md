@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 23:39:01 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-22 00:21:41 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -493,3 +493,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Owner request:** at laptop widths the Content tab showed the compact Sections menu; the owner wants the left Sections list there too.
 - **Change:** the list (and the three-column grid) now starts at 1024 CSS px, the same breakpoint as the side-by-side preview (`EditorPage.tsx` uses `wide` for both; `SectionNavigation.tsx` shows the rail from `lg`). From 1024 to 1279 px the columns are 9.5 rem, the form and 22 rem; from 1280 px unchanged (11 rem, form, 27 rem). Below 1024 px the compact menu remains. The rail is still gated by the CSS breakpoint, so the immediate-reflow behaviour from 20 Dec is kept.
 - **Checks:** form width 432 px at 1024 and 560 px at 1152; no horizontal overflow at 1000 to 1366 px. Lint, types, 50 editor unit tests and the "reflows at 320" and "Studio navigation" browser tests passed on desktop Chromium, desktop WebKit, tablet WebKit and mobile Chromium. `e2e/editor.spec.ts` now expects the list from 1024 px.
+
+## 🟠 2026-12-22 00:21:41 IST (UTC+05:30) · Claude · Cloudflare Pages checkpoint cbfdf58
+
+- The owner approved one more Cloudflare deployment. The [publish job](https://github.com/t95532/Projects/actions/runs/50873193844) promoted [cbfdf58](https://github.com/t95532/Projects/commit/cbfdf5846b019da6a7cd3e7f6c3806077ce5579e) to [ProgressMiles](https://progressmiles.pages.dev/) on 2026-12-22 at about 00:19 IST, after [run 50870690963](https://github.com/t95532/Projects/actions/runs/50870690963) passed. Rollback target: [34976367](https://34976367.progressmiles.pages.dev/) (aa2b302).
+- Live checks: Sections list from 1024 px, refreshed Careers snapshot (565 openings, hidden after 2026-12-29 00:16 IST unless updated), headers unchanged, and the 15-step journey passed on desktop Chromium. Details and rollback: [DEPLOYMENT.md](DEPLOYMENT.md).
+- Also since the last note: workflow actions are pinned to commit SHAs (cbfdf58). The one-time workflow has been removed; normal publishing is GitHub Pages only.
