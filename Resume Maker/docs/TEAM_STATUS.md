@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-21 19:53:13 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
+**Last updated:** 2026-12-21 20:21:37 IST (UTC+05:30) · **From:** ⚫ ChatGPT · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -464,3 +464,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - Reproduced the unchanged 565 results with a blank target role and a Data Scientist headline. Careers had only read library metadata. Selecting a saved document now applies its role and visible professional skills immediately. The same selection drives Recommended. See [search behavior](job-discovery/README.md#search-with-a-saved-resume).
 - [Local verification](job-discovery/JD02_REVIEW.md) covers two different resumes, blank target roles, skill overlap, edits in another tab and irrelevant employer names. Check the [GitHub workflow](https://github.com/t95532/Projects/actions/workflows/applymate.yml) for browser gates and Pages publication. The source, refresh schedule, Cloudflare and saved documents are unchanged.
 - Rollback checkpoint [bdb3bc0](https://github.com/t95532/Projects/commit/bdb3bc08f1734bd8fd623a64a6120dde32a0b13f). Revert this fix on main to roll back. Keep the pilot in Pages UAT pending owner review of match quality and employer availability.
+
+## ⚫ 2026-12-21 20:21:37 IST (UTC+05:30) · ChatGPT · Cloudflare Pages checkpoint
+
+- The owner approved one deployment through [aa2b302](https://github.com/t95532/Projects/commit/aa2b302f959c247d993f81ef70ccc0966929f373). The [publish job](https://github.com/t95532/Projects/actions/runs/50826115647) finished on 2026-12-21 at 20:18:26 IST. [ProgressMiles](https://progressmiles.pages.dev/) serves [deployment 34976367](https://34976367.progressmiles.pages.dev/). The [original tests](https://github.com/t95532/Projects/actions/runs/50821450663) passed after one WebKit retry for Backup and restore.
+- Verified the main address and the deployment address serve identical HTML, service worker and jobs data. Live Chromium checks with synthetic resumes returned 52 Data Scientist results (28 title matches), 17 Recruiter results and the same 52 on Recommended. Direct Careers, My resumes and Privacy navigation passed. The analytics script was suppressed during the synthetic test. Real-device upgrade and owner relevance checks remain open.
+- [Rollback and freshness](DEPLOYMENT.md) are documented. The one-time workflow has been removed. GitHub Pages retains its daily refresh. No later Cloudflare deployment or recurring refresh is authorized by this checkpoint.

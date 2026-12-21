@@ -1,6 +1,13 @@
-# Deployment · GitHub Pages only
+# Deployment · GitHub Pages and the Cloudflare checkpoint
 
-As of 2026-12-19 20:37:22 IST (UTC+05:30), pushes to main and manual runs publish only to [GitHub Pages](https://t95532.github.io/Projects/) after the existing gates. Cloudflare deployment is suspended until explicit owner confirmation. Do not rerun historical dual-deployment workflows. To restore the checkpoint, restore only the Resume Maker directory from bee8307 and retain the current GitHub Pages workflow and deployment instructions.
+**2026-12-21 20:21:37 IST (UTC+05:30)** · ⚫ ChatGPT
+
+On 21 December 2026 at 20:18:26 IST the [one-time publish job](https://github.com/t95532/Projects/actions/runs/50826115647) promoted [aa2b302](https://github.com/t95532/Projects/commit/aa2b302f959c247d993f81ef70ccc0966929f373) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). The [deployment address](https://34976367.progressmiles.pages.dev/) identifies this version. It uses the root path, real response headers, offline assets and the existing Web Analytics setting. The one-time workflow checked the project and previous deployment before upload and was removed after verification.
+
+- **Normal publishing.** Pushes, manual runs and daily refreshes still publish only to [GitHub Pages](https://t95532.github.io/Projects/) after the existing checks. Further Cloudflare updates require owner confirmation. Do not rerun historical dual-deployment workflows.
+- **Rollback.** The previous Cloudflare deployment was [955f93e8](https://955f93e8.progressmiles.pages.dev/), built from [bee8307](https://github.com/t95532/Projects/commit/bee83076147f0dc8ba722d429d8c03bde454ccc7). Its service worker matched the live site before promotion. If rollback is requested, select that deployment in the existing Pages project and verify the main address. Keep the current GitHub Pages workflow. Avoid restoring historical workflows from a source archive.
+- **Careers.** The root build excludes listings by default. After the application checks the publish job verified and copied the same 566-opening snapshot used by GitHub Pages to `/jobs/openings-v2.json` outside the offline cache. Feed timestamp 2026-12-21 20:09:02 IST. Expired records disappear individually. The app hides the entire snapshot after seven days (2026-12-28 20:09 IST) unless refreshed. Refresh listings reads the file on this host. No ongoing Cloudflare data sync was enabled.
+- **Storage.** Saved resumes stay in the original browser and site. Use the backup and restore controls in Privacy to copy them between sites. Never clear site data as part of an upgrade.
 
 ## Historical Cloudflare configuration (inactive)
 
