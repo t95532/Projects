@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-23 16:48:14 IST · Release · Cloudflare checkpoint a3e342a published with owner approval (run 51318556940): hover magnifier, zoom scrolling fix, Careers snapshot shown until 2026-12-30 16:35 IST. Rollback target: the fc63e98 deployment. One-time workflow removed.
 - 2026-12-23 16:12:21 IST · Preview · Hover magnifier on computers with a mouse: a lens follows the pointer over a page and a panel in the middle of the screen shows that part 2.5× larger, drawn from a sharper copy of the page (owner request; like a shop's product photo). "Magnify on hover" turns it off. It ignores clicks and is hidden from screen readers; Zoom and Outline stay the accessible ways to read the page.
 - 2026-12-23 16:12:21 IST · Preview · Zoom above "Fit width" no longer cuts off the left side of the page, and the pages area now fills the height left beside the editor (and in the phone dialog), so both scrollbars stay on screen. The area can be focused and scrolled with the keyboard.
 - 2026-12-23 16:03:47 IST · Release · Cloudflare checkpoint fc63e98 published with owner approval (run 51308803370): update banner, phone section tabs, slow-device typing fix, Careers snapshot of 23 Dec (shown until 2026-12-30 15:51 IST). Rollback target: the cbfdf58 deployment. One-time workflow removed.

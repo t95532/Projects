@@ -1,12 +1,22 @@
 # Deployment · GitHub Pages and the Cloudflare checkpoint
 
+**2026-12-23 16:48:14 IST (UTC+05:30)** · 🟠 Claude
+
+**Current checkpoint (23 Dec 2026, evening).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/51318556940) promoted [a3e342a](https://github.com/t95532/Projects/commit/a3e342a903f893835f37f207bfa392f42ef4c680) (hover magnifier, zoom scrolling fix; ApplyMate [run 51313965518](https://github.com/t95532/Projects/actions/runs/51313965518) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the fc63e98 checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit fc63e98.
+
+- **Careers.** The same 570-opening snapshot as GitHub Pages (feed timestamp 2026-12-23 16:35:49 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2026-12-30 16:35 IST**.
+- **Checked live afterwards:** the feed (570 openings, same timestamp); "Magnify on hover" and the magnifier layer, the section tabs and the update banner are in the served files; the security policy header is present.
+- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+
+### Previous checkpoint (23 Dec 2026, afternoon)
+
 **2026-12-23 16:03:47 IST (UTC+05:30)** · 🟠 Claude
 
-**Current checkpoint (23 Dec 2026).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/51308803370) promoted [fc63e98](https://github.com/t95532/Projects/commit/fc63e985c866615e183a26b29e507d876f491655) (update banner, sideways section tabs on phones, slow-device typing fix, per-attempt Pages upload; ApplyMate [run 51306658163](https://github.com/t95532/Projects/actions/runs/51306658163) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the cbfdf58 checkpoint (by its recorded commit, not its address). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit cbfdf58. The new deployment is listed above it.
+With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/51308803370) promoted [fc63e98](https://github.com/t95532/Projects/commit/fc63e985c866615e183a26b29e507d876f491655) (update banner, sideways section tabs on phones, slow-device typing fix, per-attempt Pages upload; ApplyMate [run 51306658163](https://github.com/t95532/Projects/actions/runs/51306658163) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the cbfdf58 checkpoint (by its recorded commit, not its address). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit cbfdf58. The new deployment is listed above it.
 
-- **Careers.** The same 570-opening snapshot as GitHub Pages was validated and copied to `/jobs/openings-v2.json` outside the offline cache (feed timestamp 2026-12-23 15:51:41 IST). Without another approved update, the app hides it after seven days: **2026-12-30 15:51 IST**.
+- **Careers.** The same 570-opening snapshot as GitHub Pages was validated and copied to `/jobs/openings-v2.json` outside the offline cache (feed timestamp 2026-12-23 15:51:41 IST). Without another approved update, the app would have hidden it after seven days (2026-12-30 15:51 IST); superseded by the a3e342a snapshot.
 - **Checked live afterwards:** the feed (570 openings, same timestamp), the update banner text, the "Jump to section" tabs and the service worker's `skip-waiting` message are in the served files; the security policy header is unchanged.
-- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+- The one-time workflow was removed in the next commit.
 
 ### Previous checkpoint (22 Dec 2026)
 
