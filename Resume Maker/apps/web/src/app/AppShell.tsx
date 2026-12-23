@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useHref, useLocation, useNavigate } from 'react-
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { APP_NAME } from '../components/Page.tsx';
 import { markRouteFocus } from '../components/routeFocus.ts';
+import { focusNow, movedIntoField } from '../lib/focusGuard.ts';
 import { ToastRegion } from '../components/ui/Toast.tsx';
 import { TemporaryModeBanner } from './StorageNotice.tsx';
 import { UpdateBanner } from './UpdateBanner.tsx';
@@ -35,12 +36,15 @@ function useRouteFocus(): string {
     if (previousPath.current === location.pathname) return target ? revealSection(target, false) : undefined;
     previousPath.current = location.pathname;
     let cancelReveal: (() => void) | undefined;
+    const before = focusNow();
     // Wait one frame so the new route has rendered and set document.title.
     const id = requestAnimationFrame(() => {
+      setAnnouncement(document.title);
+      // Someone already typing in a field of the new page keeps their place (slow devices, lib/focusGuard.ts).
+      if (movedIntoField(before)) return;
       const heading = document.querySelector<HTMLElement>('main [data-route-heading]');
       heading?.focus();
       markRouteFocus();
-      setAnnouncement(document.title);
       window.scrollTo(0, 0);
       // A link to a section (/privacy#your-data) lands on that section and moves focus to it.
       if (target) cancelReveal = revealSection(target, true);
@@ -62,7 +66,10 @@ function useRouteFocus(): string {
 function revealSection(id: string, moveFocus: boolean): () => void {
   let frame = 0;
   let tries = 0;
+  const before = focusNow();
   const step = () => {
+    // Waiting for the section can take a while: if the person has meanwhile moved into a field, leave them there.
+    if (movedIntoField(before)) return;
     const el = document.getElementById(id);
     if (!el) {
       if (++tries < 120) frame = requestAnimationFrame(step);

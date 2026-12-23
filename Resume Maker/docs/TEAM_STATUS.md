@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-22 00:53:03 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-23 15:14:16 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -512,3 +512,10 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Owner choice:** below 1024 CSS px the native Sections `<select>` is replaced by `SectionTabs` (`SectionNavigation.tsx`): a `nav` named "Jump to section" with the same "Jump to …" buttons as the rail, in its own row at the bottom of the sticky toolbar, scrolling sideways with snap points. The rail and tabs share `useActiveSection` and `useKeepCurrentInView`.
 - **Focus not obscured:** the toolbar measures itself and sets `--toolbar-height` on `[data-sticky-toolbar-scope]`; `index.css` uses it for `scroll-margin-top` (fallbacks 15 rem / 6 rem).
 - **Tests:** `e2e/editor.spec.ts` "Studio navigation … section navigation" now presses the buttons at every width. Editor and coverage specs pass on mobile Chromium, mobile WebKit and tablet WebKit (60 passed, 6 skipped as designed); navigation and 320 px reflow pass on desktop Chromium and WebKit; 50 editor unit tests pass.
+
+## 🟠 2026-12-23 15:14:16 IST (UTC+05:30) · Claude · Safari text loss found and fixed (focus moved after typing began)
+
+- **Cause:** several focus moves wait a frame before running: route heading focus in `AppShell` `useRouteFocus`, `revealSection`, and `jump` and `focusLater` in `EditorPage`. On a slow device the person can click a field and start typing before that frame runs; focus was then pulled to the heading or another field, so the rest of the letters were lost or landed elsewhere. Reproduced in WebKit and Chromium by delaying `requestAnimationFrame` by 300 to 600 ms and typing at 90 ms per key ("Asha Rao" became "As"; "Team award." split into Details "Te" and Title "am award.").
+- **Fix:** new `lib/focusGuard.ts` (`focusNow`, `movedIntoField`). Each late move records the focused element first and does nothing if focus has since moved into a text field. The route title is still announced.
+- **Tests:** `lib/focusGuard.test.ts` (2) and the e2e test "typing straight away on a slow device keeps every letter in the field it was typed in" (600 ms frame delay). With the guard switched off the e2e test fails on desktop Chromium and mobile WebKit; with it on, editor, shell, data and library specs pass on desktop Chromium, mobile WebKit and tablet WebKit (170 passed, 4 skipped as designed); lint, typecheck and 106 unit tests pass.
+- **CI:** this explains the WebKit failures on GitHub (data.spec restored name empty on 4 and 23 Dec; achievement text on 21 and 23 Dec). Today's scheduled run 51291168064 failed on them, so the 23 Dec Careers list was not published; the next passing run publishes it.

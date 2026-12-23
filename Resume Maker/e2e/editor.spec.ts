@@ -406,6 +406,37 @@ test('role suggestions are opt-in, undoable and persist only confirmed content',
   await expect(field('Skills')).toHaveValue('Python, SQL');
 });
 
+test('typing straight away on a slow device keeps every letter in the field it was typed in', async ({ page }) => {
+  // Frames arrive late, as on a slow phone: focus moves made "a frame later" (to the page heading after opening a
+  // resume, to a new entry's first field) used to land mid-word, losing letters or moving them to another field
+  // (GitHub WebKit, 2026-12-04 to 2026-12-23). lib/focusGuard.ts keeps the person's place.
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => raf(() => setTimeout(() => raf(cb), 600));
+  });
+  await page.goto('/resumes');
+  await page.getByRole('button', { name: 'Create resume' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Create a resume' });
+  await dialog.getByRole('textbox', { name: /Resume name/ }).fill('Data Analyst');
+  await dialog.getByRole('button', { name: 'Create resume' }).click();
+  const fullName = page.getByRole('textbox', { name: /Full name/ });
+  await fullName.click();
+  await page.keyboard.type('Asha Rao', { delay: 90 });
+  await expect(fullName).toBeFocused();
+  await expect(fullName).toHaveValue('Asha Rao');
+
+  await page.getByRole('button', { name: 'Add section' }).click();
+  await page.getByRole('menuitem', { name: 'Achievements' }).click();
+  const award = section(page, 'Achievements');
+  await award.getByRole('button', { name: 'Add achievement' }).click();
+  const details = award.getByRole('textbox', { name: /Details/ });
+  await details.click();
+  await page.keyboard.type('Team award.', { delay: 90 });
+  await expect(details).toBeFocused();
+  await expect(details).toHaveValue('Team award.');
+  await expect(award.getByRole('textbox', { name: /^Achievement/ })).toHaveValue('');
+});
+
 test('writing guidance preserves work, project and achievement text', async ({ page }) => {
   await newResume(page);
   await page.getByRole('combobox', { name: 'Career stage' }).selectOption('Career change');

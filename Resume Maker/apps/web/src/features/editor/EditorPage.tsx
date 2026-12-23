@@ -11,6 +11,7 @@ import {
   type ResumeDocument,
 } from '@applymate/resume-schema';
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { focusNow, movedIntoField } from '../../lib/focusGuard.ts';
 import { useNavigate, useParams } from 'react-router';
 import { Loading, StorageNotice } from '../../app/StorageNotice.tsx';
 import { useStoreState } from '../../app/StoreProvider.tsx';
@@ -233,9 +234,10 @@ export function Editor({
         next.delete(id);
         return next;
       });
+    const before = focusNow();
     requestAnimationFrame(() => {
       const el = document.getElementById(item.target);
-      if (!el) return;
+      if (!el || movedIntoField(before)) return;
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'start' });
     });
@@ -243,7 +245,10 @@ export function Editor({
   const [message, setMessage] = useState({ text: '', n: 0 });
   const announce = useCallback((text: string) => setMessage((m) => ({ text, n: m.n + 1 })), []);
   const focusLater = useCallback((ids: readonly string[]) => {
+    const before = focusNow();
     requestAnimationFrame(() => {
+      // Someone who already moved into another field (slow devices) keeps typing there (lib/focusGuard.ts).
+      if (movedIntoField(before)) return;
       for (const id of ids) {
         const el = document.getElementById(id);
         if (el && !el.matches(':disabled') && !el.closest('[hidden]')) {
