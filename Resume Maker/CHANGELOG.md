@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-23 15:42:43 IST · Release · GitHub Pages publishing now names its upload per attempt, so "Re-run failed jobs" can publish (run 51301567002 failed twice with "Multiple artifacts named github-pages" after GitHub briefly could not find the first upload).
 - 2026-12-23 15:14:16 IST · Studio · Typing straight away on a slow phone or computer no longer loses letters or sends them into another field. Focus moves that run a moment later (the page heading after opening a resume, the first field of a new entry, jumping to a section, revealing a named section) now give way if the person has already moved into a text field. New unit test for the check and a browser test that delays screen updates by 600 ms and types at 90 ms per key. This was the cause of the occasional WebKit failures on GitHub (empty restored name since 4 Dec, achievement text split across Title and Details on 21 and 23 Dec).
 - 2026-12-22 00:53:03 IST · Studio · Phones and tablets (below 1024 CSS px) get a row of section tabs that scrolls sideways in the sticky toolbar instead of the compact Sections menu (owner choice). The current section is highlighted and kept in view; tapping a tab expands and focuses the section. The toolbar now publishes its height (`--toolbar-height`), so a section you jump to always lands below it. Checked on iPhone 14, Pixel 7, iPad and 320 px: no page overflow, headings clear of the toolbar.
 
