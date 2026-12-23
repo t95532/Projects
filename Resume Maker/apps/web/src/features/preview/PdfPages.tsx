@@ -8,7 +8,9 @@
 // The legacy build: it includes what older browsers lack (Uint8Array.toHex arrived only in Chrome 140; an
 // Android phone failed with "a.toHex is not a function", 2026-12-04). The modern build assumes the newest browsers.
 import type * as PdfJsModule from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { lensFor, MAGNIFY, panelSize, sourceRect } from './magnifier.ts';
 import { withTimeLimit } from '../../lib/timeLimit.ts';
 
 type PdfJs = typeof PdfJsModule;
@@ -91,13 +93,20 @@ export type PdfPagesProps = {
   bytes: Uint8Array;
   /** 1 = fit the panel width. */
   zoom: number;
+  /** Show the hover magnifier (mouse only; the caller checks that the device has one). */
+  magnify?: boolean;
   /** Called when the pages of ytes are on screen. */
   onPageCount: (n: number, bytes: Uint8Array) => void;
   onError: (message: string) => void;
 };
 
-export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
+/** Longest side of the sharper page picture drawn for the magnifier, in device pixels (memory on small laptops). */
+const MAGNIFIER_MAX_PX = 2400;
+
+export function PdfPages({ bytes, zoom, magnify = false, onPageCount, onError }: PdfPagesProps) {
   const host = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const [magnifier] = useState(createMagnifier);
   const [width, setWidth] = useState(0);
 
   // Reuse only the parser worker across sequential renders. Each document
@@ -125,7 +134,7 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
   }, []);
 
   useEffect(() => {
-    const el = host.current;
+    const el = sheet.current;
     if (!el || width === 0) return;
     let cancelled = false;
     let timedOut = false;
@@ -164,6 +173,7 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
         }
         if (cancelled || timedOut) return;
         el.replaceChildren(...pages);
+        magnifier.reset(bytes);
         onPageCount(pdf.numPages, bytes);
       } finally {
         // Destroy only after this document's own operations have finished: destroying a document in the
@@ -189,6 +199,172 @@ export function PdfPages({ bytes, zoom, onPageCount, onError }: PdfPagesProps) {
     return () => {
       cancelled = true;
     };
-  }, [bytes, zoom, width, onPageCount, onError]);
-  return <div ref={host} data-pdf-pages className="flex flex-col items-center gap-4" />;
+  }, [bytes, zoom, width, magnifier, onPageCount, onError]);
+  // The host only measures the width. The pages sit in a sheet that is as wide as the widest page and centred
+  // while it fits; zoomed wider than the panel it starts at the left edge, so every side can be scrolled to.
+  // (Centring an overflowing page cut off its left side, out of scroll reach: owner report, 2026-12-23.)
+  return (
+    <div ref={host} data-pdf-pages>
+      <div
+        ref={sheet}
+        className="mx-auto flex w-fit flex-col gap-4"
+        onPointerMove={magnify ? magnifier.move : undefined}
+        onPointerLeave={magnify ? magnifier.hide : undefined}
+      />
+      {magnify ? <MagnifierLayer magnifier={magnifier} /> : null}
+    </div>
+  );
+}
+
+/**
+ * Hover magnifier, like a shop's product photo: a lens follows the mouse over a page and a panel in the middle of the
+ * screen shows that part enlarged ({@link MAGNIFY}×). A sharper picture of the page is drawn on first hover so the
+ * enlargement stays crisp. Purely visual (hidden from assistive technology); Zoom and Outline remain the accessible
+ * ways to read the page. It never takes pointer events, so it cannot block clicks.
+ *
+ * A plain object made once per page view: its state lives outside React and changes on every mouse move.
+ */
+function createMagnifier() {
+  let lens: HTMLDivElement | null = null;
+  let panel: HTMLDivElement | null = null;
+  let view: HTMLCanvasElement | null = null;
+  let bytes: Uint8Array | null = null;
+  let sharp = new Map<number, HTMLCanvasElement | 'pending'>();
+  let last: { canvas: HTMLCanvasElement; x: number; y: number } | null = null;
+  let frame = 0;
+
+  const hide = () => {
+    last = null;
+    cancelAnimationFrame(frame);
+    if (lens) lens.hidden = true;
+    if (panel) panel.hidden = true;
+  };
+
+  /** Draws page n again at MAGNIFY× (capped), off screen, then repaints if the mouse is still there. */
+  const requestSharp = (n: number, cssWidth: number) => {
+    const forBytes = bytes;
+    if (!forBytes) return;
+    sharp.set(n, 'pending');
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const draw = async () => {
+      const pdfjs = await loadPdfJs();
+      const doc = pdfjs.getDocument({ data: forBytes.slice(), enableXfa: false, verbosity: 0 });
+      try {
+        const page = await (await doc.promise).getPage(n);
+        const base = page.getViewport({ scale: 1 });
+        const wanted = (cssWidth * MAGNIFY * ratio) / base.width;
+        const longest = Math.max(base.width, base.height) * wanted;
+        const viewport = page.getViewport({ scale: wanted * Math.min(1, MAGNIFIER_MAX_PX / longest) });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+        if (bytes !== forBytes) return;
+        sharp.set(n, canvas);
+        if (last) paint();
+      } finally {
+        await doc.destroy();
+      }
+    };
+    drawQueue = drawQueue
+      .then(() => withTimeLimit(draw(), DRAW_TIME_LIMIT_MS, DRAW_TIMEOUT_MESSAGE, () => undefined))
+      .catch(() => {
+        /* the magnifier keeps using the on-screen picture */
+      });
+  };
+
+  function paint() {
+    const at = last;
+    if (!at || !lens || !panel || !view || !at.canvas.isConnected) return;
+    const page = at.canvas.getBoundingClientRect();
+    const area = lensFor(page, at.x, at.y, panelSize(window.innerWidth, window.innerHeight));
+    const n = Number(at.canvas.dataset['page']);
+    const better = sharp.get(n);
+    if (better === undefined) requestSharp(n, page.width);
+    const source = better instanceof HTMLCanvasElement ? better : at.canvas;
+    const from = sourceRect(page, area, source.width, source.height);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(area.width * MAGNIFY);
+    const h = Math.round(area.height * MAGNIFY);
+    if (view.width !== Math.round(w * ratio)) view.width = Math.round(w * ratio);
+    if (view.height !== Math.round(h * ratio)) view.height = Math.round(h * ratio);
+    view.style.setProperty('width', `${w}px`);
+    view.style.setProperty('height', `${h}px`);
+    const ctx = view.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, view.width, view.height);
+    ctx.drawImage(source, from.left, from.top, from.width, from.height, 0, 0, view.width, view.height);
+    lens.style.setProperty('left', `${area.left}px`);
+    lens.style.setProperty('top', `${area.top}px`);
+    lens.style.setProperty('width', `${area.width}px`);
+    lens.style.setProperty('height', `${area.height}px`);
+    lens.hidden = false;
+    panel.hidden = false;
+  }
+
+  return {
+    hide,
+    move: (e: ReactPointerEvent<HTMLDivElement>) => {
+      const canvas = e.target;
+      if (e.pointerType !== 'mouse' || !(canvas instanceof HTMLCanvasElement) || !canvas.dataset['page']) {
+        hide();
+        return;
+      }
+      last = { canvas, x: e.clientX, y: e.clientY };
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(paint);
+    },
+    /** New pages on screen: sharper pictures of earlier ones show an older version. */
+    reset: (next: Uint8Array) => {
+      bytes = next;
+      sharp = new Map();
+      hide();
+    },
+    attachLens: (el: HTMLDivElement | null) => {
+      lens = el;
+    },
+    attachPanel: (el: HTMLDivElement | null) => {
+      panel = el;
+    },
+    attachView: (el: HTMLCanvasElement | null) => {
+      view = el;
+    },
+  };
+}
+
+function MagnifierLayer({ magnifier }: { magnifier: ReturnType<typeof createMagnifier> }) {
+  // Hidden on any scroll (the lens is placed in screen coordinates) and when switched off or unmounted.
+  useEffect(() => {
+    const hide = magnifier.hide;
+    window.addEventListener('scroll', hide, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('scroll', hide, { capture: true });
+      hide();
+    };
+  }, [magnifier]);
+  const { attachLens, attachPanel, attachView } = magnifier;
+  return createPortal(
+    <>
+      <div
+        ref={attachLens}
+        hidden
+        aria-hidden="true"
+        data-magnifier-lens
+        className="pointer-events-none fixed z-50 rounded-sm border-2 border-primary bg-primary/10"
+      />
+      <div
+        ref={attachPanel}
+        hidden
+        aria-hidden="true"
+        data-magnifier
+        className="pointer-events-none fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-card bg-white shadow-2xl ring-1 ring-line-strong"
+      >
+        <canvas ref={attachView} className="block" />
+      </div>
+    </>,
+    document.body,
+  );
 }

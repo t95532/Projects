@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Spinner } from '../../components/ui/Spinner.tsx';
 import { notify } from '../../components/ui/Toast.tsx';
 import { downloadBlob } from '../../lib/download.ts';
+import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 import { OutlineView } from './OutlineView.tsx';
 import { documentFileName, RenderCancelledError, type DocumentRenderer } from './renderClient.ts';
 
@@ -51,6 +52,9 @@ export function PreviewPanel({
   const ids = useId();
   const [view, setView] = useState<View>('pages');
   const [zoom, setZoom] = useState(1);
+  /** The hover magnifier is offered only where there is a mouse (desktop and laptop). */
+  const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const [magnify, setMagnify] = useState(true);
   /** Pages on screen, and for which PDF (status says "Updating…" until the current PDF is drawn). */
   const [drawn, setDrawn] = useState<{ bytes: Uint8Array; pages: number } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -148,7 +152,7 @@ export function PreviewPanel({
   const pageCount = drawn?.pages ?? 0;
 
   return (
-    <section aria-labelledby={`${ids}-h`} className="flex flex-col gap-3" data-preview-panel>
+    <section aria-labelledby={`${ids}-h`} className="flex min-h-0 flex-1 flex-col gap-3" data-preview-panel>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={`${ids}-h`} className="text-xl font-semibold text-ink">
           Preview
@@ -215,6 +219,17 @@ export function PreviewPanel({
             </select>
           </div>
         ) : null}
+        {view === 'pages' && hasMouse ? (
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+            <input
+              type="checkbox"
+              checked={magnify}
+              onChange={(e) => setMagnify(e.target.checked)}
+              className="size-4 accent-primary"
+            />
+            Magnify on hover
+          </label>
+        ) : null}
       </div>
 
       {!updating && result.error ? (
@@ -231,17 +246,31 @@ export function PreviewPanel({
       ) : null}
 
       {view === 'pages' ? (
-        <div className={`overflow-auto rounded-card bg-surface-sunken p-3 ${updating ? 'opacity-70' : ''}`}>
+        // The pages area takes the height left on screen (the panel is a column inside a screen-high box), so both
+        // scrollbars stay visible when zoomed in; the sideways one used to sit below the last page, out of sight. Keyboard users can scroll it: it is focusable and named.
+        <section
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable area must be reachable by keyboard (axe scrollable-region-focusable)
+          tabIndex={0}
+          aria-label="Pages"
+          data-pages-viewport
+          className={`min-h-60 overflow-auto rounded-card bg-surface-sunken p-3 focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-solid ${updating ? 'opacity-70' : ''}`}
+        >
           {result?.bytes ? (
             <Suspense fallback={<Spinner label="Loading the preview" />}>
-              <PdfPages bytes={result.bytes} zoom={zoom} onPageCount={onPageCount} onError={onDrawError} />
+              <PdfPages
+                bytes={result.bytes}
+                zoom={zoom}
+                magnify={hasMouse && magnify}
+                onPageCount={onPageCount}
+                onError={onDrawError}
+              />
             </Suspense>
           ) : (
             <div className="flex min-h-40 items-center justify-center">
               {updating ? <Spinner label="Creating the preview" /> : null}
             </div>
           )}
-        </div>
+        </section>
       ) : (
         <OutlineView resume={doc} />
       )}

@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-23 16:03:47 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-23 16:12:21 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -524,3 +524,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 
 - **GitHub Pages:** run 51301567002 (76f504e) passed every test but GitHub could not find its upload; "Re-run failed jobs" then failed with "Multiple artifacts named github-pages". `applymate.yml` now names the upload per attempt (fc63e98); run 51306658163 passed and published, including the 23 Dec Careers list.
 - **Cloudflare:** owner-approved one-time publish of fc63e98 (run 51308803370). It checked that cbfdf58 was live first; that deployment is the rollback target. Careers snapshot shown until 2026-12-30 15:51 IST. Details in [DEPLOYMENT.md](DEPLOYMENT.md). The one-time workflow is removed.
+
+## 🟠 2026-12-23 16:12:21 IST (UTC+05:30) · Claude · Preview: hover magnifier and zoom scrolling fixed
+
+- **Magnifier (owner request):** `features/preview/magnifier.ts` (geometry, unit-tested) and `createMagnifier` / `MagnifierLayer` in `PdfPages.tsx`. Offered only where `(hover: hover) and (pointer: fine)` matches; mouse pointer events only. The lens and the centre panel are portalled to `body`, `aria-hidden`, `pointer-events: none`, and hidden on scroll or when the mouse leaves. Positions use CSSOM (`style.setProperty`), so the security policy is unaffected. A sharper copy of the hovered page is drawn once through the shared draw queue (at most 2400 device px on its longest side).
+- **Zoom fix (owner report):** pages were centred with `items-center`, which pushed a page wider than the panel off the left edge, out of scroll reach. They now sit in a `mx-auto w-fit` sheet. The pages area is a focusable section named "Pages" that fills the preview column (`EditorPage` sticky column is now a fixed-height flex column; the phone dialog body is a flex column), so the sideways scrollbar is on screen.
+- **Tests:** `magnifier.test.ts` (3) and two `preview.spec.ts` tests (every edge reachable at 200%; magnifier shows, sits in the middle, ignores the pointer, hides, and can be switched off). Preview tests pass on desktop Chromium, Firefox, WebKit and tablet WebKit (the magnifier test is skipped where there is no mouse).

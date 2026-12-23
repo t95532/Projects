@@ -57,6 +57,92 @@ test.describe('wide screens: preview beside the editor', () => {
     await expect(preview.getByRole('heading', { level: 4, name: 'PROFESSIONAL SUMMARY' })).toBeVisible();
   });
 
+  test('zoomed past the panel width, every side of the page can be scrolled to (owner report, 2026-12-23)', async ({
+    page,
+  }) => {
+    await newResume(page);
+    await fillBasics(page);
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    const fit = (await pages(page).first().boundingBox())?.width ?? 0;
+    await preview.getByRole('combobox', { name: 'Zoom' }).selectOption('2');
+    await expect.poll(async () => (await pages(page).first().boundingBox())?.width ?? 0).toBeGreaterThan(fit * 1.8);
+
+    const area = preview.getByRole('region', { name: 'Pages' });
+    const sizes = () =>
+      area.evaluate((el) => ({
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      }));
+    const s = await sizes();
+    expect(s.scrollWidth).toBeGreaterThan(s.clientWidth);
+    // The area scrolls up and down itself, so its sideways scrollbar is on screen.
+    expect(s.scrollHeight).toBeGreaterThan(s.clientHeight);
+    // Once the page is scrolled and the preview column sticks, the whole area (with its sideways scrollbar) is on
+    // screen and inside the column.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const column = preview.locator('> div');
+    await expect
+      .poll(async () => {
+        const [a, c] = await Promise.all([area.boundingBox(), column.boundingBox()]);
+        return a && c ? Math.round(c.y + c.height - (a.y + a.height)) : -1;
+      })
+      .toBeGreaterThanOrEqual(0);
+    const box = await area.boundingBox();
+    expect(box && box.y + box.height).toBeLessThanOrEqual(900);
+
+    // Scrolled fully left, the page's left edge is visible; fully right, its right edge.
+    const edges = async (left: number) => {
+      await area.evaluate((el, x) => el.scrollTo({ left: x, top: 0 }), left);
+      const [a, c] = await Promise.all([area.boundingBox(), pages(page).first().boundingBox()]);
+      return { area: a, canvas: c };
+    };
+    const start = await edges(0);
+    expect(start.canvas?.x ?? 0).toBeGreaterThanOrEqual((start.area?.x ?? 0) - 1);
+    const end = await edges(1e6);
+    expect((end.canvas?.x ?? 0) + (end.canvas?.width ?? 0)).toBeLessThanOrEqual(
+      (end.area?.x ?? 0) + (end.area?.width ?? 0) + 1,
+    );
+    // Keyboard users can reach the area to scroll it.
+    await expect(area).toHaveAttribute('tabindex', '0');
+  });
+
+  test('hovering a page with a mouse shows that part enlarged in the middle of the screen', async ({ page }) => {
+    await newResume(page);
+    await fillBasics(page);
+    const hasMouse = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    test.skip(!hasMouse, 'Mouse-only feature: phones and tablets do not offer it');
+    const preview = page.getByRole('complementary', { name: 'Preview and download' });
+    await expect(status(page)).toHaveText('1 page', { timeout: 30_000 });
+    const magnifier = page.locator('[data-magnifier]');
+    const lens = page.locator('[data-magnifier-lens]');
+    await expect(magnifier).toBeHidden();
+
+    const canvas = await pages(page).first().boundingBox();
+    if (!canvas) throw new Error('no page drawn');
+    await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + 60);
+    await expect(magnifier).toBeVisible();
+    await expect(lens).toBeVisible();
+    // The panel sits in the middle of the screen and is larger than the lens.
+    const [panel, glass] = await Promise.all([magnifier.boundingBox(), lens.boundingBox()]);
+    expect(Math.abs((panel?.x ?? 0) + (panel?.width ?? 0) / 2 - 1366 / 2)).toBeLessThan(2);
+    expect(panel?.width ?? 0).toBeGreaterThan((glass?.width ?? 0) * 2);
+    // It never blocks the page: the pointer still reaches the canvas underneath.
+    await expect(magnifier).toHaveCSS('pointer-events', 'none');
+
+    // Leaving the page hides it.
+    await page.mouse.move(5, 5);
+    await expect(magnifier).toBeHidden();
+
+    // It can be switched off.
+    await preview.getByRole('checkbox', { name: 'Magnify on hover' }).uncheck();
+    await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + 60);
+    await page.waitForTimeout(300);
+    await expect(magnifier).toHaveCount(0);
+  });
+
   test('a draw that never finishes is stopped with a clear error, and "Try again" draws the preview (Phase 9 M4)', async ({
     page,
     browserName,

@@ -662,7 +662,7 @@ export function Editor({
               {isProfile && <ProfileCard basics={doc.basics} />}
               {!isProfile && wide ? (
                 <aside aria-label="Preview and download" className="min-w-0">
-                  <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto pr-1">
+                  <div className="sticky top-24 flex h-[calc(100dvh-7rem)] flex-col overflow-auto pr-1">
                     <PreviewPanel doc={doc} renderer={renderer} blockingProblems={blockingProblems} />
                   </div>
                 </aside>
