@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-23 15:14:16 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-23 16:03:47 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -519,3 +519,8 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Fix:** new `lib/focusGuard.ts` (`focusNow`, `movedIntoField`). Each late move records the focused element first and does nothing if focus has since moved into a text field. The route title is still announced.
 - **Tests:** `lib/focusGuard.test.ts` (2) and the e2e test "typing straight away on a slow device keeps every letter in the field it was typed in" (600 ms frame delay). With the guard switched off the e2e test fails on desktop Chromium and mobile WebKit; with it on, editor, shell, data and library specs pass on desktop Chromium, mobile WebKit and tablet WebKit (170 passed, 4 skipped as designed); lint, typecheck and 106 unit tests pass.
 - **CI:** this explains the WebKit failures on GitHub (data.spec restored name empty on 4 and 23 Dec; achievement text on 21 and 23 Dec). Today's scheduled run 51291168064 failed on them, so the 23 Dec Careers list was not published; the next passing run publishes it.
+
+## 🟠 2026-12-23 16:03:47 IST (UTC+05:30) · Claude · Cloudflare checkpoint fc63e98 and a GitHub Pages publishing fix
+
+- **GitHub Pages:** run 51301567002 (76f504e) passed every test but GitHub could not find its upload; "Re-run failed jobs" then failed with "Multiple artifacts named github-pages". `applymate.yml` now names the upload per attempt (fc63e98); run 51306658163 passed and published, including the 23 Dec Careers list.
+- **Cloudflare:** owner-approved one-time publish of fc63e98 (run 51308803370). It checked that cbfdf58 was live first; that deployment is the rollback target. Careers snapshot shown until 2026-12-30 15:51 IST. Details in [DEPLOYMENT.md](DEPLOYMENT.md). The one-time workflow is removed.

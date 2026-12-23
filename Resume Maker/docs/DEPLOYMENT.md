@@ -1,8 +1,18 @@
 # Deployment · GitHub Pages and the Cloudflare checkpoint
 
+**2026-12-23 16:03:47 IST (UTC+05:30)** · 🟠 Claude
+
+**Current checkpoint (23 Dec 2026).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/51308803370) promoted [fc63e98](https://github.com/t95532/Projects/commit/fc63e985c866615e183a26b29e507d876f491655) (update banner, sideways section tabs on phones, slow-device typing fix, per-attempt Pages upload; ApplyMate [run 51306658163](https://github.com/t95532/Projects/actions/runs/51306658163) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the cbfdf58 checkpoint (by its recorded commit, not its address). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit cbfdf58. The new deployment is listed above it.
+
+- **Careers.** The same 570-opening snapshot as GitHub Pages was validated and copied to `/jobs/openings-v2.json` outside the offline cache (feed timestamp 2026-12-23 15:51:41 IST). Without another approved update, the app hides it after seven days: **2026-12-30 15:51 IST**.
+- **Checked live afterwards:** the feed (570 openings, same timestamp), the update banner text, the "Jump to section" tabs and the service worker's `skip-waiting` message are in the served files; the security policy header is unchanged.
+- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+
+### Previous checkpoint (22 Dec 2026)
+
 **2026-12-22 00:21:41 IST (UTC+05:30)** · 🟠 Claude
 
-**Current checkpoint (22 Dec 2026).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/50873193844) promoted [cbfdf58](https://github.com/t95532/Projects/commit/cbfdf5846b019da6a7cd3e7f6c3806077ce5579e) (Sections list from 1024 px, pinned actions; ApplyMate [run 50870690963](https://github.com/t95532/Projects/actions/runs/50870690963) passed) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was [34976367](https://34976367.progressmiles.pages.dev/) (aa2b302). That deployment is the **rollback target**: select it in Pages → Deployments if needed. The new deployment's own address is listed there too.
+ With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/50873193844) promoted [cbfdf58](https://github.com/t95532/Projects/commit/cbfdf5846b019da6a7cd3e7f6c3806077ce5579e) (Sections list from 1024 px, pinned actions; ApplyMate [run 50870690963](https://github.com/t95532/Projects/actions/runs/50870690963) passed) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was [34976367](https://34976367.progressmiles.pages.dev/) (aa2b302). That deployment is the **rollback target**: select it in Pages → Deployments if needed. The new deployment's own address is listed there too.
 
 - **Careers.** The same 565-opening snapshot as GitHub Pages was validated and copied to `/jobs/openings-v2.json` outside the offline cache (feed timestamp 2026-12-22 00:16:53 IST). Without another approved update, the app hides it after seven days: **2026-12-29 00:16 IST**.
 - **Checked live afterwards:** new HTML and stylesheet (the 9.5 rem / 22 rem columns are present), security headers unchanged, one Web Analytics beacon; the 15-step journey passed on desktop Chromium, including offline reload; the Sections list shows from 1024 px and the compact menu below.
