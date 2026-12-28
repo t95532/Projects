@@ -1,0 +1,4 @@
+# Architecture — proposed
+MV3 content scripts detect permitted recruitment forms and job metadata; service worker validates messages and coordinates IndexedDB persistence; side panel presents autofill and learning review; dashboard manages history and knowledge. Adapter registry handles platform differences. Domain modules: detection, tracking, matching, learning, profile, resumes, backup, privacy. Persist critical state across service worker restarts. Validate sender, origin, schema and allowed operation; never execute page content. Optional site permissions; no backend initially.
+Proposed stack: WXT, TypeScript, React, Tailwind, Dexie, Fuse.js, Vitest, Playwright, GitHub Actions. Verify compatibility/licensing before approval. No dependencies installed yet.
+Flow: detect → classify → retrieve confirmed context → validate → review/fill → observe edits → confirm learning → persist. Submission evidence is independent of autofill.

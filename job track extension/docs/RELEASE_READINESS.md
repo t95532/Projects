@@ -1,0 +1,2 @@
+# Release readiness
+Not ready: planning only. Require approved scope, build evidence, platform matrix, security/privacy review, UAT, store policy check, branding, privacy policy and owner approval. No deployment authorized.

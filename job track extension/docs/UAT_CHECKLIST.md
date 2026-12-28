@@ -1,0 +1,33 @@
+# UAT — all pending
+- [ ] UAT-01: Capture company/title/timestamp
+- [ ] UAT-02: Blank resume when unavailable
+- [ ] UAT-03: Capture observable filename
+- [ ] UAT-04: Incomplete application not Applied
+- [ ] UAT-05: Verified submission
+- [ ] UAT-06: Unverified submission manual confirmation
+- [ ] UAT-07: Duplicate warning and override
+- [ ] UAT-08: Autofill confirmed profile
+- [ ] UAT-09: Edit without default change
+- [ ] UAT-10: Learn new question with confirmation
+- [ ] UAT-11: Equivalent question matching
+- [ ] UAT-12: Changed answer confirmation
+- [ ] UAT-13: Update default and reuse
+- [ ] UAT-14: Reject update and retain default
+- [ ] UAT-15: Location context isolation
+- [ ] UAT-16: Company context isolation
+- [ ] UAT-17: Never learn credentials
+- [ ] UAT-18: Sensitive questions excluded
+- [ ] UAT-19: Multi-page forms
+- [ ] UAT-20: Dynamic fields
+- [ ] UAT-21: No unauthorized overwrite
+- [ ] UAT-22: Review and undo
+- [ ] UAT-23: Browser restart persistence
+- [ ] UAT-24: Service worker restart recovery
+- [ ] UAT-25: Application backup restore
+- [ ] UAT-26: Knowledge base backup restore
+- [ ] UAT-27: Delete personal data
+- [ ] UAT-28: Disable learning
+- [ ] UAT-29: Disable autofill
+- [ ] UAT-30: Never auto-submit
+- [ ] UAT-31: Keyboard accessibility
+- [ ] UAT-32: Invalid backup rejected

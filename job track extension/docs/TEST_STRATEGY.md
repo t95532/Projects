@@ -1,0 +1,2 @@
+# Test strategy
+Vitest unit tests for normalization, context, deduplication, schema and confirmation logic; Playwright extension fixtures for dynamic forms, multi-step flows, persistence, undo and permissions. Synthetic data only. Measure incorrect autofill, detection accuracy, latency, memory and storage. Distinguish fixture tests from live platform tests. No tests executed yet. CI workflow proposal must be scoped to this project and approved before root .github changes.

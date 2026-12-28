@@ -1,0 +1,2 @@
+# UI/UX brief
+Side panel: current job, platform, autofill preview, field counts, uncertain matches, learning confirmations and tracking evidence. Dashboard: overview, applications, profile, learned answers, resumes, activity, privacy, settings. Accessible labels, keyboard focus, contrast, responsive layouts, empty/error/loading states, undo where feasible. New/changed answers show explicit choices. Brand name and visual design await owner approval. Team hub is separate from extension UI.

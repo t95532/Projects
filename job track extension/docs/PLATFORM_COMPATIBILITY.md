@@ -1,0 +1,2 @@
+# Compatibility matrix
+All platforms currently untested. P0 candidates: Greenhouse, Lever, Workday, Ashby, generic HTML. P1: SmartRecruiters, iCIMS, Taleo, SuccessFactors, LinkedIn, Indeed, Naukri. For each adapter document metadata, dynamic forms, multi-step flow, file metadata, submission signals, permissions, policy constraints and test evidence. Use synthetic fixtures; never submit real applications or bypass CAPTCHA/authentication.

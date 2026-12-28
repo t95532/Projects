@@ -1,0 +1,2 @@
+# Decision log
+D-001: Owner requested independent project under job track extension in Projects. D-002: Local-first and no automatic submission are product requirements. D-003: Proposed stack and agent roles pending review. D-004: Existing main branch used for isolated documentation bootstrap; no root workflow changes.

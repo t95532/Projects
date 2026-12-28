@@ -1,0 +1,2 @@
+# Contributing
+Read AGENTS.md. Claim task in team records, avoid overlapping edits, use scoped commits, attach actual test evidence, update status and changelog. Do not change other projects or root workflows. Never commit private data.

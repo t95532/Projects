@@ -1,0 +1,2 @@
+# COPILOT onboarding
+Read ../AGENTS.md and ../docs/TEAM_STATUS.md, PRODUCT_REQUIREMENTS.md, TEAM_CHARTER.md, PROJECT_ROADMAP.md and team-hub/team-records.json. P0-04: review security, permissions, dependency strategy and scoped CI/CD; do not modify root workflows. Record actual findings with timestamp, task ID, evidence and status. Do not impersonate other members. Phase 0 only; no paid services, deployment or unrelated edits.

@@ -1,0 +1,2 @@
+# CLAUDE onboarding
+Read ../AGENTS.md and ../docs/TEAM_STATUS.md, PRODUCT_REQUIREMENTS.md, TEAM_CHARTER.md, PROJECT_ROADMAP.md and team-hub/team-records.json. P0-02: review architecture, database schema, adaptive learning and context isolation; document alternatives and risks. Record actual findings with timestamp, task ID, evidence and status. Do not impersonate other members. Phase 0 only; no paid services, deployment or unrelated edits.
