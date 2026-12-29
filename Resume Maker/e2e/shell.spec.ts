@@ -35,6 +35,31 @@ test('entry actions reach the library, profile and data controls', async ({ page
   await expect(page.getByText('AI assistance is planned for a future version.', { exact: false })).toBeVisible();
 });
 
+for (const width of [undefined, 320]) {
+  test(`home content does not move when its later parts load (${width ?? 'device'} width)`, async ({ page }) => {
+    if (width) await page.setViewportSize({ width, height: 640 });
+    // Regression: "Resume examples" arrived late and pushed "Backup and restore" down (676 px on a phone), so a click
+    // in progress landed elsewhere. Measured in the document: scroll anchoring can hide the move on screen.
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/assets\/Resume[^/]*\.js$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    // Not the load event: it can wait for the files held above.
+    await page.goto('/', { waitUntil: 'commit' });
+    const link = page.getByRole('link', { name: 'Backup and restore' });
+    const top = () => link.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    await expect(page.getByText('Loading resume tools…')).toBeVisible();
+    await expect(link).toBeVisible();
+    const before = await top();
+    release?.();
+    await expect(page.getByRole('button', { name: 'Create resume', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Resume examples' })).toBeVisible();
+    expect(Math.abs((await top()) - before), 'pixels moved').toBeLessThanOrEqual(1);
+  });
+}
+
 for (const p of PAGES) {
   test.describe(`page ${p.path}`, () => {
     test('renders, has a title and one h1', async ({ page }) => {

@@ -1,12 +1,5 @@
 import { cloneWithNewIds, createResume, newId, type ResumeDocument } from '@applymate/resume-schema';
 
-export const starters = [
-  { id: 'fresher', label: 'Fresher · Software engineer' },
-  { id: 'senior', label: 'Experienced · Data engineering' },
-  { id: 'operations', label: 'Operations coordinator' },
-  { id: 'switch', label: 'Career change · Finance to analytics' },
-];
-
 export async function sampleResume(id: string, title: string): Promise<ResumeDocument> {
   if (id === 'senior' || id === 'fresher') {
     const { shortFresher, longSenior } = await import('@applymate/resume-schema/fixtures');

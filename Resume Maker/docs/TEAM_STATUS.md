@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-29 10:12:14 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 10:32:29 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -538,3 +538,10 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 ## 🟠 2026-12-29 10:12:14 IST (UTC+05:30) · Claude · Cloudflare checkpoint 1b94670 (Careers refresh)
 
 - With owner approval, one-time run 52450503562 published 1b94670 to Cloudflare Pages after checking that a3e342a was live (now the rollback target). The app code is unchanged since a3e342a; only the Careers listings are newer, shown until 2027-01-04 15:32 IST. One-time workflow removed; details in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## 🟠 2026-12-29 10:32:29 IST (UTC+05:30) · Claude · WebKit "Backup and restore" failures: real layout shift, fixed
+
+- **Cause:** `ResumeExamples` was lazy on Home and arrived after the links below it were clickable, moving them by 388 px (desktop) to 676 px (phone). Scroll anchoring hides this most of the time; when the move fell inside a click, the click was lost. Run 52450723999 (29 Dec) failed on it again.
+- **Fix:** the examples section renders with Home; `ExamplePreview.tsx` (schemas, outline view) loads when an example is opened. The loading placeholder reserves two button rows below 350 px, in `LandingPage.tsx` and `index.html`: **keep the two in step**. Initial JS 166.3 KB gzip (budget 200).
+- **Tests:** new `shell.spec.ts` test at device width and 320 px, failing on the old build. Shell, first-view, intro and library specs on desktop, tablet and phone WebKit and desktop and phone Chromium: 201 passed, 9 skipped as designed. The two tests that failed on 25 Dec: 32 of 32 repeats passed.
+- **Open:** the 25 Dec `/profile` load timeout was not reproduced; see TESTING_STRATEGY.md.

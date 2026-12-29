@@ -6,14 +6,12 @@ import { APP_NAME } from '@applymate/resume-schema/brand';
 import { ButtonLink } from '../components/ui/Button.tsx';
 import { Page } from '../components/Page.tsx';
 import { IntroDialog } from '../features/intro/IntroDialog.tsx';
+import { ResumeExamples } from '../features/library/ResumeExamples.tsx';
 
 const ResumeActions = lazy(async () => ({
   default: (await import('../features/library/ResumeActions.tsx')).ResumeActions,
 }));
 
-const ResumeExamples = lazy(async () => ({
-  default: (await import('../features/library/ResumeExamples.tsx')).ResumeExamples,
-}));
 const templates = [
   ['modern', 'Modern'],
   ['creative', 'Creative'],
@@ -140,7 +138,8 @@ export function LandingPage() {
               <Suspense
                 fallback={
                   <>
-                    <output className="actions min-h-11">Loading resume tools…</output>
+                    {/* Two rows of buttons on the narrowest phones: reserve them (same in index.html). */}
+                    <output className="actions min-h-11 max-[349px]:min-h-25">Loading resume tools…</output>
                     <div className="h-11" />
                   </>
                 }
@@ -203,9 +202,7 @@ export function LandingPage() {
             ))}
           </div>
         </section>
-        <Suspense fallback={<output>Loading examples…</output>}>
-          <ResumeExamples />
-        </Suspense>
+        <ResumeExamples />
         <section className="careers">
           <div>
             <h2>Ready to apply?</h2>
