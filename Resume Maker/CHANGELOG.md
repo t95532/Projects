@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-29 23:30:57 IST · Release · Cloudflare checkpoint 0a930ac published with owner approval (run 52580288136): Privacy page text; Careers snapshot shown until 2027-01-05 23:25 IST. Rollback target: the 341e790 deployment. One-time workflow removed.
 - 2026-12-29 23:22:31 IST · Accessibility · Screen readers now announce the results of "Check now", "Check my files for…" and Job match. Nothing changes on screen.
 - 2026-12-29 23:12:18 IST · Tests · Keyboard-only journey passed on the live site in Chromium. Rare WebKit page-load stall on GitHub: likely a WebKit bug, recorded in TESTING_STRATEGY.md.
 - 2026-12-29 22:49:01 IST · Privacy page · Says that the hosting company sees visitors' IP addresses.

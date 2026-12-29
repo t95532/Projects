@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 23:22:31 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 23:30:57 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -601,3 +601,8 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Fixed:** results of "Check now", "Check my files for…" and Job match appeared without being announced. Each now has a short polite announcement; nothing changes on screen.
 - **For new features:** keep the live region in the page from the start and change only its text; see [ACCESSIBILITY_GUIDELINES.md](ACCESSIBILITY_GUIDELINES.md).
 - **Still to do (owner):** listen with NVDA, section 3 of the checklist.
+
+## 🟠 2026-12-29 23:30:57 IST (UTC+05:30) · Claude · Cloudflare checkpoint 0a930ac published
+
+- **Live:** 0a930ac, run 52580288136, after a fully passing test run; details in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Not in this release:** the screen reader announcements. They are on `main` and need a new owner approval for Cloudflare.
