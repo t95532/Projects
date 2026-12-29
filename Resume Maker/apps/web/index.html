@@ -37,7 +37,18 @@
               <p class="lead">
                 Build your resume, compare it with a job description and see which skills you’ve already covered.
               </p>
-              <output class="actions min-h-11 max-[349px]:min-h-25">Loading resume tools…</output>
+              <div class="actions relative">
+                <div class="invisible flex flex-wrap items-center gap-3" aria-hidden="true">
+                  <span
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold"
+                    >Create resume</span
+                  ><span
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold border"
+                    >Import a resume…</span
+                  >
+                </div>
+                <output class="absolute inset-0 flex items-center">Loading resume tools…</output>
+              </div>
               <div class="h-11"></div>
             </div>
             <div class="stage">

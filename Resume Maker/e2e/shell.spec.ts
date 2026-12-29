@@ -35,8 +35,15 @@ test('entry actions reach the library, profile and data controls', async ({ page
   await expect(page.getByText('AI assistance is planned for a future version.', { exact: false })).toBeVisible();
 });
 
-for (const width of [undefined, 320]) {
-  test(`home content does not move when its later parts load (${width ?? 'device'} width)`, async ({ page }) => {
+// Wider text stands in for other systems' fonts: on GitHub's Linux the buttons wrap where they do not on Windows.
+for (const [width, spacing] of [
+  [undefined, 0],
+  [undefined, 1],
+  [320, 0],
+] as const) {
+  test(`home content does not move when its later parts load (${width ?? 'device'} width${spacing ? ', wider text' : ''})`, async ({
+    page,
+  }) => {
     if (width) await page.setViewportSize({ width, height: 640 });
     // Regression: "Resume examples" arrived late and pushed "Backup and restore" down (676 px on a phone), so a click
     // in progress landed elsewhere. Measured in the document: scroll anchoring can hide the move on screen.
@@ -48,6 +55,7 @@ for (const width of [undefined, 320]) {
     });
     // Not the load event: it can wait for the files held above.
     await page.goto('/', { waitUntil: 'commit' });
+    await page.evaluate((px) => document.documentElement.style.setProperty('letter-spacing', `${px}px`), spacing);
     const link = page.getByRole('link', { name: 'Backup and restore' });
     const top = () => link.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
     await expect(page.getByText('Loading resume tools…')).toBeVisible();

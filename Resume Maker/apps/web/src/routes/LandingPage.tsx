@@ -3,7 +3,7 @@ import { Dialog } from '../components/ui/Dialog.tsx';
 import './studio.css';
 import { lazy, Suspense, useState } from 'react';
 import { APP_NAME } from '@applymate/resume-schema/brand';
-import { ButtonLink } from '../components/ui/Button.tsx';
+import { buttonClass, ButtonLink } from '../components/ui/Button.tsx';
 import { Page } from '../components/Page.tsx';
 import { IntroDialog } from '../features/intro/IntroDialog.tsx';
 import { ResumeExamples } from '../features/library/ResumeExamples.tsx';
@@ -138,8 +138,14 @@ export function LandingPage() {
               <Suspense
                 fallback={
                   <>
-                    {/* Two rows of buttons on the narrowest phones: reserve them (same in index.html). */}
-                    <output className="actions min-h-11 max-[349px]:min-h-25">Loading resume tools…</output>
+                    {/* Invisible copies of the buttons take the same space, however they wrap (same in index.html). */}
+                    <div className="actions relative">
+                      <div className="invisible flex flex-wrap items-center gap-3" aria-hidden="true">
+                        <span className={buttonClass()}>Create resume</span>
+                        <span className={buttonClass('secondary')}>Import a resume…</span>
+                      </div>
+                      <output className="absolute inset-0 flex items-center">Loading resume tools…</output>
+                    </div>
                     <div className="h-11" />
                   </>
                 }
