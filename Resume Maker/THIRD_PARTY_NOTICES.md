@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-ApplyMate AI includes or depends on the following third-party software and assets. Generated from `pnpm licenses list --prod` on 2026-11-22. Development-only tools (TypeScript, Vite, Vitest, Playwright, oxlint, Prettier, pdf.js, mammoth and others) are not shipped to users and are not listed here.
+ProgressMiles includes or depends on the following third-party software and assets. Generated from `pnpm licenses list --prod` on 2026-11-22. Development-only tools (TypeScript, Vite, Vitest, Playwright, oxlint, Prettier, pdf.js, mammoth and others) are not shipped to users and are not listed here.
 
 ## Fonts (embedded in generated PDFs)
 

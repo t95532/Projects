@@ -1,10 +1,10 @@
-# ApplyMate AI — Development Roadmap
+# ProgressMiles — Development Roadmap
 
 | | |
 |---|---|
-| Last updated | 2026-12-13 |
+| Last updated | 2026-12-29 |
 | Current phase | **9 — Production readiness**: milestones 0 (test site), 1 (security policy), 2 (import accuracy) and 3 (job match) done; M4 done; automated UAT passed 2026-12-14 (TEAM_STATUS.md); **M5 started 2026-12-15** with offline use and Cloudflare Pages preparation (done, see progress below); release preparation next. Phase 7 (AI) is **on hold** |
-| Next | Phase 9, milestone 4: reliability |
+| Next | Phase 9, milestone 5: owner's manual checks, domain, privacy policy and terms (MANUAL_RELEASE_CHECKLIST.md). Done 2026-12-29: user guide and Help page, Word check (R10), automated Firefox tests, live security check |
 
 **Working rules for every phase:**
 
@@ -33,11 +33,11 @@
 |---|---|---|---|
 | 1 | Discovery and architecture | — | ✅ Approved |
 | 1.5 | Environment, repository, documentation | S | ✅ Done |
-| 1.6 | Export feasibility spike | M | ✅ Done (Word check blocked, R10) |
+| 1.6 | Export feasibility spike | M | ✅ Done |
 | 2 | Project foundation | M | ✅ Done. Open items: R10 Word check, R11 Firefox/axe, R14 CI has not run (no remote) |
 | 3 | Resume engine | L | ✅ Done |
 | 4 | Template engine | L | ✅ Done |
-| 5 | Document generation (production) | XL | ✅ Done (Word check R10 still open) |
+| 5 | Document generation (production) | XL | ✅ Done |
 | 6 | ATS engine | L | ✅ Done |
 | 7 | AI integration (local-first) | L | ⏸ On hold (owner, 2026-12-02): key AI decisions pending. Milestone 1 work parked on branch `phase-7-ai-on-hold` (not fully checked) |
 | 8 | Quality assurance hardening | M | ✅ Done (open for the owner: typing speed on slow machines, manual release checklist) |
@@ -95,7 +95,7 @@ Goal: prove that the TD-004/005/006/007 pipeline produces professional PDF **and
 - [x] Visual inspection of rendered pages (`scripts/pdf-to-png.mjs`). Two defects found and fixed, with regression tests added: a long unbroken token overflowed the margin, and a bullet split across pages.
 - [x] Performance: PDF 53–125 ms, DOCX 9–35 ms (targets: 2 s and 1 s).
 - [x] Exit decision: **pdfmake confirmed**. Two-column flows correctly; the minor sidebar-shading difference in DOCX is accepted (R2).
-- [ ] Open in real Microsoft Word: blocked by a hidden Word dialog (R10). Run `pnpm verify:word` after Word has been opened once interactively.
+- [x] Open in real Microsoft Word: done 2026-12-29 (R10), 42 of 42 files.
 
 ### Phase 2 — Foundation
 
@@ -258,7 +258,7 @@ Each is written alongside the code it documents.
 - [x] Export (Phase 4: Download PDF/Word in the preview), file naming, measured performance
 - [x] DOCUMENT_GENERATION.md
 - [ ] DOCX visual regression via LibreOffice: CI only, not set up (needs a CI runner, R14)
-- [ ] Word verification: script exists; **blocked on this machine (R10), mandatory before release**
+- [x] Word verification: 42 of 42 files on 2026-12-29 (R10); run again before release
 
 **Planned scope:**
 
@@ -391,7 +391,7 @@ Studio is a parallel workstream; coordinate changes to shared files and run inte
 
 **JD-01 automated development UAT accepted. JD-02 authorized under the ₹0 gates.** The [career directory](job-discovery/CAREER_LINKS.md) is link-only. See [review and remaining blockers](job-discovery/JD02_REVIEW.md). Preserve GitHub Pages testing. Cloudflare migration is on hold until further approval. Manual UAT and public release remain pending.
 
-**Objective:** Enable users to discover active job opportunities directly within ApplyMate, extending the resume maker toward a career and job application platform, with potential retention and monetization benefits.
+**Objective:** Enable users to discover active job opportunities directly within ProgressMiles, extending the resume maker toward a career and job application platform, with potential retention and monetization benefits.
 
 **Proposed functionality:**
 - Simple search with three optional fields: Role, Location and Experience. When fields are empty, use remaining inputs and relevance to the user's existing resume profile; explain availability when no permitted data exists.

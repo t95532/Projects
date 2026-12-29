@@ -1,4 +1,4 @@
-# ApplyMate AI — Technical Decisions
+# ProgressMiles — Technical Decisions
 
 Architecture decision log. Each entry records the context, decision, alternatives and consequences. Decisions marked **Approved** were confirmed by the product owner. Changing them requires an explanation and fresh approval. **Proposed** entries are awaiting a decision.
 

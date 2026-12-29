@@ -1,4 +1,4 @@
-# ApplyMate AI — Database Schema (local storage)
+# ProgressMiles — Database Schema (local storage)
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ This document describes **how** data is stored, versioned, validated, synchronis
 ## 1. Principles
 
 1. **Local and private.**
-   - All data lives in the browser's IndexedDB for the ApplyMate origin.
+   - All data lives in the browser's IndexedDB for the ProgressMiles origin.
    - Nothing is transmitted.
    - Data is never written to `localStorage`, cookies or the URL.
 2. **Validated on every boundary.**
@@ -168,7 +168,7 @@ Invalid documents are never written. That would be a programming error: the erro
 
 - Migrations are append-only. Old migration functions and their fixtures are kept permanently.
 - Every migration has fixture tests: an old-format record goes in, and the expected current-format record comes out.
-- **Downgrades are not supported.** When the stored data is newer than the app, the app opens in **read-only mode** with the message "This data was saved by a newer version of ApplyMate. Reload to update." This covers:
+- **Downgrades are not supported.** When the stored data is newer than the app, the app opens in **read-only mode** with the message "This data was saved by a newer version of ProgressMiles. Reload to update." This covers:
   - **a database version greater than the app's.** Dexie 4 does *not* raise `VersionError` in this case: it opens the newer database. So `openLocalStore()` compares the native version (`backendDB().version / 10`) with `DB_SCHEMA_VERSION` after opening. This is verified by a test.
   - a document `schemaVersion` greater than the app supports. Such records are left untouched, and counted in `list().newerVersion`.
 
@@ -225,7 +225,7 @@ Undo/redo history is **in memory only**, so it doesn't survive a reload. This is
 | Browser data cleared by the user | It can't be prevented. A **backup reminder** appears when `backup.lastExportedAt` is unset, or older than 30 days while there are changes since. |
 | Quota | `navigator.storage.estimate()` is shown on the Privacy page. A warning appears at 80% usage. `QuotaExceededError`: *Save failed — storage is full*, with an action to export a backup. |
 | IndexedDB unavailable (some private modes, disabled storage, blocked by policy) | Detected at startup. The app runs in **temporary mode**: data is held in memory, a persistent banner says "Changes won't be saved after you close this tab — download a backup", and export still works. |
-| Database blocked by another tab during an upgrade (`blocked` event) | Message: "Close other ApplyMate tabs to finish updating." Tabs on the old version are told via `versionchange` to reload. |
+| Database blocked by another tab during an upgrade (`blocked` event) | Message: "Close other ProgressMiles tabs to finish updating." Tabs on the old version are told via `versionchange` to reload. |
 
 ### Size limits (enforced by validation)
 
@@ -298,7 +298,7 @@ The format is defined in RESUME_DATA_MODEL.md §7. Storage-specific rules:
 - Quarantined records.
 - **Excluded:** `secrets` (Phase 7), `meta.installId` and undo history.
 
-**File name:** `ApplyMate-backup-YYYY-MM-DD.json`. It is created in memory and downloaded; it is not uploaded anywhere.
+**File name:** `ProgressMiles-backup-YYYY-MM-DD.json`. It is created in memory and downloaded; it is not uploaded anywhere.
 
 **Import** (`previewImport`, then `applyImport`):
 
@@ -321,7 +321,7 @@ The format is defined in RESUME_DATA_MODEL.md §7. Storage-specific rules:
 |---|---|
 | Delete resume | Confirmation dialog, then hard delete of the record, plus garbage collection of orphaned assets, in one transaction. Other tabs are notified. |
 | Delete profile data | Same as above. Resumes keep their copied data (TD-014). |
-| **Delete everything** | Confirmation dialog naming the consequence, with an offer to export a backup first. Then `db.delete()`, which removes the whole IndexedDB database including `meta` and `quarantine`. Then the in-memory state is reset and other tabs are told to reload. No ApplyMate data remains on the device afterwards; this is verified by an E2E test that inspects IndexedDB. |
+| **Delete everything** | Confirmation dialog naming the consequence, with an offer to export a backup first. Then `db.delete()`, which removes the whole IndexedDB database including `meta` and `quarantine`. Then the in-memory state is reset and other tabs are told to reload. No ProgressMiles data remains on the device afterwards; this is verified by an E2E test that inspects IndexedDB. |
 
 v1 uses hard deletes; there is no trash. Tombstones are introduced only when sync exists (§7).
 
@@ -375,7 +375,7 @@ How the approved design was implemented, where the text above left a choice open
 - **Backup reminder rule (§6, §14.3).** §6 says "unset, or older than 30 days"; §14.3 says "after 30 days with changes". Implemented as both together: remind only when there are changes after the last backup **and** 30 days have passed since that backup (or since first use, if there never was one), unless dismissed in the last 30 days. A new user is therefore not asked on day one. Shown on the library page; hidden in temporary mode, which has its own permanent banner. (`features/data/backupActions.ts`, unit-tested.)
 - **Backup contents (§9).** `setAside` carries quarantined, damaged and newer-version records unchanged. Assets carry `width`, `height` and `sha256`. Only `library.sort` travels as a setting: `backup.*` and `storage.*` describe this device, not the user's preferences. The format is in RESUME_DATA_MODEL.md §7.
 - **Import (§9).** Files are parsed and validated in a same-origin module worker, with a main-thread fallback. Damaged and newer-version records in a backup are **set aside into quarantine** on import, never dropped. Hashes of photos are recomputed before the write transaction starts.
-- **Change messages (§5.3).** `{ type: 'erased' }` was added for "Delete everything". Tabs that receive it close storage and show "All ApplyMate data was deleted", with a **Start again** button. They do not reopen storage on their own, so the database is not silently recreated. An open editor treats `cleared` (restore) as an external change: it reloads if there are no unsaved edits, and otherwise pauses autosave and asks.
+- **Change messages (§5.3).** `{ type: 'erased' }` was added for "Delete everything". Tabs that receive it close storage and show "All ProgressMiles data was deleted", with a **Start again** button. They do not reopen storage on their own, so the database is not silently recreated. An open editor treats `cleared` (restore) as an external change: it reloads if there are no unsaved edits, and otherwise pauses autosave and asks.
 - **Delete everything (§10)** works whether or not this tab has opened storage. The Privacy page opens storage only when one of its actions is used.
 - **Temporary mode (§6)** runs the same repositories on an in-memory IndexedDB (TD-021).
 - **Storage full.** When a save fails, the editor offers **Download this resume**: a backup file with just that resume, built without touching storage.

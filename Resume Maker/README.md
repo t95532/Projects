@@ -1,12 +1,12 @@
-# ApplyMate AI
+# ProgressMiles
 
-A local-first, privacy-respecting resume maker. It creates professional **PDF** and editable **DOCX** resumes, provides an honest ATS readability analysis, and offers optional AI assistance through free, locally run open-weight models.
+A local-first, privacy-respecting resume maker. It creates professional **PDF** and editable **DOCX** resumes and provides an honest ATS readability analysis. Optional AI assistance through free, locally run open-weight models is planned.
 
-> **Status:** Early preview (Phase 2 complete).
+> **Status:** Early preview, preparing for release (Phase 9, milestone 5).
 >
-> - The export engine produces PDF and DOCX from one data model.
-> - The accessible app shell and component library run at `http://localhost:5173`; the components are shown at `/design-system` in development builds.
-> - Resume editing comes next (Phase 3).
+> - Try it: [GitHub Pages](https://t95532.github.io/Projects/) (every tested change) or [Cloudflare Pages](https://progressmiles.pages.dev/) (approved checkpoints).
+> - Working: resume editor, templates, live preview, PDF and Word export, import, ATS check, job match, Careers, backup, offline use.
+> - On hold: AI assistance (Phase 7).
 >
 > See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 

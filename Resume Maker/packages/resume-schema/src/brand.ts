@@ -2,7 +2,7 @@
  * The product's user-facing brand, in one place (docs/BRAND_DECISION.md). Everything a person reads (page titles, the
  * header, messages, file names, PDF and Word properties) takes the name from here.
  *
- * ProgressMiles is the approved working brand and may change before commercial launch. Internal identifiers keep the
+ * ProgressMiles is the final brand (owner, 2026-12-29). Internal identifiers keep the
  * old name on purpose so existing data still opens: the browser database and storage keys ("applymate"), the backup
  * format id ("applymate-backup"), package names and build variables.
  */

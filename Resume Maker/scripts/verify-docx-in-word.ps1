@@ -26,7 +26,9 @@ try {
       $doc.Repaginate()
       $row.WordPages = $doc.ComputeStatistics(2)   # wdStatisticPages
       $row.Match = ($row.WordPages -eq $row.PdfPages)
-      $doc.ExportAsFixedFormat((Join-Path $wordDir "$($file.BaseName).word.pdf"), 17)   # wdExportFormatPDF
+      # A plain string: Word hangs here when given Join-Path's wrapped output (found 2026-12-29).
+      [string]$pdf = Join-Path $wordDir "$($file.BaseName).word.pdf"
+      $doc.ExportAsFixedFormat($pdf, 17)   # wdExportFormatPDF
     } catch {
       $row.Error = $_.Exception.Message
     } finally {

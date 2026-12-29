@@ -1,4 +1,4 @@
-# ApplyMate AI — Accessibility Guidelines
+# ProgressMiles — Accessibility Guidelines
 
 | | |
 |---|---|

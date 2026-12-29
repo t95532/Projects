@@ -1,4 +1,4 @@
-# ApplyMate AI — Testing Strategy
+# ProgressMiles — Testing Strategy
 
 | | |
 |---|---|

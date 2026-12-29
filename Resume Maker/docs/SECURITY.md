@@ -1,4 +1,4 @@
-# ApplyMate AI — Security
+# ProgressMiles — Security
 
 | | |
 |---|---|
@@ -6,7 +6,7 @@
 | Last updated | 2026-11-21 |
 | Report a vulnerability | (to be defined before public launch) |
 
-Resumes are sensitive personal documents. ApplyMate AI is **local-first** (TD-002):
+Resumes are sensitive personal documents. ProgressMiles is **local-first** (TD-002):
 
 - There is no backend and no account.
 - Data stays in the user's browser unless the user explicitly sends it somewhere.

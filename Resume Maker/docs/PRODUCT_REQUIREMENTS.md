@@ -1,4 +1,4 @@
-# ApplyMate AI — Product Requirements
+# ProgressMiles — Product Requirements
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 
 ## 1. Product summary
 
-ApplyMate AI is a **local-first, privacy-respecting resume platform**. Users build structured resumes, preview them as real PDF pages, export professional **PDF and editable DOCX** files, check ATS readability honestly, and optionally use AI that runs on their own computer.
+ProgressMiles is a **local-first, privacy-respecting resume platform**. Users build structured resumes, preview them as real PDF pages, export professional **PDF and editable DOCX** files, check ATS readability honestly, and optionally use AI that runs on their own computer.
 
 Three capabilities form the core and must work **with no account, no network service and no AI model configured**:
 
@@ -115,7 +115,7 @@ Priority: **P0** = required for v1 launch · **P1** = v1 if time allows, otherwi
 | F2 | Checks: structure, section headings, contact extraction, employment and education extraction, skills extraction, reading order, columns, tables and text boxes, header/footer content, font readability, unusual symbols, keyword relevance, file format | P0 |
 | F3 | Each finding explains *what*, *why* and *how to fix*, and links to the affected section | P0 |
 | F4 | Platform profiles cite public sources with a "last verified" date; unsourced guidance is labelled "general best practice" | P0 |
-| F5 | All results labelled as ApplyMate estimates, never as vendor scores. Vendor names used only descriptively, with a non-affiliation disclaimer | P0 |
+| F5 | All results labelled as ProgressMiles estimates, never as vendor scores. Vendor names used only descriptively, with a non-affiliation disclaimer | P0 |
 
 ### FR-G Export
 

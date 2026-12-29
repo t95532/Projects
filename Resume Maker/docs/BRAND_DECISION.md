@@ -1,9 +1,9 @@
 # Brand decision: ProgressMiles
 
 Date: 2026-12-15
-Status: Approved working brand (provisional, not final commercial clearance)
+Status: **Final brand, decided by the owner on 2026-12-29.** Domain and trademark checks are still to be done (see Commercial clearance)
 
-The project owner has approved **ProgressMiles** as the working brand for the application previously called ApplyMate. The initial product remains a Resume Maker; future career services are outside the current implementation scope.
+The project owner has approved **ProgressMiles** as the brand for the application previously called ApplyMate: first as a working name (2026-12-15), then as the final name (2026-12-29). The initial product remains a Resume Maker; future career services are outside the current implementation scope.
 
 ## Implementation guidance
 
@@ -21,7 +21,7 @@ The project owner has approved **ProgressMiles** as the working brand for the ap
 
 ## Commercial clearance
 
-Domain, Cloudflare project name, company name and trademark availability remain unverified. ProgressMiles may be changed later. Obtain final clearance before commercial launch or significant marketing expenditure.
+Domain, Cloudflare project name, company name and trademark availability remain unverified. The owner has fixed the name; if a check finds a conflict, it goes back to the owner. Obtain final clearance before commercial launch or significant marketing expenditure.
 
 This document records the brand decision only; it does not authorize expansion of the current product scope.
 

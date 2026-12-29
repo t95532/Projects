@@ -30,4 +30,4 @@ Rules for this file:
 
 JazzHR, Jobvite, Freshteam, Darwinbox, Keka, Naukri RMS, Oracle Recruiting Cloud; and another attempt at iCIMS, SmartRecruiters and Workday.
 
-Common ground across the verified vendors: **PDF is accepted by every one, and DOCX by every one that lists formats for candidate uploads** (Taleo: if the employer enables them; Ashby's recruiter email import takes PDF only). That is why ApplyMate offers exactly these two formats.
+Common ground across the verified vendors: **PDF is accepted by every one, and DOCX by every one that lists formats for candidate uploads** (Taleo: if the employer enables them; Ashby's recruiter email import takes PDF only). That is why ProgressMiles offers exactly these two formats.

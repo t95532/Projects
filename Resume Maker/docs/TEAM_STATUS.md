@@ -1,6 +1,6 @@
-# ApplyMate: status for the team
+# ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 21:39:33 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 22:10:00 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -12,8 +12,8 @@ This note says where the application stands and what changed in your area since 
 | 1 · Security policy (CSP, Trusted Types, headers) | Done 7 Dec |
 | 2 · Import accuracy | Done 10 Dec |
 | 3 · Job match | **Done 12 Dec** (this push) |
-| 4 · Reliability | **Done 12 Dec; automated UAT PASSED 14 Dec** (`8339169`). Release gates still open: Word check (R10, **BLOCKED**), real-phone check (owner) |
-| 5 · Offline, deployment, release | **In progress.** Offline use done 15 Dec; Cloudflare Pages test site live 16 Dec (https://progressmiles.pages.dev/). Still to do: user guide, release checklist, Firefox pass; **Brand Identity and Domain Finalization PENDING before production deployment** |
+| 4 · Reliability | **Done 12 Dec; automated UAT PASSED 14 Dec** (`8339169`). Word check (R10) **PASSED 29 Dec**. Release gate still open: real-phone check (owner) |
+| 5 · Offline, deployment, release | **In progress.** Offline use done 15 Dec; Cloudflare Pages test site live 16 Dec (https://progressmiles.pages.dev/). User guide, Word check and automated Firefox tests done 29 Dec. Still to do: the manual release checklist; **brand final: ProgressMiles (owner, 29 Dec); domain and trademark checks PENDING before production deployment** |
 
 Phase 7 (AI) stays on hold. Full plan: [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); details per change: [CHANGELOG.md](../CHANGELOG.md).
 
@@ -557,3 +557,18 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Owner request:** a Help link in the footer (`AppShell.tsx`) opens `/help`, which shows [USER_GUIDE.md](USER_GUIDE.md) from the build (`features/help/`, about 5 KB gzip, loaded on demand, stored for offline use). The address is also in `STATIC_ROUTES` for GitHub Pages.
 - **Editing the guide changes the app.** `guide.ts` reads only the Markdown the guide uses now: headings, paragraphs, lists (one level nested), tables, bold and links to its own sections. `guide.test.ts` fails on anything else.
 - **Tests:** 289 web unit tests; shell (Help, accessibility, reflow) and offline specs on desktop and phone WebKit and Chromium: 60 passed.
+
+## 🟠 2026-12-29 21:57:38 IST (UTC+05:30) · Claude · Release preparation: Word, Firefox and live security checks
+
+- **Help page:** 341e790 passed every browser (run 52561060497) and is on GitHub Pages. Cloudflare is still on 309afec, without it.
+- **Word (R10) — PASSED:** 42 of 42 files opened in Word 16, 42 of 42 page counts match. The script hung because it gave Word the raw `Join-Path` output; fixed. Minor finding, open: Word can separate a job title from its bullet points at a page end in two-column templates.
+- **Firefox — PASSED (automated):** 108 passed, 11 skipped in two GitHub runs. NVDA with Firefox (R11) still needs a person.
+- **Live security — PASSED (scripted):** progressmiles.pages.dev headers and a full journey, no policy messages.
+- **Branch `review/m5-resume-updates`:** superseded. Its changes were published to main minutes later in fdcde84 and have since been developed further. Nothing in it needs merging; deleting it needs the owner's word.
+- **ACTION REQUIRED (owner):** brand and domain, privacy policy and terms, real phones, keyboard and screen reader checks, printing.
+
+## 🔵 2026-12-29 22:10:00 IST (UTC+05:30) · Owner · Brand is final: ProgressMiles (recorded by Claude)
+
+- **DECISION:** ProgressMiles is the final brand. Domain, trademark and social-handle checks are still to be done before production. Current documents now use the name. **Do not rename** the database, storage keys, backup format id, packages, build variables or the "ApplyMate" workflow.
+- **APPROVED and done:** Cloudflare checkpoint 341e790 (Help page), run 52565577023; details in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **APPROVED:** delete the superseded branch `review/m5-resume-updates` (last commit ab3a86f1cd79e71addd176d3637578f61075efc9; its changes are in fdcde84).

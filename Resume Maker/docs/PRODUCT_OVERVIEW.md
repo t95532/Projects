@@ -1,10 +1,10 @@
-# ApplyMate AI — Product Overview and Progress Log
+# ProgressMiles — Product Overview and Progress Log
 
 Last updated: 2026-11-26. This file is updated after every milestone and every change the owner asks for. Newest changes are at the top of the [change log](#change-log).
 
-## What ApplyMate AI is
+## What ProgressMiles is
 
-ApplyMate AI is a resume maker that runs in the browser and keeps your data on your own device. It helps you write a resume, choose a template, check how hiring systems are likely to read it, and download real PDF and Word files.
+ProgressMiles is a resume maker that runs in the browser and keeps your data on your own device. It helps you write a resume, choose a template, check how hiring systems are likely to read it, and download real PDF and Word files.
 
 It is for job seekers, from freshers to senior professionals, who want a resume that both people and applicant tracking systems (ATS) can read.
 
@@ -15,11 +15,11 @@ Four principles guide every decision:
 - **Accessible:** usable by keyboard and screen reader, readable at 320 px wide, and meeting WCAG 2.2 AA.
 - **Proven on real files:** every claim about the PDF and Word output is tested on the files the app actually produces.
 
-## How ApplyMate is different
+## How ProgressMiles is different
 
-ApplyMate's difference is honesty you can check: every claim it makes about your resume is tested on the real file or cited from a vendor's own page. The table sets out its choices against approaches that are common in the market; it does not name or measure any specific competitor.
+ProgressMiles's difference is honesty you can check: every claim it makes about your resume is tested on the real file or cited from a vendor's own page. The table sets out its choices against approaches that are common in the market; it does not name or measure any specific competitor.
 
-| Area | Common approach | ApplyMate |
+| Area | Common approach | ProgressMiles |
 | --- | --- | --- |
 | ATS feedback | One "ATS score" out of 100 | No score. Specific checks, each with why it matters and how to fix it, plus a read-back of the real PDF |
 | Job ad matching | A match percentage, sometimes with suggested keywords to add | Found and missing skills, where the resume shows each one, and advice to add a skill only if you have it |
@@ -71,7 +71,7 @@ Phase 6 milestones: 1 ATS check, 2 Job match, 3 platform notes, 4 import of an e
 
 ## Structure
 
-ApplyMate is one web app and five packages in a single repository (a pnpm monorepo), written in TypeScript. One resume model feeds the PDF, the Word file and the ATS checks.
+ProgressMiles is one web app and five packages in a single repository (a pnpm monorepo), written in TypeScript. One resume model feeds the PDF, the Word file and the ATS checks.
 
 ```mermaid
 flowchart LR

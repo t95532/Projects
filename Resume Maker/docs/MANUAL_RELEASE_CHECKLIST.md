@@ -1,4 +1,4 @@
-# ApplyMate AI — Manual release checklist
+# ProgressMiles — Manual release checklist
 
 These checks need a person, real software or real devices; automated tests cannot stand in for them. All of them must be done before release (TESTING_STRATEGY.md §4). Tick each box and note the date, device and anything that went wrong; report problems and they will be fixed with a regression test.
 
@@ -6,11 +6,11 @@ Allow about 3 hours in total. Start the app with `pnpm dev` and open http://loca
 
 ## 1. Microsoft Word (R10, about 20 minutes)
 
-The Word files have never been opened in real Word. Automation was blocked by a Word dialog.
+Done by script on 2026-12-29: all 42 files opened in Word and every page count matched. A person still opens three of them.
 
-- [ ] Open Microsoft Word once by hand and close any first-run, sign-in or activation dialog.
-- [ ] In a terminal in the `Resume Maker` folder, run `pnpm test:docs`, then `pnpm verify:word`.
-- [ ] The script reports every file as opened. Page counts match the PDF, or differ by at most one page.
+- [x] Open Microsoft Word once by hand and close any first-run, sign-in or activation dialog.
+- [x] In a terminal in the `Resume Maker` folder, run `pnpm test:docs`, then `pnpm verify:word`.
+- [x] The script reports every file as opened. Page counts match the PDF, or differ by at most one page.
 - [ ] Open three of the files from `tests/documents/__output__` in Word yourself (one ATS-safe template, one two-column template, the long resume). Check:
   - [ ] no "Word found unreadable content" or repair message;
   - [ ] headings look like headings, and bullet points are real bullets;
@@ -58,7 +58,7 @@ On the same Wi-Fi as the computer, or with the release build once it is online.
 
 Firefox testing was set aside during development so it would not block other work. Before release:
 
-- [ ] Run `pnpm test:e2e:firefox`. Every test must pass; failures are fixed or recorded with the reason.
+- [x] Run `pnpm test:e2e:firefox`. Every test must pass; failures are fixed or recorded with the reason. (2026-12-29: GitHub runs 52462437456 and 52493574044, 108 passed, 11 skipped for the reasons in TESTING_STRATEGY.md. Repeat on the release version.)
 - [ ] With NVDA and Firefox, repeat the essentials of section 3 on the editor, the library and My profile (the automated accessibility scan crashes Firefox on these pages, R11).
 - [ ] **Intro video (2026-12-17):** in a private window, the home page stays unobstructed. Open the intro using its button and confirm the video plays without sound; Skip closes it. (Playwright's Firefox crashes when it loads the video on GitHub's machines, so the automated Firefox tests block the file and check only the written steps.)
 
@@ -80,19 +80,20 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 
 | Section | Date | Device / software | Result | Notes |
 |---|---|---|---|---|
-| 1 Word | | | | |
+| 1 Word (script) | 2026-12-29 | Word 16, Windows 11 | Passed: 42 of 42 opened, 42 of 42 page counts match | Links, headings and bullets counted in every file. Three long resumes compared by eye with our PDFs, from Word's own PDF export: margins, fonts and breaks right. Minor: in Professional Two-Column, Word left a job title at the foot of page 1 with its bullet points on page 2. Still to do: a person opens three files and tries the links |
 | 2 Keyboard | | | | |
 | 3 NVDA + Chrome | | | | |
 | 4 Devices | | | | |
-| 5 Firefox | | | | |
+| 5 Firefox (automated tests) | 2026-12-29 | Playwright Firefox, GitHub | Passed: 108, 11 skipped | Still to do: NVDA with Firefox; the intro video |
 | 6 Printing | | | | |
-| 7 Security policy | | | | |
+| 7 Security policy (script) | 2026-12-29 | progressmiles.pages.dev (309afec), Chromium | Passed | Headers equal securityHeaders.ts plus the two visit-counting addresses and HSTS. Create, preview, "Check now", import, PDF, Word, backup, restore, and offline reopen with a PDF all worked; no policy message in the console. Visit counting was blocked during the check. Still to do: a person confirms before release |
 
 
 ## Brand Identity and Domain Finalization (M5 pre-deployment gate)
 
 - [ ] Document brand shortlist, competitor and trademark screening, domain availability and renewal costs, and social/extension-store name checks.
-- [ ] Owner approves final brand and production domain; obtain legal advice where needed.
+- [x] Owner approves the final brand: ProgressMiles (2026-12-29).
+- [ ] Owner approves the production domain; obtain legal advice where needed.
 - [ ] If renamed, verify consistent branding, metadata, documentation and regression tests; preserve resume data and backup compatibility.
 - [ ] Verify backup/restore across website origins and approved domain configuration before public production deployment.
 - [ ] Obtain separate owner approval for domain purchase and public production deployment.

@@ -1,4 +1,4 @@
-# ApplyMate AI — Resume Data Model
+# ProgressMiles — Resume Data Model
 
 | | |
 |---|---|

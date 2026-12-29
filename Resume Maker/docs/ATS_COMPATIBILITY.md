@@ -1,4 +1,4 @@
-# ApplyMate AI — ATS Compatibility
+# ProgressMiles — ATS Compatibility
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 
 ## 1. Principles
 
-- **No invented score.** Applicant tracking systems (ATS) are built by many vendors, configured by each employer, and their parsers are not published. A single "ATS score" would claim a precision nobody has, so ApplyMate never shows one.
+- **No invented score.** Applicant tracking systems (ATS) are built by many vendors, configured by each employer, and their parsers are not published. A single "ATS score" would claim a precision nobody has, so ProgressMiles never shows one.
 - **Explained, specific checks.** Every check says *why* it matters and *how to fix* it, and points at the content involved.
 - **Measured on the real file.** The read-back test creates the actual PDF the user would upload, extracts its text the way a parser does, and reports what came back.
 - **No invented content.** Checks only look at what the user wrote; nothing is added to the resume.
@@ -62,7 +62,7 @@ Open **Review → Job match** in Studio. Paste a job ad or read a text PDF, DOCX
 In the ATS check, **Where are you applying?** lets the user pick an application system.
 
 - **Verified systems** (vendor's own documentation, read on 2026-11-26): Greenhouse, Lever, Workable, SAP SuccessFactors, Breezy HR, Recruitee, Zoho Recruit, Oracle Taleo, Ashby. Each note shows the facts as the vendor states them and links to the source pages. The research log, with what each page says, is [ATS_PLATFORM_SOURCES.md](ATS_PLATFORM_SOURCES.md).
-- **Not verified:** iCIMS, Workday, SmartRecruiters, BambooHR, Teamtailor. No vendor documentation was found, so ApplyMate shows no facts for them and says so. Third-party blogs are not used.
+- **Not verified:** iCIMS, Workday, SmartRecruiters, BambooHR, Teamtailor. No vendor documentation was found, so ProgressMiles shows no facts for them and says so. Third-party blogs are not used.
 - **File check:** creates the real PDF and DOCX and compares each with the system's documented formats and size limit (for example Greenhouse cannot parse resumes over 2.5 MB; Workable's resume limit is 5 MB). Where the vendor documents nothing, the result is "Unknown", never a guess.
 - **Kept honest by tests:** every source URL in `platforms.ts` must also be in the research log, and an unverified system must have no facts, formats or limits.
 - **Limits:** employers can change their own settings, and vendor pages change; each note shows the date it was checked. Notes should be re-checked before each release.

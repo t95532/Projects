@@ -1,4 +1,4 @@
-# ApplyMate AI — System Architecture
+# ProgressMiles — System Architecture
 
 | | |
 |---|---|
@@ -237,7 +237,7 @@ Four dimensions, never collapsed into one vendor-like score:
 | Keyword relevance | Resume + JD analysis | Normalized skill/keyword matching with synonyms |
 | Platform guidance | AtsPlatformProfile | Config: accepted/preferred formats, size limits, cited notes, rule severity overrides |
 
-Rules and profiles are data + pure functions, unit-testable in isolation. Every finding carries `why` and `howToFix`. All output is labelled "Estimated by ApplyMate — not a score from any ATS vendor".
+Rules and profiles are data + pure functions, unit-testable in isolation. Every finding carries `why` and `howToFix`. All output is labelled "Estimated by ProgressMiles — not a score from any ATS vendor".
 
 ## 7. Import pipeline
 
@@ -311,7 +311,7 @@ resume-maker/
 | R7 | Local LLM quality on CPU-only, 8 GB machines (small models, slow generation) | Keep AI tasks small and structured; deterministic features first; streaming; clear speed expectations | Open — Phase 7 benchmarking |
 | R8 | pdfmake cannot produce tagged PDF (PDF/UA) | Text remains fully extractable; Outline view; revisit if a library gains support | Accepted |
 | R9 | Node 22 reaches end-of-life April 2027 | Moved to Node 24 LTS (TD-013) | Resolved |
-| R10 | Automated Word verification blocked by a hidden Word dialog on the dev machine (likely first-run, sign-in or activation) | Owner opens Word once and dismisses the dialog; the script then runs unattended. DOCX keeps being tested programmatically (99-check matrix). **Real-Word verification is a mandatory release requirement**; DOCX is not "fully verified" until then | Open — outstanding environment issue, needs owner action |
+| R10 | Automated Word verification stalled on the dev machine | Cause of the stall seen on 2026-12-29: `verify-docx-in-word.ps1` passed `Join-Path` output straight to Word's PDF export, and Word hung; a plain string works. All 42 DOCX files then opened in Word 16 with page counts equal to the PDFs. Whether a first-run dialog also played a part earlier is not known | Resolved 2026-12-29. A person opens three files before release (MANUAL_RELEASE_CHECKLIST.md §1) |
 | R11 | Firefox content process crashes while axe-core scans pages with the React Aria Select, and (since Phase 3 M3) every editor page, which has no Select. Root cause not isolated; investigation in ACCESSIBILITY_GUIDELINES.md §3 | Affected axe scans marked `fixme` in Firefox only; they pass in Chromium and WebKit; Firefox functional tests pass. Manual NVDA + Firefox check of the library, showcase and editor is required before release | Open — user impact unknown |
 | R12 | React Aria toast API is `UNSTABLE_` in v1.22 | Wrapped behind `notify()`/`ToastRegion` in one file; covered by unit and E2E tests | Accepted |
 | R13 | Production CSP `connect-src` cannot list user-entered external AI endpoints (CSP is static) | Decide in Phase 7: fixed allowlist of supported providers (recommended) vs `https:` (SECURITY.md §3) | Open — Phase 7 decision |

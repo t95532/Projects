@@ -1,12 +1,22 @@
 # Deployment · GitHub Pages and the Cloudflare checkpoint
 
+**2026-12-29 22:10:00 IST (UTC+05:30)** · 🟠 Claude
+
+**Current checkpoint (29 Dec 2026, night).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52565577023) promoted [341e790](https://github.com/t95532/Projects/commit/341e790db4b9ca92650845c2875bd3b4f5f8e0b2) (Help page with the user guide; ApplyMate [run 52561060497](https://github.com/t95532/Projects/actions/runs/52561060497) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 309afec checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 309afec.
+
+- **Careers.** The same 568-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 21:52:34 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-05 21:52 IST**.
+- **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the Help link, page and a section jump work in Chromium; /help opened directly returns 200. In phone WebKit the Help link was not found on the first visit, shortly after the publish; the link was there on 9 of 9 later visits (phone and desktop). Cause not established.
+- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+
+### Previous checkpoint (29 Dec 2026, evening)
+
 **2026-12-29 21:17:09 IST (UTC+05:30)** · 🟠 Claude
 
-**Current checkpoint (29 Dec 2026, evening).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52555754024) promoted [309afec](https://github.com/t95532/Projects/commit/309afec7a15b31e74c73ba10743dfc40e5d9da19) (Home no longer moves while it loads; ApplyMate [run 52462437456](https://github.com/t95532/Projects/actions/runs/52462437456) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 1b94670 checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 1b94670.
+With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52555754024) promoted [309afec](https://github.com/t95532/Projects/commit/309afec7a15b31e74c73ba10743dfc40e5d9da19) (Home no longer moves while it loads; ApplyMate [run 52462437456](https://github.com/t95532/Projects/actions/runs/52462437456) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 1b94670 checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 1b94670.
 
-- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 15:20:50 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-05 15:20 IST**.
+- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 15:20:50 IST), outside the offline cache. Without another approved update, the app would have hidden it after seven days (2027-01-05 15:20 IST); superseded by the 341e790 snapshot.
 - **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the fix is in the served page; direct links to resumes, profile, jobs and privacy return 200; the security headers are present; "Backup and restore" on Home reached the backup controls in 8 of 8 WebKit visits (phone and desktop).
-- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+- The one-time workflow was removed in the next commit.
 
 ### Previous checkpoint (29 Dec 2026, morning)
 
@@ -123,7 +133,7 @@ through the workflow.
 
 ## Decisions still open (owner)
 
-- Final brand, production domain and its clearance (BRAND_DECISION.md); approval of the production launch.
+- Production domain and its clearance (the brand is final: ProgressMiles, BRAND_DECISION.md); approval of the production launch.
 - Source maps: published with the build (the code is public in this repository anyway); can be left out if preferred.
 
 ## Verify upgrades with two tabs (M5-UAT-001)

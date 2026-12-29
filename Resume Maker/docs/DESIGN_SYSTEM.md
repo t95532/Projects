@@ -1,4 +1,4 @@
-# ApplyMate AI — Design System
+# ProgressMiles — Design System
 
 | | |
 |---|---|

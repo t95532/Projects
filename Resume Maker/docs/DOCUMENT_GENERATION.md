@@ -1,4 +1,4 @@
-# ApplyMate AI — Document Generation
+# ProgressMiles — Document Generation
 
 | | |
 |---|---|
@@ -59,7 +59,8 @@ The test budget is 2 s per PDF and 1 s per DOCX. In the browser, the first previ
 | ID | Limitation | Status |
 |---|---|---|
 | R8 | pdfmake cannot produce tagged PDF (PDF/UA). | Text remains selectable; the preview has an Outline (text) view. |
-| R10 | DOCX files have not yet been verified in Microsoft Word on this machine (a hidden Word dialog blocks automation). | **Mandatory before release** (`pnpm verify:word`, or open the files manually). |
+| R10 | DOCX files verified in Microsoft Word 16 on 2026-12-29: 42 of 42 opened, page counts equal to the PDFs (`pnpm verify:word`). | Resolved; run again before release. |
+| — | In two-column templates Word can leave a job title at the foot of a page with its bullet points on the next (seen in Professional Two-Column, long resume). The PDF keeps them together. | Cosmetic, open |
 | — | Visual regression for DOCX needs LibreOffice and is planned for CI only; not set up. | Open |
 | — | Reference images were created on Windows; anti-aliasing may differ on Linux CI. The tolerance allows small differences; if CI differs more, Linux references will be needed. | Watch on the first CI run |
 | — | A long, centred contact line can wrap a URL at a hyphen (seen in ATS Classic). Text and links remain correct. | Cosmetic; Phase 8 polish |
