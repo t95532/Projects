@@ -173,6 +173,35 @@ describe('content checks', () => {
     expect(codes(d)).not.toContain('warning:date-order');
   });
 
+  it('warns once per section when the PDF cannot show the characters, and points at the field', () => {
+    const d = valid();
+    d.basics.fullName = 'Asha नमस्ते';
+    d.basics.headline = 'डेटा विश्लेषक';
+    const exp = d.sections.find((s) => s.kind === 'experience');
+    if (exp?.kind !== 'experience' || !exp.items[0]) throw new Error('fixture changed');
+    const bullet = { id: newId(), origin: 'user' as const, content: [{ type: 'text' as const, text: 'Shipped ✓ 🚀' }] };
+    exp.items[0].bullets.push(bullet);
+    const found = checkResume(d).filter((i) => i.code === 'pdf-characters');
+    expect(found.map((i) => i.path)).toEqual([
+      ['basics', 'fullName'],
+      ['sections', exp.id, 'items', exp.items[0].id, 'bullets', bullet.id],
+    ]);
+    expect(hasBlockingIssues(found)).toBe(false);
+    exp.visible = false;
+    expect(codes(d).filter((c) => c === 'warning:pdf-characters')).toHaveLength(1);
+  });
+
+  it('accepts the scripts and symbols the PDF font has', () => {
+    const d = valid();
+    d.basics.fullName = 'Žofia O’Brien-Łukasz';
+    d.basics.headline = 'Привет · Ελλάδα · Nguyễn · ₹4.2 crore – “50%” → • €';
+    expect(codes(d)).not.toContain('warning:pdf-characters');
+  });
+
+  it.each(FIXTURE_NAMES)('fixture %s uses only characters the PDF can show', (name) => {
+    expect(checkResume(allFixtures[name]).map((i) => i.code)).not.toContain('pdf-characters');
+  });
+
   it('messages never contain user text', () => {
     const d = valid();
     d.basics.email = 'SECRET@nowhere';

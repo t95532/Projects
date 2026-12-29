@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 23:30:57 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 23:36:35 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -606,3 +606,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 
 - **Live:** 0a930ac, run 52580288136, after a fully passing test run; details in [DEPLOYMENT.md](DEPLOYMENT.md).
 - **Not in this release:** the screen reader announcements. They are on `main` and need a new owner approval for Cloudflare.
+
+## 🟠 2026-12-29 23:36:35 IST (UTC+05:30) · Claude · Moving resumes between sites works; new warning for Hindi and emoji
+
+- **Backup and restore between website addresses:** passed both ways between GitHub Pages and Cloudflare.
+- **Found and handled:** the PDF prints boxes for Hindi, Tamil, Telugu, Chinese, Arabic, emoji and some symbols, and the app said nothing. It now warns at the field and under Checks; downloads stay available.
+- **DECISION NEEDED (owner):** add fonts for Hindi and other Indian scripts, or keep the warning. See Backlog in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).

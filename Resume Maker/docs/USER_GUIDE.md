@@ -141,5 +141,6 @@ When you see **A new version of ProgressMiles is ready**, select **Reload** to u
 | **Not saved** | Select **Try again**. If that fails, select **Download this resume** to keep a copy of your work. |
 | **Autosave paused** | The resume was changed in another tab. Choose **Keep my version** or **Load the other version**. |
 | The preview does not appear | Select **Try again**. If that fails, reload the page once the status shows **Saved**. |
+| Boxes instead of letters in the PDF | The PDF cannot show Hindi, Tamil, Chinese and some other scripts, emoji or some symbols. Replace them, or select **Download Word**. |
 | **This file can't be imported** | Use a PDF or .docx file under 10 MB that is not password-protected or scanned. |
 | No job listings | Check your connection and select **Refresh listings**. If they are out of date, use the employer links. |

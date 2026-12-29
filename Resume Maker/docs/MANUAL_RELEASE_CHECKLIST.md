@@ -96,5 +96,6 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 - [x] Owner approves the website address: progressmiles.pages.dev for now (2026-12-29). A move to an own domain needs a new decision, and users must move their resumes with a backup.
 - [ ] Obtain legal advice where needed (name, privacy policy, terms).
 - [ ] If renamed, verify consistent branding, metadata, documentation and regression tests; preserve resume data and backup compatibility.
-- [ ] Verify backup/restore across website origins and approved domain configuration before public production deployment.
+- [x] Verify backup/restore across website origins. (2026-12-29, by script: GitHub Pages to Cloudflare in Chromium and back in WebKit, as copies and as "Replace everything". Profile, settings and an example resume came through unchanged, and the restored resume made a PDF. No photo was included.)
+- [ ] If an own domain is chosen: repeat this from progressmiles.pages.dev to it, and check the domain's configuration.
 - [ ] Obtain separate owner approval for domain purchase and public production deployment.

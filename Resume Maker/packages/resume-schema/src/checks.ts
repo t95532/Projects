@@ -5,6 +5,7 @@
  *   warning — quality issue; never blocks
  * Messages never include the user's text.
  */
+import { pdfCanShow } from './pdfCharacters.ts';
 import type { Bullet, DateRange, PartialDate, ResumeDocument, Section } from './types.ts';
 
 export type CheckSeverity = 'error' | 'warning';
@@ -119,6 +120,42 @@ function checkSection(s: Section, out: CheckIssue[]) {
   }
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/** Path of the first field under `value` with characters the PDF cannot show. Paths match the editor's fields. */
+function unshowable(value: unknown, path: string[]): string[] | undefined {
+  if (typeof value === 'string') return pdfCanShow(value) ? undefined : path;
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      // Entries with an id (jobs, bullets, links) are fields of their own; rich text and skills belong to the list.
+      const id = isRecord(entry) && typeof entry['id'] === 'string' ? [entry['id']] : [];
+      const found = unshowable(entry, [...path, ...id]);
+      if (found) return id.length ? found : path;
+    }
+    return undefined;
+  }
+  if (!isRecord(value)) return undefined;
+  const isBullet = path.at(-2) === 'bullets';
+  for (const [key, child] of Object.entries(value)) {
+    const found = unshowable(child, isBullet ? path : [...path, key]);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** One warning for the personal details and one per section: a resume written in Hindi would otherwise get dozens. */
+function checkCharacters(value: unknown, path: string[], out: CheckIssue[]) {
+  const found = unshowable(value, path);
+  if (!found) return;
+  out.push({
+    severity: 'warning',
+    code: 'pdf-characters',
+    message:
+      'The PDF prints boxes for some characters here, such as Hindi or Tamil letters, emoji or ✓. Replace them, or download Word instead.',
+    path: found,
+  });
+}
+
 export function checkResume(doc: ResumeDocument): CheckIssue[] {
   const out: CheckIssue[] = [];
   const b = doc.basics;
@@ -155,7 +192,12 @@ export function checkResume(doc: ResumeDocument): CheckIssue[] {
     });
   }
   for (const l of b.links) checkUrl(l.url, ['basics', 'links', l.id], out);
-  for (const s of doc.sections) if (s.visible) checkSection(s, out);
+  checkCharacters(b, ['basics'], out);
+  for (const s of doc.sections) {
+    if (!s.visible) continue;
+    checkSection(s, out);
+    checkCharacters(s, ['sections', s.id], out);
+  }
   return out;
 }
 

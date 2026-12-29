@@ -386,6 +386,7 @@ Milestone 5, offline use done 2026-12-15 (N11): a service worker of the app's ow
 | Added | Item | Blocks | Who |
 |---|---|---|---|
 | 2026-12-29 | Site owner's details for the [privacy policy](legal/PRIVACY_POLICY.md) and [terms](legal/TERMS_OF_USE.md): name, public contact email and its provider, country and city for law and courts, minimum age, how long emails are kept; legal basis, authority and postal address with a lawyer. Then a legal review, both pages in the app and footer links | Public launch | Owner, then Claude |
+| 2026-12-29 | Hindi and other Indian scripts in the PDF (fonts such as Noto Sans Devanagari). Bigger download; needs layout and text-reading tests. Today the app only warns | Nothing | Owner decides |
 
 ## Owner approvals — 2026-12-12
 
