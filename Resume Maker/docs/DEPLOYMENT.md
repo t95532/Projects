@@ -1,10 +1,20 @@
 # Deployment · GitHub Pages and the Cloudflare checkpoint
 
+**2026-12-29 23:47:09 IST (UTC+05:30)** · 🟠 Claude
+
+**Current checkpoint (29 Dec 2026, 23:47 IST).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52583576732) promoted [0d101f3](https://github.com/t95532/Projects/commit/0d101f35a1b730e24155cbac5db28ac2f496b17e) (screen readers announce the results of "Check now", "Check my files for…" and Job match; ApplyMate [run 52580926041](https://github.com/t95532/Projects/actions/runs/52580926041) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 0a930ac checkpoint. That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 0a930ac.
+
+- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 23:39:30 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-05 23:39 IST**.
+- **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the main pages return 200; the security headers are present; the read-back and job match announcements work in Chromium and phone WebKit (4 of 4 visits, no early miss this time).
+- The one-time workflow was removed after the release. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+
+### Previous checkpoint (29 Dec 2026, late night)
+
 **2026-12-29 23:30:57 IST (UTC+05:30)** · 🟠 Claude
 
-**Current checkpoint (29 Dec 2026, late night).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52580288136) promoted [0a930ac](https://github.com/t95532/Projects/commit/0a930aca74350804eb730c4d145f61e81a62b15c) (the Privacy page says that the hosting company sees IP addresses; ApplyMate [run 52577576485](https://github.com/t95532/Projects/actions/runs/52577576485) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 341e790 checkpoint. That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 341e790.
+With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52580288136) promoted [0a930ac](https://github.com/t95532/Projects/commit/0a930aca74350804eb730c4d145f61e81a62b15c) (the Privacy page says that the hosting company sees IP addresses; ApplyMate [run 52577576485](https://github.com/t95532/Projects/actions/runs/52577576485) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 341e790 checkpoint. That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 341e790.
 
-- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 23:25:12 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-05 23:25 IST**.
+- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 23:25:12 IST), outside the offline cache. Without another approved update, the app would have hidden it after seven days (2027-01-05 23:25 IST); superseded by the 0d101f3 snapshot.
 - **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the main pages return 200; the security headers are present; the new Privacy text shows. One of the first six visits, within minutes of the publish, did not show it; 156 of 156 later visits did (Chromium and phone WebKit). The 341e790 release had one early miss too. Probably the previous version still being served for a moment; not proven.
 - The one-time workflow was removed after the release. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
 
