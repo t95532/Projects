@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 22:10:00 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 22:25:20 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -572,3 +572,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **DECISION:** ProgressMiles is the final brand. Domain, trademark and social-handle checks are still to be done before production. Current documents now use the name. **Do not rename** the database, storage keys, backup format id, packages, build variables or the "ApplyMate" workflow.
 - **APPROVED and done:** Cloudflare checkpoint 341e790 (Help page), run 52565577023; details in [DEPLOYMENT.md](DEPLOYMENT.md).
 - **APPROVED:** delete the superseded branch `review/m5-resume-updates` (last commit ab3a86f1cd79e71addd176d3637578f61075efc9; its changes are in fdcde84).
+
+## 🟠 2026-12-29 22:25:20 IST (UTC+05:30) · Claude · Draft privacy policy and terms
+
+- **Drafts:** [privacy policy](legal/PRIVACY_POLICY.md) and [terms of use](legal/TERMS_OF_USE.md). Not in effect, not in the app.
+- **ACTION REQUIRED (owner):** fill in the bracketed details and have a lawyer review both.
+- **Then:** add both pages to the app with footer links, and say on the Privacy page that the hosting company processes visitors' IP addresses (it does not say so today).

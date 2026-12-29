@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-29 22:25:20 IST · Docs · Draft privacy policy and terms of use in docs/legal, with placeholders for the owner's details. Not in effect and not linked in the app.
 - 2026-12-29 22:10:00 IST · Brand · ProgressMiles is the final name (owner decision). Current documents use it; dated history, the GitHub workflow name and internal storage names keep the old one, so saved resumes and backups still open.
 - 2026-12-29 22:10:00 IST · Release · Cloudflare checkpoint 341e790 published with owner approval (run 52565577023): Help page; Careers snapshot shown until 2027-01-05 21:52 IST. Rollback target: the 309afec deployment. One-time workflow removed.
 - 2026-12-29 21:57:38 IST · Release checks · All 42 generated Word files open in Microsoft Word with the same page counts as the PDFs (R10 resolved). `verify-docx-in-word.ps1` no longer hangs at the PDF export. README and roadmap status brought up to date.
