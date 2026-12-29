@@ -21,7 +21,7 @@ The project owner has approved **ProgressMiles** as the brand for the applicatio
 
 ## Commercial clearance
 
-Domain, Cloudflare project name, company name and trademark availability remain unverified. The owner has fixed the name; if a check finds a conflict, it goes back to the owner. Obtain final clearance before commercial launch or significant marketing expenditure.
+Website address: `progressmiles.pages.dev` for now (owner, 2026-12-29); no own domain has been bought. Own domain, company name and trademark availability remain unverified. The owner has fixed the name; if a check finds a conflict, it goes back to the owner. Obtain final clearance before commercial launch or significant marketing expenditure.
 
 This document records the brand decision only; it does not authorize expansion of the current product scope.
 

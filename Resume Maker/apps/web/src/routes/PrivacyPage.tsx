@@ -33,6 +33,10 @@ const FACTS = [
     q: 'Does it work without internet?',
     a: `Yes, after your first visit in this browser. ${APP_NAME} keeps a copy of its own program files (not your resumes) so it can open and make PDF and Word files offline. New versions download automatically when you are online. Close all open tabs for this site and reopen it to use the update.`,
   },
+  {
+    q: 'Does anyone see my IP address?',
+    a: 'Yes, the company that hosts this site does, as with any website. It uses technical details such as your IP address and browser type to deliver the pages and keep the site secure, and may keep them in its logs. It never receives your resumes or anything you type.',
+  },
   ...(VISIT_COUNTING
     ? [
         {

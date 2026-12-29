@@ -93,7 +93,8 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 
 - [ ] Document brand shortlist, competitor and trademark screening, domain availability and renewal costs, and social/extension-store name checks.
 - [x] Owner approves the final brand: ProgressMiles (2026-12-29).
-- [ ] Owner approves the production domain; obtain legal advice where needed.
+- [x] Owner approves the website address: progressmiles.pages.dev for now (2026-12-29). A move to an own domain needs a new decision, and users must move their resumes with a backup.
+- [ ] Obtain legal advice where needed (name, privacy policy, terms).
 - [ ] If renamed, verify consistent branding, metadata, documentation and regression tests; preserve resume data and backup compatibility.
 - [ ] Verify backup/restore across website origins and approved domain configuration before public production deployment.
 - [ ] Obtain separate owner approval for domain purchase and public production deployment.

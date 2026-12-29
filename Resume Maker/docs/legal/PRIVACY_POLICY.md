@@ -4,7 +4,7 @@
 
 Effective date: [EFFECTIVE DATE]
 
-ProgressMiles is a free resume maker at [WEBSITE ADDRESS], run by [SITE OWNER] ("we"). This policy explains what happens to your information when you use it.
+ProgressMiles is a free resume maker at [progressmiles.pages.dev](https://progressmiles.pages.dev/), run by [SITE OWNER] ("we"). This policy explains what happens to your information when you use it.
 
 ## In short
 

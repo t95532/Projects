@@ -4,7 +4,7 @@
 
 Effective date: [EFFECTIVE DATE]
 
-These terms are an agreement between you and [SITE OWNER] ("we") for using ProgressMiles at [WEBSITE ADDRESS]. By using it, you accept them. If you do not agree, please do not use it.
+These terms are an agreement between you and [SITE OWNER] ("we") for using ProgressMiles at [progressmiles.pages.dev](https://progressmiles.pages.dev/). By using it, you accept them. If you do not agree, please do not use it.
 
 ## The service
 

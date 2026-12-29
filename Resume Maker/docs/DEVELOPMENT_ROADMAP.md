@@ -381,6 +381,12 @@ Milestone 5, offline use done 2026-12-15 (N11): a service worker of the app's ow
 - Pre-launch items for the owner: domain, privacy policy, terms of service, monetization model
 - **Firefox pass (R16):** Firefox testing was deferred during development; before release the full Firefox run (`pnpm test:e2e:firefox`) must pass, the freezes and R11 must be resolved or verified manually, and the deferral removed
 
+## Backlog
+
+| Added | Item | Blocks | Who |
+|---|---|---|---|
+| 2026-12-29 | Site owner's details for the [privacy policy](legal/PRIVACY_POLICY.md) and [terms](legal/TERMS_OF_USE.md): name, public contact email and its provider, country and city for law and courts, minimum age, how long emails are kept; legal basis, authority and postal address with a lawyer. Then a legal review, both pages in the app and footer links | Public launch | Owner, then Claude |
+
 ## Owner approvals — 2026-12-12
 
 **APPROVED (owner):** Start M5 only after M4 automated UAT passes; resume ApplyMate Studio UI/UX development (UI-04 onward); keep Phase 7 AI integration on hold; adopt N9 minimum browser versions Chrome/Edge 111, Android Chrome 111, Safari/iOS Safari 16.4, Firefox 128; use Cloudflare Pages for production; defer comprehensive manual UAT to release preparation, without waiving Word, physical-device, accessibility, security or Firefox release gates.
