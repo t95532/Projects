@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-29 23:12:18 IST · Tests · Keyboard-only journey passed on the live site in Chromium. Rare WebKit page-load stall on GitHub: likely a WebKit bug, recorded in TESTING_STRATEGY.md.
 - 2026-12-29 22:49:01 IST · Privacy page · Says that the hosting company sees visitors' IP addresses.
 - 2026-12-29 22:45:15 IST · Release · Website address for now: progressmiles.pages.dev (owner decision). Filled in the draft privacy policy and terms.
 - 2026-12-29 22:25:20 IST · Docs · Draft privacy policy and terms of use in docs/legal, with placeholders for the owner's details. Not in effect and not linked in the app.

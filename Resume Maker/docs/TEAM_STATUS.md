@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 22:49:01 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 23:12:18 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -589,3 +589,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Owner:** the company details for the legal pages come later; see Backlog in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). They still block the public launch.
 - **Privacy page:** now says that the hosting company sees visitors' IP addresses.
 - **Word, two-column templates:** the title and bullet split stays. A fix was tried and rejected; reasons in [DOCUMENT_GENERATION.md](DOCUMENT_GENERATION.md).
+
+## 🟠 2026-12-29 23:12:18 IST (UTC+05:30) · Claude · Keyboard check passed; one WebKit test stalled
+
+- **Keyboard (section 2 of the checklist):** passed by script on the live site in Chromium. A person still repeats it.
+- **Run 52575080625 (6dc9ed4) failed:** one phone WebKit test waited 90 s for `/resumes` to load. Same symptom as 25 Dec. Likely WebKit bug 327297, not proven; see [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
+- **Cloudflare:** the owner approved publishing once the tests pass. It waits for a fully passing run; the live site is still 341e790.

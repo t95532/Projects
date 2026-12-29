@@ -81,7 +81,7 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 | Section | Date | Device / software | Result | Notes |
 |---|---|---|---|---|
 | 1 Word (script) | 2026-12-29 | Word 16, Windows 11 | Passed: 42 of 42 opened, 42 of 42 page counts match | Links, headings and bullets counted in every file. Three long resumes compared by eye with our PDFs, from Word's own PDF export: margins, fonts and breaks right. Minor: in Professional Two-Column, Word left a job title at the foot of page 1 with its bullet points on page 2. Still to do: a person opens three files and tries the links |
-| 2 Keyboard | | | | |
+| 2 Keyboard (script) | 2026-12-29 | progressmiles.pages.dev (341e790), Chromium, 1280 × 800 | Passed | Real key presses only: skip link, create, name, email, a job with two bullet points, a skill, undo and redo, reorder, choose a template and Escape, PDF and Word downloads, import. Every stop passed on the way had a visible outline and was on screen (177 key presses). Still to do: a person repeats it, also in Safari |
 | 3 NVDA + Chrome | | | | |
 | 4 Devices | | | | |
 | 5 Firefox (automated tests) | 2026-12-29 | Playwright Firefox, GitHub | Passed: 108, 11 skipped | Still to do: NVDA with Firefox; the intro video |
