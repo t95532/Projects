@@ -1,4 +1,4 @@
-export const STATIC_ROUTES = ['resumes', 'profile', 'jobs', 'privacy'] as const;
+export const STATIC_ROUTES = ['resumes', 'profile', 'jobs', 'privacy', 'help'] as const;
 
 // Restore the router's canonical path after a GitHub Pages directory redirect.
 // Do not touch the base, editor URLs, or the root-hosted deployment.

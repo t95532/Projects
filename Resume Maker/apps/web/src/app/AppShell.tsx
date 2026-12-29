@@ -174,9 +174,15 @@ export function AppShell() {
 
         <footer className="border-t border-line-subtle bg-surface">
           <div
-            className={`mx-auto flex w-full ${shellWidth} flex-wrap justify-between gap-2 px-4 py-5 text-sm text-ink-muted sm:px-6`}
+            className={`mx-auto flex w-full ${shellWidth} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm text-ink-muted sm:px-6`}
           >
             <p>Saved in this browser. Back up your work in Privacy.</p>
+            <Link
+              to="/help"
+              className="inline-flex min-h-11 items-center rounded-control px-1 font-semibold text-primary underline underline-offset-4"
+            >
+              Help
+            </Link>
             <p>{APP_NAME} · early preview</p>
           </div>
         </footer>

@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-29 21:39:33 IST · Help · A Help link at the bottom of every page opens the user guide inside the app, also offline. The page is built from docs/USER_GUIDE.md, so there is one copy to keep up to date.
 - 2026-12-29 21:17:09 IST · Release · Cloudflare checkpoint 309afec published with owner approval (run 52555754024): Home no longer moves while it loads, so clicks are not lost; Careers snapshot shown until 2027-01-05 15:20 IST. Rollback target: the 1b94670 deployment. One-time workflow removed.
 - 2026-12-29 10:32:29 IST · Home · A click on "Backup and restore" (or anything else below "Resume examples") is no longer lost while the page is still loading. The examples arrived late and pushed the content under them down (388 px on a computer, 676 px on a phone). They are now part of the first view, and only an opened example loads its preview. The space for the Create and Import buttons is reserved too, however they wrap. This was the cause of the occasional WebKit failures of "entry actions reach the library, profile and data controls" (20, 21, 25 and 29 Dec). New browser test: home content does not move when its later parts load.
 - 2026-12-29 10:12:14 IST · Release · Cloudflare checkpoint 1b94670 published with owner approval (run 52450503562): refreshed Careers listings only, shown until 2027-01-04 15:32 IST; the app code is the same as a3e342a. Rollback target: the a3e342a deployment. One-time workflow removed.

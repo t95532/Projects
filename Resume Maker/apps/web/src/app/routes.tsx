@@ -54,6 +54,8 @@ export const routes: RouteObject[] = [
       },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'jobs', lazy: async () => ({ Component: (await import('../features/jobs/JobsPage.tsx')).JobsPage }) },
+      // Lazy: carries the text of the user guide.
+      { path: 'help', lazy: async () => ({ Component: (await import('../features/help/HelpPage.tsx')).HelpPage }) },
       ...internalRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],

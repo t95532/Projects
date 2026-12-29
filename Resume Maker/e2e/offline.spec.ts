@@ -77,6 +77,8 @@ test('after one visit the app opens and works with no network, and stores only i
   // A reload and another section still work offline.
   await page.reload();
   await expect(page.getByRole('textbox', { name: /Full name/ })).toHaveValue('Meera Offline');
+  await page.goto(new URL('help', base).href);
+  await expect(page.getByRole('heading', { level: 2, name: 'Fix a problem' })).toBeVisible();
   await page.goto(new URL('jobs', base).href);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your next opportunity');
 

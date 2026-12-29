@@ -5,8 +5,23 @@ const PAGES = [
   { path: '/', h1: 'Your story, on paper.', title: 'ProgressMiles — private resume maker' },
   { path: '/resumes', h1: 'My resumes', title: 'My resumes · ProgressMiles' },
   { path: '/privacy', h1: 'Privacy', title: 'Privacy · ProgressMiles' },
+  { path: '/help', h1: 'Help', title: 'Help · ProgressMiles' },
   { path: '/no-such-page', h1: 'Page not found', title: 'Page not found · ProgressMiles' },
 ];
+
+test('the Help link in the footer opens the user guide, and its contents list jumps to a section', async ({ page }) => {
+  await page.goto('/resumes');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Help', exact: true }).click();
+  await expect(page).toHaveURL(/\/help$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeFocused();
+  await page.getByRole('main').getByRole('link', { name: 'Fix a problem', exact: true }).click();
+  await expect(page).toHaveURL(/\/help#fix-a-problem$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Fix a problem' })).toBeInViewport();
+  // Opening a section's address directly also lands on it, though the page loads later.
+  await page.goto('/privacy');
+  await page.goto('/help#use-it-offline');
+  await expect(page.getByRole('heading', { level: 2, name: 'Use it offline' })).toBeInViewport();
+});
 
 test('entry actions reach the library, profile and data controls', async ({ page }) => {
   await page.goto('/');

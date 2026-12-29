@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-29 21:17:09 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 21:39:33 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -551,3 +551,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 
 - **Cloudflare:** ApplyMate runs 52462437456 and 52493574044 (309afec) passed on every browser and published GitHub Pages. With owner approval, one-time run 52555754024 published 309afec to Cloudflare Pages after checking that 1b94670 was live (now the rollback target). Careers snapshot shown until 2027-01-05 15:20 IST. One-time workflow removed; details in [DEPLOYMENT.md](DEPLOYMENT.md).
 - **User guide:** [USER_GUIDE.md](USER_GUIDE.md) added, for the people who use the app. Button and label names were checked against the source; it has not been followed step by step in a browser, and the app does not link to it yet. Update it when a label changes.
+
+## 🟠 2026-12-29 21:39:33 IST (UTC+05:30) · Claude · Help page
+
+- **Owner request:** a Help link in the footer (`AppShell.tsx`) opens `/help`, which shows [USER_GUIDE.md](USER_GUIDE.md) from the build (`features/help/`, about 5 KB gzip, loaded on demand, stored for offline use). The address is also in `STATIC_ROUTES` for GitHub Pages.
+- **Editing the guide changes the app.** `guide.ts` reads only the Markdown the guide uses now: headings, paragraphs, lists (one level nested), tables, bold and links to its own sections. `guide.test.ts` fails on anything else.
+- **Tests:** 289 web unit tests; shell (Help, accessibility, reflow) and offline specs on desktop and phone WebKit and Chromium: 60 passed.
