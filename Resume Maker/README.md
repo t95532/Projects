@@ -22,6 +22,7 @@ A local-first, privacy-respecting resume maker. It creates professional **PDF** 
 
 | Document | Purpose |
 |---|---|
+| [USER_GUIDE.md](docs/USER_GUIDE.md) | How to use the app, for the people who use it |
 | [PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) | What we are building and why |
 | [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) | How it is structured, and known risks |
 | [RESUME_DATA_MODEL.md](docs/RESUME_DATA_MODEL.md) | The resume schema |

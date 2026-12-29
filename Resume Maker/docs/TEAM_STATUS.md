@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-29 10:32:29 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 21:17:09 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -546,3 +546,8 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Tests:** new `shell.spec.ts` test at device width and 320 px, failing on the old build. Shell, first-view, intro and library specs on desktop, tablet and phone WebKit and desktop and phone Chromium: 201 passed, 9 skipped as designed. The two tests that failed on 25 Dec: 32 of 32 repeats passed.
 - **Correction (2026-12-29 11:39:50 IST):** the first version reserved two rows only below 350 px, measured with Windows fonts. Run 52454871151 failed the new test on phone and tablet WebKit (56 and 19 px): the buttons wrap earlier with Linux fonts. Replaced by the invisible copies; the test now also runs with wider text.
 - **Open:** the 25 Dec `/profile` load timeout was not reproduced; see TESTING_STRATEGY.md.
+
+## 🟠 2026-12-29 21:17:09 IST (UTC+05:30) · Claude · Cloudflare checkpoint 309afec and the user guide
+
+- **Cloudflare:** ApplyMate runs 52462437456 and 52493574044 (309afec) passed on every browser and published GitHub Pages. With owner approval, one-time run 52555754024 published 309afec to Cloudflare Pages after checking that 1b94670 was live (now the rollback target). Careers snapshot shown until 2027-01-05 15:20 IST. One-time workflow removed; details in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **User guide:** [USER_GUIDE.md](USER_GUIDE.md) added, for the people who use the app. Button and label names were checked against the source; it has not been followed step by step in a browser, and the app does not link to it yet. Update it when a label changes.
