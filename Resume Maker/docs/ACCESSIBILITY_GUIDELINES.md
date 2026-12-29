@@ -68,6 +68,7 @@
 
 - **Reordering** uses Move up / Move down buttons, never drag alone (WCAG 2.5.7). After a move, focus stays on the pressed button, or moves to the opposite one when the item reaches an end. The new position is announced ("Moved Projects to position 3 of 6").
 - **Save status** is plain text, deliberately not a live region: it changes on almost every keystroke. Save failures and conflicts use `role="alert"`.
+- **Results that arrive later** (read-back test, file check, job match) are announced as one short sentence, in a polite live region that is always in the page. A region added together with its text is often not read.
 - **Inline checks** appear only after a field has been left once (or straight away for problems already saved earlier), so users are not interrupted mid-typing. Errors set `aria-invalid` and are linked through `aria-describedby`; warnings are linked the same way, with a "Warning:" prefix.
 - **Undo/redo shortcuts** (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y) act on the whole resume, also inside text fields; they are ignored inside dialogs. The buttons' names say what will be undone ("Undo: Edit full name").
 - **Repeated entries** are fieldsets named by their heading ("Position 2: Analyst, Acme"), so repeated labels such as "Job title" have context.

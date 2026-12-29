@@ -1,5 +1,6 @@
 import { allFixtures } from '@applymate/resume-schema/fixtures';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { JobMatchPanel } from './JobMatchPanel.tsx';
@@ -97,4 +98,15 @@ it('counts each recognised skill once and ignores hidden skills and benefit line
   fireEvent.change(ad, { target: { value: 'No matching terms here' } });
   await screen.findByRole('heading', { name: /No skills from/ });
   expect(screen.queryByRole('progressbar')).toBeNull();
+});
+
+it('announces the result in a live region that is there before the ad (WCAG 4.1.3)', async () => {
+  const { container } = render(<JobMatchPanel doc={structuredClone(allFixtures.shortFresher)} />);
+  const live = container.querySelector('[aria-live="polite"].sr-only');
+  expect(live?.textContent).toBe('');
+  await userEvent.click(screen.getByRole('textbox', { name: /Job ad/ }));
+  await userEvent.paste('Required: SQL, Python and Kubernetes.');
+  const heading = await screen.findByRole('heading', { name: /skills in the ad are shown in your resume/ });
+  expect(live?.isConnected).toBe(true);
+  expect(live?.textContent).toBe(`Job match: ${heading.textContent}.`);
 });

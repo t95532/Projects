@@ -96,6 +96,11 @@ export function JobMatchPanel({
   const score = analysis.skills.length ? Math.round((100 * found.length) / analysis.skills.length) : null;
   const { coverage } = analysis;
   const unchecked = coverage.unrecognised;
+  const showResult = !reading && deferredAd === ad && deferredAd.trim() !== '';
+  const summary =
+    analysis.skills.length === 0
+      ? `No skills from ${APP_NAME}’s list were found in this ad`
+      : `${found.length} of ${analysis.skills.length} skills in the ad are shown in your resume`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -140,12 +145,14 @@ export function JobMatchPanel({
           {error}
         </p>
       )}
-      {reading || deferredAd !== ad || deferredAd.trim() === '' ? null : (
+      {/* Always present, so screen readers announce the result when it appears or changes (WCAG 4.1.3). */}
+      <p aria-live="polite" className="sr-only">
+        {showResult ? `Job match: ${summary}.` : ''}
+      </p>
+      {!showResult ? null : (
         <section aria-labelledby={`${ids}-res`} className="flex flex-col gap-4">
           <h3 id={`${ids}-res`} className="font-semibold text-ink">
-            {analysis.skills.length === 0
-              ? `No skills from ${APP_NAME}’s list were found in this ad`
-              : `${found.length} of ${analysis.skills.length} skills in the ad are shown in your resume`}
+            {summary}
           </h3>
           {score !== null && (
             <div className="space-y-2 rounded-card bg-primary-subtle p-4">

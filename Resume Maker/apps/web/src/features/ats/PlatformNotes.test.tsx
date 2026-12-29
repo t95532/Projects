@@ -24,6 +24,8 @@ async function choose(name: RegExp) {
 describe('platform notes', () => {
   it('shows only sourced facts for a verified system and checks the real files against its limits', async () => {
     const { container } = render(<PlatformNotes doc={structuredClone(allFixtures.shortFresher)} renderer={renderer} />);
+    const live = container.querySelector('[aria-live="polite"].sr-only');
+    expect(live?.textContent).toBe('');
     await choose(/^Greenhouse$/);
     expect(screen.getByText('Resumes larger than 2.5 MB cannot be parsed.')).toBeTruthy();
     const link = screen.getByRole('link', { name: /Greenhouse Support: Supported formats/ });
@@ -35,6 +37,10 @@ describe('platform notes', () => {
     const results = await screen.findByRole('list', { name: 'File check for Greenhouse' });
     expect(within(results).getByText(/PDF \(3 MB\)\. Your PDF is 3 MB; Greenhouse’s limit is 2.5 MB/)).toBeTruthy();
     expect(within(results).getByText(/DOCX \(40 KB\)\. DOCX is accepted/)).toBeTruthy();
+
+    // The same element that was there before the check, so screen readers announce it.
+    expect(live?.isConnected).toBe(true);
+    expect(live?.textContent).toBe('File check for Greenhouse finished. PDF: Risk. Word: OK.');
 
     const r = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(r.violations.map((v) => v.id)).toEqual([]);

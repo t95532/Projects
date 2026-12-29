@@ -29,6 +29,11 @@ type ReadBack =
   | { status: 'done'; report: ExtractionReport; for: ResumeDocument }
   | { status: 'error'; message: string };
 
+function readBackSummary({ measures }: ExtractionReport): string {
+  const review = measures.filter((m) => m.status !== 'good').length;
+  return `Read-back test finished: ${measures.length - review} of ${measures.length} checks OK${review ? `, ${review} to review` : ''}.`;
+}
+
 export function AtsPanel({ doc, renderer }: { doc: ResumeDocument; renderer: DocumentRenderer }) {
   const ids = useId();
   const template = TEMPLATES[doc.templateId];
@@ -109,6 +114,10 @@ export function AtsPanel({ doc, renderer }: { doc: ResumeDocument; renderer: Doc
         >
           {readBack.status === 'done' ? 'Check again' : 'Check now'}
         </Button>
+        {/* Always present, so screen readers announce the result when it arrives (WCAG 4.1.3). */}
+        <p aria-live="polite" className="sr-only">
+          {readBack.status === 'done' ? readBackSummary(readBack.report) : ''}
+        </p>
         {readBack.status === 'done' && readBack.for !== doc ? (
           <p className="text-sm text-ink-muted">Your resume changed since this check. Check again to update it.</p>
         ) : null}

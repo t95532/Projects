@@ -17,6 +17,7 @@ const OPTIONS: Option[] = [
 ];
 const FIT_STYLE = { ok: 'text-success', risk: 'text-danger', unknown: 'text-ink-muted' } as const;
 const FIT_LABEL = { ok: 'OK', risk: 'Risk', unknown: 'Unknown' } as const;
+const FORMAT_NAME: Record<FileFormat, string> = { pdf: 'PDF', docx: 'Word' };
 const FIT_GLYPH = { ok: '✓', risk: '×', unknown: '?' } as const;
 
 const readableDate = (iso: string) =>
@@ -70,6 +71,13 @@ export function PlatformNotes({ doc, renderer }: { doc: ResumeDocument; renderer
           setCheck({ status: 'idle' });
         }}
       />
+
+      {/* Always present, so screen readers announce the result when it arrives (WCAG 4.1.3). */}
+      <p aria-live="polite" className="sr-only">
+        {platform && check.status === 'done' && check.platform === platform.id
+          ? `File check for ${platform.name} finished. ${check.results.map((r) => `${FORMAT_NAME[r.format]}: ${FIT_LABEL[r.fit.status]}`).join('. ')}.`
+          : ''}
+      </p>
 
       {platform && !platform.verified ? (
         <p className="text-sm text-ink-muted">

@@ -26,9 +26,13 @@ test('read-back test on the real PDF: text, order, headings and contact details'
   await page.getByRole('tab', { name: 'Review', exact: true }).click();
   const ats = page.getByRole('region', { name: 'ATS check' });
   await expect(ats.getByText(/no overall score/)).toBeVisible();
+  // Screen readers announce only changes inside a live region that already exists.
+  const announced = await ats.locator('[aria-live="polite"]').first().elementHandle();
+  expect(await announced?.textContent()).toBe('');
   await ats.getByRole('button', { name: 'Check now' }).click();
   const results = ats.getByRole('list', { name: 'Read-back results' });
   await expect(results).toBeVisible({ timeout: 60_000 });
+  expect(await announced?.textContent()).toBe('Read-back test finished: 4 of 4 checks OK.');
   await expect(results.getByText(/Text recovered from the PDF \(\d+ of \d+ lines\)/)).toBeVisible();
   await expect(results.getByText('OK:')).toHaveCount(4);
   await expect(results.getByText(/Email and phone found as written/)).toBeVisible();

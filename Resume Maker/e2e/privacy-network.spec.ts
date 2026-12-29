@@ -56,7 +56,9 @@ test('a full journey makes no request outside the app (create, preview, download
     .getByRole('region', { name: 'Job match' })
     .getByRole('textbox', { name: 'Job ad' })
     .fill('Requirements: SQL, Python and Tableau.');
-  await expect(page.getByRole('region', { name: 'Job match' }).getByText(/skills in the ad are shown/)).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Job match' }).getByRole('heading', { name: /skills in the ad are shown/ }),
+  ).toBeVisible();
 
   // Import the PDF just downloaded.
   const { readFile } = await import('node:fs/promises');

@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 23:12:18 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 23:22:31 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -595,3 +595,9 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 - **Keyboard (section 2 of the checklist):** passed by script on the live site in Chromium. A person still repeats it.
 - **Run 52575080625 (6dc9ed4) failed:** one phone WebKit test waited 90 s for `/resumes` to load. Same symptom as 25 Dec. Likely WebKit bug 327297, not proven; see [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
 - **Cloudflare:** the owner approved publishing once the tests pass. It waits for a fully passing run; the live site is still 341e790.
+
+## 🟠 2026-12-29 23:22:31 IST (UTC+05:30) · Claude · Screen reader pre-check: one gap fixed
+
+- **Fixed:** results of "Check now", "Check my files for…" and Job match appeared without being announced. Each now has a short polite announcement; nothing changes on screen.
+- **For new features:** keep the live region in the page from the start and change only its text; see [ACCESSIBILITY_GUIDELINES.md](ACCESSIBILITY_GUIDELINES.md).
+- **Still to do (owner):** listen with NVDA, section 3 of the checklist.

@@ -36,7 +36,7 @@ Install NVDA (free, nvaccess.org). The full checklist is in ACCESSIBILITY_GUIDEL
 
 - [ ] Each page announces its title and one main heading.
 - [ ] Every form field announces its label, whether it is required, and its error when there is one.
-- [ ] "Saved" and other status messages are announced without moving focus.
+- [ ] Results are announced without moving focus: "Check now", "Check my files for…", Job match, undo and redo, moves. "Saved" is silent on purpose (it changes while you type); you can read it in the page, and a failed save is announced.
 - [ ] Dialogs announce their title; focus stays inside until closed.
 - [ ] The ATS check and Job match results can be read item by item.
 - [ ] The import review dialog reads what was found and what to check.
@@ -82,7 +82,7 @@ In place since Phase 9 milestone 1 (SECURITY.md §3): every browser test runs un
 |---|---|---|---|---|
 | 1 Word (script) | 2026-12-29 | Word 16, Windows 11 | Passed: 42 of 42 opened, 42 of 42 page counts match | Links, headings and bullets counted in every file. Three long resumes compared by eye with our PDFs, from Word's own PDF export: margins, fonts and breaks right. Minor: in Professional Two-Column, Word left a job title at the foot of page 1 with its bullet points on page 2. Still to do: a person opens three files and tries the links |
 | 2 Keyboard (script) | 2026-12-29 | progressmiles.pages.dev (341e790), Chromium, 1280 × 800 | Passed | Real key presses only: skip link, create, name, email, a job with two bullet points, a skill, undo and redo, reorder, choose a template and Escape, PDF and Word downloads, import. Every stop passed on the way had a visible outline and was on screen (177 key presses). Still to do: a person repeats it, also in Safari |
-| 3 NVDA + Chrome | | | | |
+| 3 Screen reader (pre-check by script, no NVDA) | 2026-12-29 | progressmiles.pages.dev (341e790), Chromium | One gap, fixed in the code | Checked what the browser passes to a screen reader: titles, one main heading per page, names on every control, required and invalid fields with their messages, dialog names and focus. Gap: "Check now", "Check my files for…" and Job match results were not announced. Still to do: a person listens with NVDA |
 | 4 Devices | | | | |
 | 5 Firefox (automated tests) | 2026-12-29 | Playwright Firefox, GitHub | Passed: 108, 11 skipped | Still to do: NVDA with Firefox; the intro video |
 | 6 Printing | | | | |
