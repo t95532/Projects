@@ -1,12 +1,22 @@
 # Deployment · GitHub Pages and the Cloudflare checkpoint
 
+**2026-12-29 10:12:14 IST (UTC+05:30)** · 🟠 Claude
+
+**Current checkpoint (29 Dec 2026).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52450503562) promoted [1b94670](https://github.com/t95532/Projects/commit/1b946706ac672563149e371694d9aaaad760365c) (same app code as a3e342a, refreshed Careers listings; ApplyMate [run 52270485033](https://github.com/t95532/Projects/actions/runs/52270485033) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the a3e342a checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit a3e342a.
+
+- **Careers.** The same 570-opening snapshot as GitHub Pages (feed timestamp 2026-12-28 15:32:33 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-04 15:32 IST**.
+- **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the home page, its scripts and styles, and direct links to resumes, profile, jobs and privacy return 200; the security headers are present. No browser journey was run.
+- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+
+### Previous checkpoint (23 Dec 2026, evening)
+
 **2026-12-23 16:48:14 IST (UTC+05:30)** · 🟠 Claude
 
-**Current checkpoint (23 Dec 2026, evening).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/51318556940) promoted [a3e342a](https://github.com/t95532/Projects/commit/a3e342a903f893835f37f207bfa392f42ef4c680) (hover magnifier, zoom scrolling fix; ApplyMate [run 51313965518](https://github.com/t95532/Projects/actions/runs/51313965518) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the fc63e98 checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit fc63e98.
+With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/51318556940) promoted [a3e342a](https://github.com/t95532/Projects/commit/a3e342a903f893835f37f207bfa392f42ef4c680) (hover magnifier, zoom scrolling fix; ApplyMate [run 51313965518](https://github.com/t95532/Projects/actions/runs/51313965518) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the fc63e98 checkpoint (by its recorded commit). That deployment is the **rollback target**: in Pages → Deployments, the entry for commit fc63e98.
 
-- **Careers.** The same 570-opening snapshot as GitHub Pages (feed timestamp 2026-12-23 16:35:49 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2026-12-30 16:35 IST**.
+- **Careers.** The same 570-opening snapshot as GitHub Pages (feed timestamp 2026-12-23 16:35:49 IST), outside the offline cache. Without another approved update, the app would have hidden it after seven days (2026-12-30 16:35 IST); superseded by the 1b94670 snapshot.
 - **Checked live afterwards:** the feed (570 openings, same timestamp); "Magnify on hover" and the magnifier layer, the section tabs and the update banner are in the served files; the security policy header is present.
-- The one-time workflow was removed in the next commit. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+- The one-time workflow was removed in the next commit.
 
 ### Previous checkpoint (23 Dec 2026, afternoon)
 

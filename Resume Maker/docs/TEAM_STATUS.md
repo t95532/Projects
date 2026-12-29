@@ -1,6 +1,6 @@
 # ApplyMate: status for the team
 
-**Last updated:** 2026-12-23 16:48:14 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-29 10:12:14 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -534,3 +534,7 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 ## 🟠 2026-12-23 16:48:14 IST (UTC+05:30) · Claude · Cloudflare checkpoint a3e342a (magnifier and zoom fix)
 
 - ApplyMate run 51313965518 (a3e342a) passed on every browser and published GitHub Pages. With owner approval, one-time run 51318556940 published a3e342a to Cloudflare Pages after checking that fc63e98 was live (now the rollback target). Careers snapshot shown until 2026-12-30 16:35 IST. One-time workflow removed; details in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## 🟠 2026-12-29 10:12:14 IST (UTC+05:30) · Claude · Cloudflare checkpoint 1b94670 (Careers refresh)
+
+- With owner approval, one-time run 52450503562 published 1b94670 to Cloudflare Pages after checking that a3e342a was live (now the rollback target). The app code is unchanged since a3e342a; only the Careers listings are newer, shown until 2027-01-04 15:32 IST. One-time workflow removed; details in [DEPLOYMENT.md](DEPLOYMENT.md).
