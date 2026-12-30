@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-30 22:37:37 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-30 22:40:54 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -622,3 +622,8 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 
 - **Live:** 4283da3 with the warning for characters the PDF cannot show, run 52797986977; details in [DEPLOYMENT.md](DEPLOYMENT.md). Cloudflare now has every app change on `main`.
 - **Watch:** one phone WebKit visit stalled just after the publish; 64 later visits were fine. On real iPhones, note any page that stays blank.
+
+## 🟠 2026-12-30 22:40:54 IST (UTC+05:30) · Claude · Boxes in serif names and headings fixed
+
+- **Fixed:** the serif font has no ₹, Greek or Cyrillic letters. When a name or heading needs one, that resume's name and headings use the main font, in the PDF and in Word. Resumes without such characters are unchanged (snapshot tests).
+- **Still open (owner):** fonts for Hindi and other Indian scripts; the editor warns about those.

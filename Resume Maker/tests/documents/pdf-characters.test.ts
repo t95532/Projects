@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, it } from 'vitest';
-import { pdfCanShow } from '@applymate/resume-schema';
+import { pdfCanShow, serifLacks } from '@applymate/resume-schema';
 
 type Fontkit = { openSync(path: string): { characterSet: number[] } };
 
@@ -18,17 +18,22 @@ async function fontkit(): Promise<Fontkit> {
   return module;
 }
 
-it('matches the characters in all four Carlito fonts', async () => {
+it('matches the characters in the font files', async () => {
   const reader = await fontkit();
-  const fonts = ['Regular', 'Bold', 'Italic', 'BoldItalic'].map(
-    (style) => new Set(reader.openSync(join(root, `packages/render-pdf/fonts/Carlito-${style}.ttf`)).characterSet),
-  );
+  const load = (family: string, styles: string[]) =>
+    styles.map(
+      (style) => new Set(reader.openSync(join(root, `packages/render-pdf/fonts/${family}-${style}.ttf`)).characterSet),
+    );
+  const main = load('Carlito', ['Regular', 'Bold', 'Italic', 'BoldItalic']);
+  const serif = load('Caladea', ['Regular', 'Bold']); // names and headings are never italic
   const wrong: string[] = [];
   for (let code = 0x20; code <= 0x1ffff; code++) {
     if (code >= 0xd800 && code <= 0xdfff) continue; // surrogates are not characters
     const char = String.fromCodePoint(code);
     if (/\s/.test(char)) continue;
-    if (pdfCanShow(char) !== fonts.every((f) => f.has(code))) wrong.push(code.toString(16));
+    const inMain = main.every((f) => f.has(code));
+    const inSerif = serif.every((f) => f.has(code));
+    if (pdfCanShow(char) !== inMain || serifLacks(char) !== (inMain && !inSerif)) wrong.push(code.toString(16));
   }
   expect(wrong).toEqual([]);
 });

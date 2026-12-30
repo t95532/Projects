@@ -12,7 +12,7 @@
  * the rupee sign ₹ — and pdfmake has no per-character fallback, so Caladea is used for names and headings only.
  */
 import type { ResumeDocument, Section, SectionKind } from '@applymate/resume-schema';
-import { sectionTitle } from '@applymate/resume-schema';
+import { sectionTitle, serifLacks } from '@applymate/resume-schema';
 import type { Block, Color, FontPair, HeadingRule, LayoutDocument, PageSpec, TextStyle } from './ir.ts';
 import { isColor, MARGIN_PRESETS_PT, PAGE_SIZES_PT } from './ir.ts';
 import type { PartialContext } from './partials.ts';
@@ -35,6 +35,22 @@ const CALADEA_CAMBRIA: FontPair = { pdf: 'Caladea', docx: 'Cambria' };
 
 const INK: Color = '#111827';
 const MUTED: Color = '#374151';
+
+/**
+ * The template's fonts, with names and headings in the main font when the serif font cannot draw one of their
+ * characters (₹, Greek, Cyrillic): it would be printed as a box. All headings change together, so they still match.
+ */
+function fontsFor(fonts: BaseTheme['fonts'], blocks: Block[]): BaseTheme['fonts'] {
+  const headingText = (block: Block): string =>
+    block.type === 'group'
+      ? block.blocks.map(headingText).join('')
+      : block.type === 'heading'
+        ? block.runs.map((run) => run.text).join('')
+        : '';
+  return fonts.heading.pdf === 'Caladea' && serifLacks(blocks.map(headingText).join(''))
+    ? { ...fonts, heading: fonts.body }
+    : fonts;
+}
 
 // ── Shared helpers ──────────────────────────────────────────────────
 function pageSpec(resume: ResumeDocument): PageSpec {
@@ -231,7 +247,7 @@ function singleColumn(t: SingleColumnTheme): TemplateDefinition {
       }
       return {
         page: pageSpec(resume),
-        fonts: t.fonts,
+        fonts: fontsFor(t.fonts, body),
         styles,
         bulletColor: resolve(t.bulletColor, accent),
         body,
@@ -325,7 +341,7 @@ function twoColumn(t: TwoColumnTheme): TemplateDefinition {
       const bg = t.sidebar.background;
       return {
         page: pageSpec(resume),
-        fonts: t.fonts,
+        fonts: fontsFor(t.fonts, [...body, ...sidebarBlocks]),
         styles,
         bulletColor: resolve(t.bulletColor, accent),
         body,

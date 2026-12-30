@@ -78,3 +78,24 @@ describe.each(templates.map((t) => [t.id, t] as const))('%s', (_id, template) =>
     expect(failures).toEqual([]);
   });
 });
+
+describe('names and headings the serif font cannot draw', () => {
+  const serif = templates.filter(
+    (t) => buildLayout(structuredClone(allFixtures.shortFresher), t.id).fonts.heading.pdf === 'Caladea',
+  );
+
+  it.each(serif.map((t) => [t.id]))('%s uses the main font for them, and keeps the serif font otherwise', (id) => {
+    const heading = (change: (doc: typeof allFixtures.shortFresher) => void) => {
+      const doc = structuredClone(allFixtures.shortFresher);
+      change(doc);
+      return buildLayout(doc, id).fonts.heading.pdf;
+    };
+    expect(heading((d) => (d.basics.fullName = 'Анна Иванова'))).toBe('Carlito');
+    // Every section, so also the sidebar's headings.
+    for (const i of allFixtures.shortFresher.sections.keys())
+      expect(heading((d) => (d.sections[i]!.title = 'Работа ₹'))).toBe('Carlito');
+    expect(heading((d) => (d.basics.fullName = 'Žofia O’Brien-Müller'))).toBe('Caladea');
+    expect(heading((d) => (d.basics.headline = 'Saved ₹4.2 crore'))).toBe('Caladea'); // drawn in the main font
+    expect(heading((d) => (d.basics.fullName = 'नमस्ते'))).toBe('Caladea'); // neither font has it: the editor warns
+  });
+});

@@ -15,16 +15,37 @@ export const PDF_CHARACTER_RANGES =
   '2320-2321 2460-2473 24ea-24f4 24ff-2500 2502 250c 2510 2514 2518 25a1 25aa-25ab 25ca-25cc 25cf 25e6 2600 ' +
   '263c 2669 2776-277f 2c60-2c6c 2c74-2c77 2e17 a717-a71a a720-a721 f8ff fb00-fb04 fe20-fe23 feff';
 
-const SUPPORTED = PDF_CHARACTER_RANGES.split(' ').map((range) => {
-  const [first = '', last = first] = range.split('-');
-  return [parseInt(first, 16), parseInt(last, 16)] as const;
-});
+/** The same for the serif font of names and headings (Caladea, regular and bold), which has far fewer characters. */
+const SERIF_CHARACTER_RANGES =
+  '20-7e a0-161 164-17f 192 1fa-1ff 218-21b 237 2c6-2c7 2c9 2d8-2dd 300-304 306-308 30a-30c 326-328 ' +
+  '1e80-1e85 1ebc-1ebd 1ef2-1ef3 1ef8-1ef9 2013-2015 2017-201e 2020-2022 2026 2030 2032-2033 2039-203a 203c ' +
+  '203e 2044 2074 207f 20a3-20a4 20a7 20ac 2105 2113 2116 2122 2126 212e 215b-215e 2190-2195 21a8 2202 2206 ' +
+  '220f 2211-2212 2215 2219-221a 221e-221f 2229 222b 2248 2260-2261 2264-2265 2302 2310 2320-2321 f6c3 ' +
+  'fb01-fb02';
 
-/** True if the PDF can show every character of `text`. Spaces and line breaks always count as supported. */
-export function pdfCanShow(text: string): boolean {
-  if (/^[\s -~]*$/.test(text)) return true; // most text: skip the search
-  return Array.from(text).every((char) => {
-    const code = char.codePointAt(0) ?? 0;
-    return /\s/.test(char) || SUPPORTED.some(([first, last]) => code >= first && code <= last);
+type Ranges = (readonly [first: number, last: number])[];
+const parse = (list: string): Ranges =>
+  list.split(' ').map((range) => {
+    const [first = '', last = first] = range.split('-');
+    return [parseInt(first, 16), parseInt(last, 16)] as const;
   });
+const MAIN = parse(PDF_CHARACTER_RANGES);
+const SERIF = parse(SERIF_CHARACTER_RANGES);
+
+/** Spaces and line breaks always count as supported. */
+function has(font: Ranges, char: string): boolean {
+  const code = char.codePointAt(0) ?? 0;
+  return /\s/.test(char) || font.some(([first, last]) => code >= first && code <= last);
+}
+
+const isPlain = (text: string) => /^[\s -~]*$/.test(text); // most text: skip the search
+
+/** True if the PDF can show every character of `text`. */
+export function pdfCanShow(text: string): boolean {
+  return isPlain(text) || Array.from(text).every((char) => has(MAIN, char));
+}
+
+/** True if `text` has a character that the main font can draw and the serif font cannot, such as ₹ or Cyrillic. */
+export function serifLacks(text: string): boolean {
+  return !isPlain(text) && Array.from(text).some((char) => !has(SERIF, char) && has(MAIN, char));
 }
