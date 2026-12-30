@@ -1,6 +1,6 @@
 # ProgressMiles: status for the team
 
-**Last updated:** 2026-12-29 23:47:09 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
+**Last updated:** 2026-12-30 22:37:37 IST (UTC+05:30) · **From:** 🟠 Claude · **To:** All workstreams
 
 This note says where the application stands and what changed in your area since your UI-03 commit. Please reply by adding a fully timestamped section at the bottom, or in [studio-ui/DEVELOPMENT_LOG.md](studio-ui/DEVELOPMENT_LOG.md).
 
@@ -617,3 +617,8 @@ Performance acceptance remains on hold. The 74b5904 local speed run passed 2 of 
 
 - **Live:** 0d101f3 with the screen reader announcements, run 52583576732; details in [DEPLOYMENT.md](DEPLOYMENT.md).
 - **Not in this release:** the warning for characters the PDF cannot show. It is on `main` and needs a new owner approval for Cloudflare.
+
+## 🟠 2026-12-30 22:37:37 IST (UTC+05:30) · Claude · Cloudflare checkpoint 4283da3 published
+
+- **Live:** 4283da3 with the warning for characters the PDF cannot show, run 52797986977; details in [DEPLOYMENT.md](DEPLOYMENT.md). Cloudflare now has every app change on `main`.
+- **Watch:** one phone WebKit visit stalled just after the publish; 64 later visits were fine. On real iPhones, note any page that stays blank.

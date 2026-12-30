@@ -8,6 +8,7 @@ All notable changes to ApplyMate AI. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+- 2026-12-30 22:37:37 IST · Release · Cloudflare checkpoint 4283da3 published with owner approval (run 52797986977): warning for characters the PDF cannot show; Careers snapshot shown until 2027-01-05 23:56 IST. Rollback target: the 0d101f3 deployment. One-time workflow removed.
 - 2026-12-29 23:47:09 IST · Release · Cloudflare checkpoint 0d101f3 published with owner approval (run 52583576732): screen reader announcements; Careers snapshot shown until 2027-01-05 23:39 IST. Rollback target: the 0a930ac deployment. One-time workflow removed.
 - 2026-12-29 23:36:35 IST · Checks · The editor warns when the PDF cannot show characters such as Hindi letters, emoji or ✓ (they print as boxes). The Help page explains it.
 - 2026-12-29 23:30:57 IST · Release · Cloudflare checkpoint 0a930ac published with owner approval (run 52580288136): Privacy page text; Careers snapshot shown until 2027-01-05 23:25 IST. Rollback target: the 341e790 deployment. One-time workflow removed.

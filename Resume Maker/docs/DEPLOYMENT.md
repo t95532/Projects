@@ -1,10 +1,21 @@
 # Deployment · GitHub Pages and the Cloudflare checkpoint
 
+**2026-12-30 22:37:37 IST (UTC+05:30)** · 🟠 Claude
+
+**Current checkpoint (30 Dec 2026).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52797986977) promoted [4283da3](https://github.com/t95532/Projects/commit/4283da3d43dd0f689a86558f858c2551f23d9a4b) (warning for characters the PDF cannot show, and a Help entry about it; ApplyMate [run 52583890924](https://github.com/t95532/Projects/actions/runs/52583890924) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 0d101f3 checkpoint. That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 0d101f3.
+
+- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 23:56:20 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-05 23:56 IST**.
+- **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the main pages return 200; the security headers are present; in Chromium and phone WebKit the warning appears for Hindi text and goes away when it is replaced, and the Help entry shows.
+- **One stalled visit:** within minutes of the publish, one phone WebKit visit (Playwright on Windows) did not finish opening `/resumes` in 15 s; 64 of 64 later visits did (28 in WebKit, longest 2.4 s). Three of the last four releases had one early miss of some kind. Cause not established.
+- The one-time workflow was removed after the release. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
+
+### Previous checkpoint (29 Dec 2026, 23:47 IST)
+
 **2026-12-29 23:47:09 IST (UTC+05:30)** · 🟠 Claude
 
-**Current checkpoint (29 Dec 2026, 23:47 IST).** With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52583576732) promoted [0d101f3](https://github.com/t95532/Projects/commit/0d101f35a1b730e24155cbac5db28ac2f496b17e) (screen readers announce the results of "Check now", "Check my files for…" and Job match; ApplyMate [run 52580926041](https://github.com/t95532/Projects/actions/runs/52580926041) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 0a930ac checkpoint. That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 0a930ac.
+With owner approval, the [one-time publish job](https://github.com/t95532/Projects/actions/runs/52583576732) promoted [0d101f3](https://github.com/t95532/Projects/commit/0d101f35a1b730e24155cbac5db28ac2f496b17e) (screen readers announce the results of "Check now", "Check my files for…" and Job match; ApplyMate [run 52580926041](https://github.com/t95532/Projects/actions/runs/52580926041) passed on every browser) to [progressmiles.pages.dev](https://progressmiles.pages.dev/). Before uploading it confirmed that the live deployment was the 0a930ac checkpoint. That deployment is the **rollback target**: in Pages → Deployments, the entry for commit 0a930ac.
 
-- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 23:39:30 IST), outside the offline cache. Without another approved update, the app hides it after seven days: **2027-01-05 23:39 IST**.
+- **Careers.** The same 567-opening snapshot as GitHub Pages (feed timestamp 2026-12-29 23:39:30 IST), outside the offline cache. Without another approved update, the app would have hidden it after seven days (2027-01-05 23:39 IST); superseded by the 4283da3 snapshot.
 - **Checked live afterwards:** the feed is byte-identical to GitHub Pages; the main pages return 200; the security headers are present; the read-back and job match announcements work in Chromium and phone WebKit (4 of 4 visits, no early miss this time).
 - The one-time workflow was removed after the release. Normal publishing remains GitHub Pages only; further Cloudflare updates need owner confirmation.
 
